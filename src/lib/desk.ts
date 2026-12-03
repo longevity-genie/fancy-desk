@@ -88,6 +88,14 @@ export function toQuestion(issue: RawIssue): Question | null {
   };
 }
 
+/**
+ * The kit's desk protocol reads a comment starting `A:` as the person's answer; anything else is discussion.
+ * Sent as an answer, a reply gets the prefix unless it is already there.
+ */
+export function asAnswer(text: string): string {
+  return /^a:\s/i.test(text) ? text : `A: ${text}`;
+}
+
 /** Severity first (S1 before S4, none last), then the oldest first; the number breaks ties, so the order is stable. */
 export function byInterimOrder(a: Question, b: Question): number {
   const sa = a.severity ?? 9;

@@ -1,5 +1,6 @@
 import { createMemo, createResource, createSignal, For, type JSX, onCleanup, onMount, Show } from "solid-js";
 import {
+  asAnswer,
   byInterimOrder,
   groupProjects,
   MISFILED,
@@ -10,7 +11,8 @@ import {
   type Question,
 } from "~/lib/desk";
 import { currentToken, finishLogin, forgetSession, loginOffered, startLogin } from "~/lib/auth";
-import { deskFile, GitHubError, openIssues, whoAmI } from "~/lib/github";
+import { deskFile, GitHubError, issueComments, openIssues, postComment, type RawComment, whoAmI } from "~/lib/github";
+import { renderMarkdown } from "~/lib/markdown";
 import { parseHash, type Route, toHash } from "~/lib/route";
 
 const KEY_TOKEN = "fancy-desk:token";
@@ -63,8 +65,66 @@ function ago(iso: string): string {
   return `${Math.floor(days / 30)} months`;
 }
 
-function Card(props: { q: Question; showRepo: boolean; link: (patch: Partial<Route>) => string }) {
+/** The reply box of an unfolded card: Answer posts with the kit's `A:` mark, Comment posts as written. */
+function Reply(props: { send: (text: string, answer: boolean) => Promise<void> }) {
+  const [text, setText] = createSignal("");
+  const [busy, setBusy] = createSignal(false);
+  const [err, setErr] = createSignal<unknown>(null);
+  const send = async (answer: boolean) => {
+    const t = text().trim();
+    if (t === "" || busy()) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      await props.send(t, answer);
+      setText("");
+    } catch (e) {
+      setErr(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div class="reply">
+      <textarea
+        rows="3"
+        placeholder="Reply as yourself; Answer adds the kit's A: mark"
+        value={text()}
+        onInput={(e) => setText(e.currentTarget.value)}
+      />
+      <Show when={err() !== null}>
+        <ErrorBox title="The reply was not posted" error={err()} />
+      </Show>
+      <div class="actions">
+        <button disabled={busy() || text().trim() === ""} onClick={() => void send(true)}>
+          {busy() ? "Posting…" : "Answer (A:)"}
+        </button>
+        <button class="secondary" disabled={busy() || text().trim() === ""} onClick={() => void send(false)}>
+          Comment
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Card(props: {
+  q: Question;
+  showRepo: boolean;
+  link: (patch: Partial<Route>) => string;
+  fetchComments: (issue: number) => Promise<RawComment[]>;
+  post: (issue: number, body: string) => Promise<void>;
+}) {
   const [open, setOpen] = createSignal(false);
+  const [posted, setPosted] = createSignal(0);
+  const [thread, { refetch: rereadThread }] = createResource(
+    () => (open() && (props.q.comments > 0 || posted() > 0) ? props.q.number : false),
+    (issue) => props.fetchComments(issue),
+  );
+  const send = async (text: string, answer: boolean) => {
+    await props.post(props.q.number, answer ? asAnswer(text) : text);
+    setPosted(posted() + 1);
+    void rereadThread();
+  };
   const hasBody = () => props.q.body.trim() !== "";
   /** The labels no chip of its own shows: a second seat: or tag:, and every plain one. */
   const extra = () => {
@@ -76,14 +136,14 @@ function Card(props: { q: Question; showRepo: boolean; link: (patch: Partial<Rou
     if (q.severity !== null) used.add(`S${q.severity}`);
     return q.labels.filter((l) => !used.has(l));
   };
-  // The whole card unfolds the question, except its links and buttons, which keep their own jobs.
+  // The whole card unfolds the question, except its links, buttons and reply box, which keep their own jobs.
   const onCard = (e: MouseEvent) => {
-    if (hasBody() && !(e.target as HTMLElement).closest("a, button") && window.getSelection()?.isCollapsed !== false) {
+    if (!(e.target as HTMLElement).closest("a, button, textarea, .reply") && window.getSelection()?.isCollapsed !== false) {
       setOpen(!open());
     }
   };
   return (
-    <article class="card" classList={{ s1: props.q.severity === 1, folds: hasBody() }} onClick={onCard}>
+    <article class="card folds" classList={{ s1: props.q.severity === 1 }} onClick={onCard}>
       <header>
         <Show
           when={props.q.severity !== null}
@@ -93,8 +153,14 @@ function Card(props: { q: Question; showRepo: boolean; link: (patch: Partial<Rou
             S{props.q.severity}
           </a>
         </Show>
-        <a class="title" href={props.q.url} target="_blank" rel="noopener">
-          {props.q.title}
+        <span class="title">{props.q.title}</span>
+        <a class="gh" href={props.q.url} target="_blank" rel="noopener" title="open on GitHub" aria-label="open on GitHub">
+          <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+            />
+          </svg>
         </a>
       </header>
       <div class="meta">
@@ -128,13 +194,30 @@ function Card(props: { q: Question; showRepo: boolean; link: (patch: Partial<Rou
         <span title={props.q.created}>asked {ago(props.q.created)} ago</span>
         <span>{props.q.comments} comments</span>
       </div>
-      <Show when={hasBody()}>
-        <button class="more" onClick={() => setOpen(!open())}>
-          {open() ? "Hide the question" : "Read the question"}
-        </button>
-        <Show when={open()}>
-          <pre class="body">{props.q.body}</pre>
+      <button class="more" onClick={() => setOpen(!open())}>
+        {open() ? "Fold" : hasBody() ? "Read the question" : "Comments and reply"}
+      </button>
+      <Show when={open()}>
+        <Show when={hasBody()}>
+          <div class="body md" innerHTML={renderMarkdown(props.q.body)} />
         </Show>
+        <Show when={thread.loading}>
+          <p class="loading">Reading the comments…</p>
+        </Show>
+        <Show when={thread.error}>
+          <ErrorBox title="Could not read the comments" error={thread.error} />
+        </Show>
+        <For each={thread() ?? []}>
+          {(c) => (
+            <div class="comment" classList={{ answer: /^a:\s/i.test(c.body ?? "") }}>
+              <div class="chead">
+                <strong>{c.user?.login ?? "(deleted account)"}</strong> · {ago(c.created_at)} ago
+              </div>
+              <div class="body md" innerHTML={renderMarkdown(c.body ?? "")} />
+            </div>
+          )}
+        </For>
+        <Reply send={send} />
       </Show>
     </article>
   );
@@ -362,7 +445,22 @@ export default function Desk() {
           </Show>
           <section class="cards">
             <For each={shown()} fallback={<Show when={loaded()}><p>Nothing open here.</p></Show>}>
-              {(q) => <Card q={q} showRepo={project() === null} link={link} />}
+              {(q) => (
+                <Card
+                  q={q}
+                  showRepo={project() === null}
+                  link={link}
+                  fetchComments={(issue) => {
+                    const s = src();
+                    return s === null ? Promise.resolve([]) : issueComments(s.token, s.desk, issue);
+                  }}
+                  post={(issue, body) => {
+                    const s = src();
+                    if (s === null) return Promise.reject(new Error("not signed in"));
+                    return postComment(s.token, s.desk, issue, body);
+                  }}
+                />
+              )}
             </For>
           </section>
         </main>

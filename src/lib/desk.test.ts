@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  asAnswer,
   byInterimOrder,
   groupProjects,
   MISFILED,
@@ -123,5 +124,14 @@ describe("parseOrderToml", () => {
     expect(parseOrderToml('chain = "a < zz"', known)).toEqual([]);
     expect(parseOrderToml('chain = ""', known)).toEqual([]);
     expect(parseOrderToml("[order]\n", known)).toEqual([]);
+  });
+});
+
+describe("asAnswer", () => {
+  test("adds the kit's A: mark once, whatever the spelling already there", () => {
+    expect(asAnswer("yes, merge it")).toBe("A: yes, merge it");
+    expect(asAnswer("A: already marked")).toBe("A: already marked");
+    expect(asAnswer("a: lower case counts")).toBe("a: lower case counts");
+    expect(asAnswer("Answer: not the mark")).toBe("A: Answer: not the mark");
   });
 });

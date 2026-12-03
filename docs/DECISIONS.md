@@ -119,3 +119,18 @@ and `PUBLIC_AUTH_URL` are given, and the pasted token (D3) stays as the fallback
 **Rejected:** an OAuth App (its `repo` scope opens every private repository the person can reach); reusing
 winternewt/deskboard's App (not installed on this organisation, its secret in another deployment); GitHub's
 device flow (its endpoints refuse a browser too, so it still needs a relay, and costs the person a code to type).
+
+## D7 — Markdown, comments and answering from the card (2026-12-04)
+
+The maintainer: "markdowns and comments must be rendered in issues", and "can I aslo respond to issue as we
+have read/write access?". **Decided:** a card unfolds to the question rendered as GitHub-flavoured markdown,
+sanitized before injection (the page holds the person's token, so issue content must never script); its comments
+the same, fetched when the card opens; and a reply box posting a comment under the person's own login — "Answer
+(A:)" adds the kit's answer mark (D128), "Comment" posts as written. The App's and a pasted token's Issues
+permission becomes **Read and write** (amends D6's read-only); reading alone still serves a viewer. Answering
+thus leaves RM3, which keeps the kit's order and the question states. Also settled by the maintainer in the same
+sitting: a card's title no longer links out — the whole card unfolds the question, and a GitHub mark on the card
+is the one way to the issue on GitHub.
+**Rejected:** GitHub's /markdown API for rendering (one API call per question, against the rate limit, where
+marked + DOMPurify render locally); unsanitized innerHTML (a scripted issue body would read the token); posting
+under any shared identity (the kit requires the person's own login on an answer).

@@ -68,6 +68,42 @@ export async function deskFile(token: string, desk: string, path: string): Promi
   }
 }
 
+/** One comment of an issue, reduced to what the front shows. */
+export interface RawComment {
+  user: { login?: string } | null;
+  created_at: string;
+  body: string | null;
+}
+
+/** Every comment of one issue, oldest first as GitHub serves them, page by page. */
+export async function issueComments(token: string, desk: string, issue: number): Promise<RawComment[]> {
+  const out: RawComment[] = [];
+  for (let page = 1; page < 100; page++) {
+    const res = await get(token, `/repos/${desk}/issues/${issue}/comments?per_page=100&page=${page}`);
+    const batch = (await res.json()) as RawComment[];
+    out.push(...batch);
+    if (batch.length < 100) break;
+  }
+  return out;
+}
+
+/** Posts one comment under the signed-in person's own login. Needs Issues: Read and write. */
+export async function postComment(token: string, desk: string, issue: number, body: string): Promise<void> {
+  const path = `/repos/${desk}/issues/${issue}/comments`;
+  const res = await fetch(`${API}${path}`, {
+    method: "POST",
+    headers: { ...headers(token), "Content-Type": "application/json" },
+    body: JSON.stringify({ body }),
+  });
+  if (!res.ok) {
+    const why =
+      res.status === 403 || res.status === 404
+        ? "refused: this sign-in may not write issues (the App or token needs Issues: Read and write on the desk)"
+        : `HTTP ${res.status}`;
+    throw new GitHubError(why, res.status, path);
+  }
+}
+
 /** The login the token belongs to, shown so the person sees whose reads these are. */
 export async function whoAmI(token: string): Promise<string> {
   const res = await get(token, "/user");

@@ -8,7 +8,9 @@ of ours.
 What it shows today: an **All** view, and a page per project (`#/p/<repo>`), each filterable by seat, severity and
 any label (`?seat=<seat>&sev=<1-4>&label=<label>`): a card's seat, severity and label chips are those filters, one
 click, and active filters show above the list with a ✕ to drop them. Each question is a card with its severity, seat,
-tag, age and comments, its title linking to the issue; a click anywhere on the card unfolds its text.
+tag, age and comments; a click anywhere on the card unfolds the question and its comments, rendered as markdown, with
+a reply box — **Answer (A:)** posts the kit's answer mark under your own login, **Comment** posts as written. The
+GitHub mark on a card opens the issue on GitHub.
 Not yet: the kit's own priority order and answering from the page (`docs/ROADMAP.md`); until then questions are
 listed by severity, then the oldest first.
 
@@ -65,8 +67,8 @@ gh auth token
 ```
 
 Or make a narrow one: Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new
-token: resource owner the desk's organisation, **Only select repositories** → the desk, **Issues: Read** and
-**Contents: Read** (an organisation that approves fine-grained tokens shows it pending until an owner approves it).
+token: resource owner the desk's organisation, **Only select repositories** → the desk, **Issues: Read and write**
+(Read serves a viewer; write lets you answer from the page) and **Contents: Read** (an organisation that approves fine-grained tokens shows it pending until an owner approves it).
 
 On the page: **Paste a token instead**, the desk as `owner/name`, the token, **Open the desk**.
 
@@ -80,9 +82,10 @@ On the page: **Paste a token instead**, the desk as `owner/name`, the token, **O
      one, sign-in stops with "This GitHub App must be configured with a callback URL". Leave "Request user
      authorization (OAuth) during installation" off.
    - **Webhook:** untick **Active**.
-   - **Repository permissions:** Issues: **Read-only**, Contents: **Read-only** (on an existing App: the
-     **Permissions & events** tab). Without them the install offers only "No repositories"; without Issues the
-     desk answers "forbidden". A change of permissions waits until the installation accepts it.
+   - **Repository permissions:** Issues: **Read and write** (write lets you answer from the page; Read-only
+     serves a viewer), Contents: **Read-only** (on an existing App: the **Permissions & events** tab). Without
+     them the install offers only "No repositories"; without Issues the desk answers "forbidden". A change of
+     permissions waits until the installation accepts it.
    - **Where can this GitHub App be installed?** Only on this account. Create it.
 2. On the App's page: copy the **Client ID**, and **Generate a new client secret** (shown once).
 3. **Install App** → the organisation → **Only select repositories** → the desk repository.
