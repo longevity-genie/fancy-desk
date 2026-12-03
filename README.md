@@ -10,67 +10,115 @@ as a card with its severity, seat, tag, age and comments, its text one click awa
 Not yet: the kit's own priority order and answering from the page (`docs/ROADMAP.md`); until then questions are
 listed by severity, then the oldest first.
 
-## Run it locally
+## Quick start
 
-1. **Bun**, if you have none: `curl -fsSL https://bun.sh/install | bash` (or `pixi global install bun`).
-2. **The code:**
+Needs [Bun](https://bun.sh). Copy-paste, in order:
 
-   ```sh
-   git clone https://github.com/longevity-genie/fancy-desk
-   cd fancy-desk
-   bun install
-   bun run dev
-   ```
+```sh
+# 1. Bun, if `bun --version` fails
+curl -fsSL https://bun.sh/install | bash && exec $SHELL
 
-   and open http://localhost:4321.
+# 2. The code and its dependencies (skip the clone if you have it already; `bun install` is not optional)
+git clone https://github.com/longevity-genie/fancy-desk
+cd fancy-desk
+bun install
+
+# 3. The settings (fill them in: see "Sign in with GitHub" below; for a pasted token, leave them empty)
+cp -n .env.example .env
+
+# 4. The page, on http://localhost:4321 (it keeps running in the background)
+bun run dev
+```
+
+With "Sign in with GitHub", start the token exchange too, in a second terminal in the same folder:
+
+```sh
+bun run auth
+```
+
+Open http://localhost:4321. To stop the page:
+
+```sh
+bunx astro dev stop
+```
+
+(`bunx astro dev status` and `bunx astro dev logs` show whether it runs and what it says.) `astro: command not
+found` means step 2's `bun install` was skipped.
 
 ## Connect it to your desk
 
-Two ways to sign in. **Sign in with GitHub** is one click for everyone once an owner of the desk's organisation has
-set it up (below); **a pasted token** works with no setup at all.
+Two ways to sign in. **A pasted token** works with no setup at all; **Sign in with GitHub** is one click for
+everyone once an owner of the desk's organisation has set it up.
+
+### A pasted token (no setup)
+
+If you are signed in with the GitHub CLI, this prints a token:
+
+```sh
+gh auth token
+```
+
+Or make a narrow one: Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new
+token: resource owner the desk's organisation, **Only select repositories** → the desk, **Issues: Read** and
+**Contents: Read** (an organisation that approves fine-grained tokens shows it pending until an owner approves it).
+
+On the page: **Paste a token instead**, the desk as `owner/name`, the token, **Open the desk**.
 
 ### Sign in with GitHub (one-time setup by an organisation owner)
 
 1. **Create a GitHub App** owned by the organisation: the organisation's Settings → Developer settings → GitHub Apps →
    New GitHub App.
-   - **Name:** e.g. `fancy-desk-<org>`; **Homepage URL:** where the page runs (e.g. http://localhost:4321).
-   - **Callback URL:** the page's address with a trailing slash, e.g. `http://localhost:4321/` (add the deployed one
-     too; an App takes several). Leave "Request user authorization (OAuth) during installation" off.
+   - **Name:** e.g. `fancy-desk-<org>`; **Homepage URL:** `http://localhost:4321`.
+   - **Callback URL:** `http://localhost:4321/` (with the trailing slash; add the deployed address too, an App takes
+     several). Leave "Request user authorization (OAuth) during installation" off.
    - **Webhook:** untick **Active**.
-   - **Repository permissions:** Issues: **Read**, Contents: **Read** (Metadata: Read comes with them).
+   - **Repository permissions:** Issues: **Read**, Contents: **Read**.
    - **Where can this GitHub App be installed?** Only on this account. Create it.
 2. On the App's page: copy the **Client ID**, and **Generate a new client secret** (shown once).
 3. **Install App** → the organisation → **Only select repositories** → the desk repository.
-4. **Put the settings in `.env`:** `cp .env.example .env`, then fill in the Client ID (twice: `PUBLIC_GITHUB_CLIENT_ID`
-   and `GITHUB_CLIENT_ID`), the client secret (`GITHUB_CLIENT_SECRET`) and the desk (`PUBLIC_DESK`, e.g.
-   `longevity-genie/desk`). `.env` is never committed.
-5. **Run both**, each in its own terminal: `bun run auth` (the token exchange, the one small piece a static page
-   cannot do: it swaps GitHub's one-time code for the person's token with the App's secret, and keeps nothing) and
-   `bun run dev`.
+4. **Fill `.env`** (made in step 3 of the quick start; never committed):
 
-   Deployed, the exchange is the same file as a Cloudflare Worker (free): `bunx wrangler deploy auth/exchange.ts
-   --name fancy-desk-auth --compatibility-date 2026-12-01`, `bunx wrangler secret put GITHUB_CLIENT_SECRET`, and
-   `GITHUB_CLIENT_ID` and `ALLOWED_ORIGINS` as variables; build the page with `PUBLIC_AUTH_URL` set to its address.
+   ```sh
+   PUBLIC_GITHUB_CLIENT_ID=<the Client ID>
+   PUBLIC_AUTH_URL=http://localhost:8787
+   PUBLIC_DESK=<owner/desk, e.g. longevity-genie/desk>
+   GITHUB_CLIENT_ID=<the same Client ID>
+   GITHUB_CLIENT_SECRET=<the client secret>
+   ALLOWED_ORIGINS=http://localhost:4321
+   ```
 
-On the page: **Sign in with GitHub**, approve once, and you are back on the desk. The token is limited to what the
-App may do and what your account may see; it lasts 8 hours and renews itself.
+5. Restart the page so it picks the settings up, and start the exchange in a second terminal:
 
-### A pasted token (no setup)
+   ```sh
+   bunx astro dev stop; bun run dev
+   ```
 
-Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token: resource
-owner the desk's organisation, **Only select repositories** → the desk, **Issues: Read** and **Contents: Read**. An
-organisation that approves fine-grained tokens shows it pending until an owner approves it. Signed in with the GitHub
-CLI? `gh auth token` prints one to paste. On the page: the desk as `owner/name`, the token, **Open the desk** (with the
-login built in, **Paste a token instead** first).
+   ```sh
+   bun run auth
+   ```
+
+The exchange is the one piece a static page cannot do: it swaps GitHub's one-time code for your token with the App's
+secret, and keeps nothing. On the page: **Sign in with GitHub**, approve once, and you are on the desk. The token is
+limited to what the App may do and what your account may see; it lasts 8 hours and renews itself.
 
 Either way the token stays in this browser, goes only to GitHub (and, at sign-in, the code through your own
 exchange), and **sign out** removes it. Whoever opens the page sees only what their own account may read.
 
 ## Deploy
 
-`bun run build` writes the static site into `dist/`; any static host serves it. `SITE_URL` and `BASE_PATH` set
-where (`BASE_PATH=/fancy-desk` for a GitHub Pages project site). The build names no desk and holds no data, so
-it may be public.
+The page is static; any static host serves `dist/`. The build names no desk and holds no data, so it may be public:
+
+```sh
+SITE_URL=https://<owner>.github.io BASE_PATH=/fancy-desk PUBLIC_AUTH_URL=https://fancy-desk-auth.<you>.workers.dev bun run build
+```
+
+The exchange deploys as a free Cloudflare Worker, the same file:
+
+```sh
+bunx wrangler deploy auth/exchange.ts --name fancy-desk-auth --compatibility-date 2026-12-01 \
+  --var GITHUB_CLIENT_ID:<the Client ID> --var ALLOWED_ORIGINS:https://<owner>.github.io
+bunx wrangler secret put GITHUB_CLIENT_SECRET --name fancy-desk-auth
+```
 
 ## Commands
 

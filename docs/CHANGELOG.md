@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- README: a copy-paste quick start (install, `.env`, the page, the exchange, stopping the background dev server), the pasted token first as the no-setup way, the `.env` lines and the deploy as blocks.
+
 - "Sign in with GitHub" (D6): a GitHub App's login, with `auth/exchange.ts` swapping the code for the token (a Worker, or `bun run auth`); the token renews itself; the pasted token stays as a fallback. Tested: the exchange's refusals, and under Bun its preflight and a 400; not yet run end to end against a real App, which needs the organisation's App first.
 
 - The first screen (D5): sign in with a GitHub token, every open question of the desk in one list or per project and seat, from GitHub's API in the browser; interim order by severity and age. Checked against the live desk: all 88 open questions listed, in 16 projects. Not yet: the kit's priority order and answering (RM2, RM3).
