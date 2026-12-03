@@ -1,6 +1,6 @@
 # Agent Guidelines — fancy-desk
 
-A dashboard for the seats kit: one page that shows what the kit's seats, desk and jobs are doing.
+A fancy web front for a seats-kit desk: the questions of every repository and seat in one organisation's desk, shown per repository, read from the kit's own exports; built on the stack of dna-seq/mitoage (D2).
 
 `AGENTS.md` is a symlink to this file. If the two ever differ, that is a bug —
 `ln -sf CLAUDE.md AGENTS.md`.

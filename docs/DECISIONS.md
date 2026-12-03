@@ -17,3 +17,27 @@ plugin pinned in `.claude/settings.json`), since the maintainer is the only auth
 **grant** is commit, and push its own branches with a pull request the maintainer merges; rejected: commit
 only (every change stuck on a local branch) and pushing `main` (no review gate on a young repository).
 The repository is registered on the organisation's desk as `fancy-desk`, the chat channel of the same name.
+
+## D2 — What fancy-desk is, and its stack (2026-12-03)
+
+The maintainer, verbatim: "I want you to make a fancy ui, I think you can use the same develoopment patterns and
+stack that you used for the mitoage database ui repo ... I overall like arhictecturally how it is done". And on what
+it shows: a desk is "usually previate repos with all joined issues for all repos/agents in the kit-managed space ...
+while the issues are combined by tag you can group them per repo, menaing that having everythin in one desk is more
+for the secreatry agent to keep track of it, while in the ui you can show per repo"; its inputs are the kit's
+export schema (`classes/desk/export.schema.json`), the desk protocol and the organisation app's permissions.
+
+So: **a web front for a seats-kit desk**, every question of the organisation's desk shown per repository (and seat),
+read only through the kit's pinned contracts: the desk's `export.py` document (schema 1, contract 2, its keys in
+`export.schema.json`; a schema number not known is refused, never guessed) and, for seats, `bin/seats-export.py`'s
+document. It parses nothing of the desk's own; an answer leaves only by the protocol's paths (an `A:` comment under
+the person's own forge login, a file in the desk's `inbox/`), the kit's D128.
+
+**The stack is dna-seq/mitoage's**: TypeScript throughout on Bun, Astro with Solid islands and d3, a data contract
+in `src/data/schema.ts` checked at the boundary, `bun run check` and `bun test`, every internal link through
+`href()`. How far mitoage's static output carries a front that signs people in and posts answers is RM1's first
+question.
+
+Prior art, read before designing: winternewt/deskboard, the desk's existing front (private; FastAPI and Jinja,
+server-rendered), which already serves cards, answers as each collaborator, epics, conflicts, stats and seats over
+the same contracts. Rejected: deskboard's stack for this repository (the maintainer chose mitoage's).

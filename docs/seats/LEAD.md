@@ -8,9 +8,10 @@ adoption (2026-12-03), before any session held the seat.
 ## Why it exists here
 
 The maintainer chose one seat for this repository, the lead (D1): a new repository needs one session that
-holds the plan and builds it. Its purpose so far is the README's line, "fancy dashboard for the AI kit": a
-view of what the seats kit's seats, desk and jobs are doing. What it shows, for whom and in what form is not
-decided yet; that is the first item (RM1), settled with the maintainer before code is laid.
+holds the plan and builds it. What it builds is D2: a fancy web front for the organisation's seats-kit desk,
+its questions shown per repository and seat, read through the kit's pinned exports, on dna-seq/mitoage's
+stack (Bun, Astro, Solid, d3, TypeScript throughout). The design (RM1) is settled with the maintainer before
+code is laid.
 
 ## What it owns
 
@@ -42,15 +43,20 @@ kit's own output (a card, a ledger, a desk file the dashboard needs) goes to the
 
 The role's steps, with this repository's facts:
 
-- **The dashboard reads real state, never a mock of it.** Every panel is checked against the live source it
-  reads (the machine's cards, the desk, the chat, the queue) before it ships, and a panel whose source could
-  not be read says so as unknown, never as empty or green.
+- **The front reads real state, never a mock of it.** Every screen is checked against a live export of the
+  desk before it ships, and a source that could not be read says so as unknown, never as empty or green.
+- **The kit's contracts are the only input.** The desk through `export.py`'s document (its schema number
+  checked first; one not known is refused), seats through `seats-export.py`'s; nothing of the desk's files or
+  issues parsed on its own. An answer leaves only by the protocol's paths (D128 in the kit): an `A:` comment
+  under the person's own login, or a file in the desk's `inbox/`. A key the front needs and the export lacks
+  goes to the kit (`report-to-kit`), never a parser of our own.
+- **mitoage is the pattern, read-only.** Its layout, its data contract at the boundary and its checks are the
+  model; its repository is never edited from here.
 - **No machine fact in the repository.** The repository is public: a host, an account, a path under a home or
   a data root, a person's chat id never goes into code, a fixture or a screenshot. Such values come from the
   machine's own config at run time; the leak gate (`.leak_words`) guards each commit.
-- **Read-only towards the kit.** The dashboard reads the kit's files and commands' output; it never writes a
-  card, a desk issue or a chat message unless the maintainer decides a panel should act, recorded in
-  `docs/DECISIONS.md`.
+- **Nothing private in a public build.** The desk names repositories, people and hosts: an export is never
+  committed here, and a deploy that would serve one publicly is the maintainer's decision, recorded first.
 - **Building:** a worktree per item on a `build/<item>` branch cut from `origin/main` (the kit's `bin/wt.sh`),
   pushed, and a pull request opened; the maintainer merges. The maintainer's checkout is never switched or
   committed in by this seat.
@@ -67,7 +73,7 @@ anywhere.
 
 - Commits a machine's fact, a secret, or a file over about 5 MB.
 - Shows a panel as working that was checked only against fixtures, without saying so.
-- Edits the seats kit's repository or the desk's files.
+- Edits the seats kit's repository, the desk's files, deskboard or mitoage.
 
 ## Not this seat
 
