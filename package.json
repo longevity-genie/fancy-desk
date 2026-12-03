@@ -14,7 +14,7 @@
     "solid-js": "^1.9.19"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "astro dev --force",
     "build": "astro build",
     "preview": "astro preview",
     "check": "tsc --noEmit",

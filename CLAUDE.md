@@ -123,7 +123,7 @@ Runs on Bun (`pixi global install bun` where it is missing).
 | Command | What it does |
 | --- | --- |
 | `bun install` | install dependencies |
-| `bun run dev` | dev server, http://localhost:4321 |
+| `bun run dev` | dev server, http://localhost:4321, in the background; again replaces it (`bunx astro dev stop` stops it) |
 | `bun run build` | build the static site into `dist/` (`SITE_URL`, `BASE_PATH` from the environment) |
 | `bun run preview` | serve `dist/` locally |
 | `bun run check` | type-check `.ts` and `.tsx` |

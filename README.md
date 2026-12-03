@@ -26,7 +26,7 @@ cd fancy-desk
 ```
 
 **Then, in the `fancy-desk` folder:** dependencies, the settings file (fill it in: see "Sign in with GitHub" below;
-for a pasted token, leave it as it is) and the page on http://localhost:4321, which keeps running in the background:
+for a pasted token, leave it as it is) and the page on http://localhost:4321, which keeps running in the background (running it again replaces it):
 
 ```sh
 bun install
@@ -94,7 +94,7 @@ On the page: **Paste a token instead**, the desk as `owner/name`, the token, **O
 5. Restart the page so it picks the settings up, and start the exchange in a second terminal:
 
    ```sh
-   bunx astro dev stop; bun run dev
+   bun run dev
    ```
 
    ```sh
@@ -129,7 +129,7 @@ bunx wrangler secret put GITHUB_CLIENT_SECRET --name fancy-desk-auth
 | Command | What it does |
 | --- | --- |
 | `bun install` | install dependencies |
-| `bun run dev` | dev server, http://localhost:4321 |
+| `bun run dev` | dev server, http://localhost:4321, in the background; again replaces it (`bunx astro dev stop` stops it) |
 | `bun run build` | build the static site into `dist/` |
 | `bun run preview` | serve `dist/` locally |
 | `bun run check` | type-check |
