@@ -73,8 +73,10 @@ On the page: **Paste a token instead**, the desk as `owner/name`, the token, **O
 1. **Create a GitHub App** owned by the organisation: the organisation's Settings → Developer settings → GitHub Apps →
    New GitHub App.
    - **Name:** e.g. `fancy-desk-<org>`; **Homepage URL:** `http://localhost:4321`.
-   - **Callback URL:** `http://localhost:4321/` (with the trailing slash; add the deployed address too, an App takes
-     several). Leave "Request user authorization (OAuth) during installation" off.
+   - **Redirect URI** (GitHub's older name for it: Callback URL), under "Identifying and authorizing users":
+     `http://localhost:4321/`, with the trailing slash; **Add redirect URI** for the deployed address too. Without
+     one, sign-in stops with "This GitHub App must be configured with a callback URL". Leave "Request user
+     authorization (OAuth) during installation" off.
    - **Webhook:** untick **Active**.
    - **Repository permissions:** Issues: **Read**, Contents: **Read**.
    - **Where can this GitHub App be installed?** Only on this account. Create it.
