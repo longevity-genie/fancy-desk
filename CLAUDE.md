@@ -175,3 +175,4 @@ with `/seats:seat lead`.
 
 Append-only, one line each: the maintainer's preferences in their own words, and the facts of this
 machine and this project that reading the code does not reveal.
+- The lead pushes `main` directly, no pull requests or approvals; a branch only for an experimental alternative built to compare with the main implementation (the maintainer, 2026-12-03: "for my repos the lead must push directly to main without approvals unless it is experimental branch to compare with alternative implementations"; D1, amended).
