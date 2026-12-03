@@ -51,11 +51,16 @@ main { padding: 1.2rem 2rem 4rem; max-width: 64rem; }
 .card header { display: flex; gap: .6rem; align-items: baseline; }
 .card .title { font-weight: 700; text-decoration: none; line-height: 1.35; }
 .card .title:hover { text-decoration: underline; }
-.sev { font-size: .75rem; font-weight: 800; padding: .1rem .4rem; border-radius: 5px; color: white; background: var(--s4); flex: none; }
+.sev { font-size: .75rem; font-weight: 800; padding: .1rem .4rem; border-radius: 5px; color: white; background: var(--s4); flex: none; text-decoration: none; }
+a.sev:hover { outline: 2px solid var(--ink); }
 .sev[data-sev="1"] { background: var(--s1); } .sev[data-sev="2"] { background: var(--s2); } .sev[data-sev="3"] { background: var(--s3); }
 .meta { display: flex; gap: .7rem; flex-wrap: wrap; color: var(--muted); font-size: .85rem; margin-top: .45rem; align-items: center; }
 .chip { padding: .05rem .5rem; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
 .chip.seat { font-style: italic; }
+a.chip:hover { border-color: var(--accent); color: var(--accent); }
+.filters span { color: var(--muted); font-size: .9rem; align-self: center; }
+.card.folds { cursor: pointer; }
+.card .body, .card .title { cursor: auto; }
 .more { margin-top: .5rem; background: none; border: none; color: var(--accent); padding: 0; font-size: .85rem; }
 .body { white-space: pre-wrap; font-family: inherit; font-size: .9rem; line-height: 1.5; background: var(--bg); padding: .8rem; border-radius: 8px; margin: .5rem 0 0; max-height: 28rem; overflow: auto; }
 .loading { color: var(--muted); }

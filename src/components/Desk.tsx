@@ -11,6 +11,7 @@ import {
 } from "~/lib/desk";
 import { currentToken, finishLogin, forgetSession, loginOffered, startLogin } from "~/lib/auth";
 import { deskFile, GitHubError, openIssues, whoAmI } from "~/lib/github";
+import { parseHash, type Route, toHash } from "~/lib/route";
 
 const KEY_TOKEN = "fancy-desk:token";
 const KEY_DESK = "fancy-desk:desk";
@@ -52,11 +53,7 @@ async function load(src: { token: string; desk: string }): Promise<Loaded> {
 }
 
 /** The view in the URL's hash, so a project's page has a link of its own: #/p/<id>, with ?seat=<seat>. */
-function readHash(): { project: string | null; seat: string | null } {
-  const m = /^#\/(?:p\/([^?]+))?(?:\?seat=(.+))?$/.exec(location.hash);
-  if (!m) return { project: null, seat: null };
-  return { project: m[1] ? decodeURIComponent(m[1]) : null, seat: m[2] ? decodeURIComponent(m[2]) : null };
-}
+const readHash = (): Route => parseHash(location.hash);
 
 function ago(iso: string): string {
   const days = Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
@@ -66,14 +63,36 @@ function ago(iso: string): string {
   return `${Math.floor(days / 30)} months`;
 }
 
-function Card(props: { q: Question; showRepo: boolean; seatBase: string }) {
+function Card(props: { q: Question; showRepo: boolean; link: (patch: Partial<Route>) => string }) {
   const [open, setOpen] = createSignal(false);
+  const hasBody = () => props.q.body.trim() !== "";
+  /** The labels no chip of its own shows: a second seat: or tag:, and every plain one. */
+  const extra = () => {
+    const q = props.q;
+    const used = new Set<string>();
+    if (q.repo !== null) used.add(`repo:${q.repo}`);
+    if (q.seat !== null) used.add(`seat:${q.seat}`);
+    if (q.tag !== null) used.add(`tag:${q.tag}`);
+    if (q.severity !== null) used.add(`S${q.severity}`);
+    return q.labels.filter((l) => !used.has(l));
+  };
+  // The whole card unfolds the question, except its links and buttons, which keep their own jobs.
+  const onCard = (e: MouseEvent) => {
+    if (hasBody() && !(e.target as HTMLElement).closest("a, button") && window.getSelection()?.isCollapsed !== false) {
+      setOpen(!open());
+    }
+  };
   return (
-    <article class="card" classList={{ s1: props.q.severity === 1 }}>
+    <article class="card" classList={{ s1: props.q.severity === 1, folds: hasBody() }} onClick={onCard}>
       <header>
-        <span class="sev" data-sev={props.q.severity ?? "?"}>
-          {props.q.severity === null ? "S?" : `S${props.q.severity}`}
-        </span>
+        <Show
+          when={props.q.severity !== null}
+          fallback={<span class="sev" data-sev="?">S?</span>}
+        >
+          <a class="sev" data-sev={props.q.severity} href={props.link({ sev: props.q.severity })} title={`only S${props.q.severity} questions`}>
+            S{props.q.severity}
+          </a>
+        </Show>
         <a class="title" href={props.q.url} target="_blank" rel="noopener">
           {props.q.title}
         </a>
@@ -87,16 +106,29 @@ function Card(props: { q: Question; showRepo: boolean; seatBase: string }) {
         </Show>
         <Show when={props.q.seat}>
           {(seat) => (
-            <a class="chip seat" href={`${props.seatBase}?seat=${encodeURIComponent(seat())}`} title={`only ${seat()} questions`}>
+            <a class="chip seat" href={props.link({ seat: seat() })} title={`only ${seat()} questions`}>
               {seat()}
             </a>
           )}
         </Show>
-        <Show when={props.q.tag}>{(tag) => <span class="chip tag">{tag()}</span>}</Show>
+        <Show when={props.q.tag}>
+          {(tag) => (
+            <a class="chip tag" href={props.link({ label: `tag:${tag()}` })} title={`only tag:${tag()} questions`}>
+              {tag()}
+            </a>
+          )}
+        </Show>
+        <For each={extra()}>
+          {(l) => (
+            <a class="chip lbl" href={props.link({ label: l })} title={`only ${l} questions`}>
+              {l}
+            </a>
+          )}
+        </For>
         <span title={props.q.created}>asked {ago(props.q.created)} ago</span>
         <span>{props.q.comments} comments</span>
       </div>
-      <Show when={props.q.body.trim() !== ""}>
+      <Show when={hasBody()}>
         <button class="more" onClick={() => setOpen(!open())}>
           {open() ? "Hide the question" : "Read the question"}
         </button>
@@ -219,17 +251,18 @@ export default function Desk() {
     if (!d) return [];
     return [...new Set(d.all.map((q) => q.seat).filter((s): s is string => s !== null))].sort();
   });
-  const seatBase = () => {
-    const p = project();
-    return p ? `#/p/${encodeURIComponent(p.id)}` : "#/";
-  };
+  /** The current route with a change: the address every filter chip links to. */
+  const link = (patch: Partial<Route>) => toHash({ ...route(), ...patch });
   const shown = createMemo(() => {
     const d = loaded();
     if (!d) return [];
     const p = project();
-    const list = p ? p.questions : d.all;
-    const seat = route().seat;
-    return seat ? list.filter((q) => q.seat === seat) : list;
+    let list = p ? p.questions : d.all;
+    const r = route();
+    if (r.seat !== null) list = list.filter((q) => q.seat === r.seat);
+    if (r.sev !== null) list = list.filter((q) => q.severity === r.sev);
+    if (r.label !== null) list = list.filter((q) => q.labels.includes(r.label as string));
+    return list;
   });
 
   return (
@@ -279,16 +312,31 @@ export default function Desk() {
           <Show when={project()?.note}>{(note) => <p class="note">{note()}</p>}</Show>
           <Show when={seats().length > 0}>
             <nav class="seats">
-              <a classList={{ on: route().seat === null }} href={seatBase()}>
+              <a classList={{ on: route().seat === null }} href={link({ seat: null })}>
                 every seat
               </a>
               <For each={seats()}>
                 {(s) => (
-                  <a classList={{ on: route().seat === s }} href={`${seatBase()}?seat=${encodeURIComponent(s)}`}>
+                  <a classList={{ on: route().seat === s }} href={link({ seat: s })}>
                     {s}
                   </a>
                 )}
               </For>
+            </nav>
+          </Show>
+          <Show when={route().sev !== null || route().label !== null}>
+            <nav class="seats filters">
+              <span>only</span>
+              <Show when={route().sev !== null}>
+                <a class="on" href={link({ sev: null })} title="drop this filter">
+                  S{route().sev} ✕
+                </a>
+              </Show>
+              <Show when={route().label !== null}>
+                <a class="on" href={link({ label: null })} title="drop this filter">
+                  {route().label} ✕
+                </a>
+              </Show>
             </nav>
           </Show>
           <p class="caveat">
@@ -314,7 +362,7 @@ export default function Desk() {
           </Show>
           <section class="cards">
             <For each={shown()} fallback={<Show when={loaded()}><p>Nothing open here.</p></Show>}>
-              {(q) => <Card q={q} showRepo={project() === null} seatBase={seatBase()} />}
+              {(q) => <Card q={q} showRepo={project() === null} link={link} />}
             </For>
           </section>
         </main>
