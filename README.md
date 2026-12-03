@@ -26,20 +26,54 @@ listed by severity, then the oldest first.
 
 ## Connect it to your desk
 
-1. **Make a token** on GitHub: Settings → Developer settings → Personal access tokens → **Fine-grained tokens** →
-   Generate new token:
-   - **Resource owner:** the organisation (or account) that owns the desk, e.g. `longevity-genie`;
-   - **Repository access:** Only select repositories → the desk repository, e.g. `desk`;
-   - **Permissions:** Issues: **Read**, Contents: **Read** (Metadata: Read is added by itself).
+Two ways to sign in. **Sign in with GitHub** is one click for everyone once an owner of the desk's organisation has
+set it up (below); **a pasted token** works with no setup at all.
 
-   An organisation that requires approval for fine-grained tokens shows the token as pending until an owner
-   approves it (the organisation's Settings → Personal access tokens). Already signed in with the GitHub CLI?
-   `gh auth token` prints a token you can paste instead.
-2. **On the page:** the desk repository as `owner/name` (e.g. `longevity-genie/desk`) and the token, then
-   **Open the desk**. The token is kept in this browser's local storage and sent only to GitHub; **sign out**
-   removes it.
+### Sign in with GitHub (one-time setup by an organisation owner)
 
-Whoever opens the page sees only what their own token may read: the desk stays private on GitHub.
+1. **Create a GitHub App** owned by the organisation: the organisation's Settings → Developer settings → GitHub Apps →
+   New GitHub App.
+   - **Name:** e.g. `fancy-desk-<org>`; **Homepage URL:** where the page runs (e.g. http://localhost:4321).
+   - **Callback URL:** the page's address with a trailing slash, e.g. `http://localhost:4321/` (add the deployed one
+     too; an App takes several). Leave "Request user authorization (OAuth) during installation" off.
+   - **Webhook:** untick **Active**.
+   - **Repository permissions:** Issues: **Read**, Contents: **Read** (Metadata: Read comes with them).
+   - **Where can this GitHub App be installed?** Only on this account. Create it.
+2. On the App's page: copy the **Client ID**, and **Generate a new client secret** (shown once).
+3. **Install App** → the organisation → **Only select repositories** → the desk repository.
+4. **Run the token exchange**, the one small piece a static page cannot do (it swaps GitHub's one-time code for the
+   person's token with the App's secret, and keeps nothing). Locally, in a second terminal:
+
+   ```sh
+   GITHUB_CLIENT_ID=<client id> GITHUB_CLIENT_SECRET=<client secret> \
+   ALLOWED_ORIGINS=http://localhost:4321 bun run auth        # listens on http://localhost:8787
+   ```
+
+   Deployed, the same file is a Cloudflare Worker (free): `bunx wrangler deploy auth/exchange.ts --name
+   fancy-desk-auth --compatibility-date 2026-12-01`, then `bunx wrangler secret put GITHUB_CLIENT_SECRET` and the two
+   other settings as variables (`--var GITHUB_CLIENT_ID:<id> --var ALLOWED_ORIGINS:<page origin>`).
+5. **Start the page with the login built in:**
+
+   ```sh
+   PUBLIC_GITHUB_CLIENT_ID=<client id> PUBLIC_AUTH_URL=http://localhost:8787 \
+   PUBLIC_DESK=longevity-genie/desk bun run dev
+   ```
+
+   (`PUBLIC_DESK` only fills the desk field in; `bun run build` takes the same three for a deployed copy.)
+
+On the page: **Sign in with GitHub**, approve once, and you are back on the desk. The token is limited to what the
+App may do and what your account may see; it lasts 8 hours and renews itself.
+
+### A pasted token (no setup)
+
+Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token: resource
+owner the desk's organisation, **Only select repositories** → the desk, **Issues: Read** and **Contents: Read**. An
+organisation that approves fine-grained tokens shows it pending until an owner approves it. Signed in with the GitHub
+CLI? `gh auth token` prints one to paste. On the page: the desk as `owner/name`, the token, **Open the desk** (with the
+login built in, **Paste a token instead** first).
+
+Either way the token stays in this browser, goes only to GitHub (and, at sign-in, the code through your own
+exchange), and **sign out** removes it. Whoever opens the page sees only what their own account may read.
 
 ## Deploy
 
@@ -57,6 +91,7 @@ it may be public.
 | `bun run preview` | serve `dist/` locally |
 | `bun run check` | type-check |
 | `bun test` | unit tests |
+| `bun run auth` | the token exchange for "Sign in with GitHub", on http://localhost:8787 |
 
 The stack is [dna-seq/mitoage](https://github.com/dna-seq/mitoage)'s: TypeScript on Bun, Astro with Solid islands.
 Agents working here start from `CLAUDE.md`.

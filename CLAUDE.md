@@ -103,7 +103,8 @@ reason gets argued away at 2 a.m.
 src/pages/       the one page (index.astro), a static shell for the island
 src/components/  Desk.tsx: the Solid island (sign-in, the project list, the question cards), run in the browser
 src/lib/         desk.ts (issues to questions, projects, repos.toml and order.toml read), its tests beside it;
-                 github.ts (GitHub's REST API with the person's token)
+                 github.ts (GitHub's REST API with the person's token); auth.ts ("Sign in with GitHub", D6)
+auth/            exchange.ts: the code-for-token swap, the one piece that is not static (a Worker, or Bun locally)
 src/layouts/     BaseLayout.astro;  src/styles/  global.css
 docs/            all markdown except this file and README.md
 docs/seats/      each seat's priming and notes (the seats kit runs them; .blueprints.toml is the seat table)
@@ -111,7 +112,7 @@ docs/seats/      each seat's priming and notes (the seats kit runs them; .bluepr
 
 TypeScript throughout, on Bun, Astro with Solid islands: dna-seq/mitoage's stack (D2). The build holds no desk
 data: the browser reads the desk through GitHub's API with the person's token (D3). Never commit an export, a
-desk snapshot with real questions, or a token.
+desk snapshot with real questions, a token or the App's client secret.
 
 ---
 
@@ -127,6 +128,7 @@ Runs on Bun (`pixi global install bun` where it is missing).
 | `bun run preview` | serve `dist/` locally |
 | `bun run check` | type-check `.ts` and `.tsx` |
 | `bun test` | unit tests |
+| `bun run auth` | the token exchange (auth/exchange.ts) under Bun, on :8787; its settings from the environment |
 
 **Run the commands yourself** rather than telling the person to run them, except where a command
 needs an interactive terminal: then hand over the exact line.

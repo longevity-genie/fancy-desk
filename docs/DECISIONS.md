@@ -105,3 +105,17 @@ know the desk's projects, which it never sees, and names none of them. Until RM2
 then the oldest first, and the page says so.
 **Rejected:** one tab per project (overflows at fifteen); paths per project (a build that names the private
 desk's repositories).
+
+## D6 — "Sign in with GitHub" through a GitHub App, with one stateless exchange (2026-12-03)
+
+The maintainer: "I also thought that we would have login with ggithub button to avoid token copy-pasting as I hate
+the terrible github ui there". **Decided:** a "Sign in with GitHub" button, through a GitHub App the desk's
+organisation owns (Issues read, Contents read, installed on the desk alone), so each person's token is limited to
+what the App may do and what they may see, and expires after 8 hours, renewed by its refresh token. The swap of
+GitHub's one-time code for the token needs the App's client secret, so it is the one piece that is not static:
+`auth/exchange.ts`, stateless, answering only the origins it allows, which runs unchanged as a Cloudflare Worker
+or under Bun (`bun run auth`). The page stays static; the button is built in only when `PUBLIC_GITHUB_CLIENT_ID`
+and `PUBLIC_AUTH_URL` are given, and the pasted token (D3) stays as the fallback. This amends D3's "sign-in, first".
+**Rejected:** an OAuth App (its `repo` scope opens every private repository the person can reach); reusing
+winternewt/deskboard's App (not installed on this organisation, its secret in another deployment); GitHub's
+device flow (its endpoints refuse a browser too, so it still needs a relay, and costs the person a code to type).

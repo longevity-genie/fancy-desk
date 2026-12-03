@@ -9,10 +9,13 @@ import {
   type Project,
   type Question,
 } from "~/lib/desk";
+import { currentToken, finishLogin, forgetSession, loginOffered, startLogin } from "~/lib/auth";
 import { deskFile, openIssues, whoAmI } from "~/lib/github";
 
 const KEY_TOKEN = "fancy-desk:token";
 const KEY_DESK = "fancy-desk:desk";
+/** A desk to open by default, set at build time; the person may still name another. */
+const DEFAULT_DESK = (import.meta.env["PUBLIC_DESK"] as string | undefined) ?? "";
 
 interface Loaded {
   login: string;
@@ -102,31 +105,46 @@ function Card(props: { q: Question; showRepo: boolean }) {
 function SignIn(props: { onDone: (desk: string, token: string) => void; error?: string }) {
   let desk!: HTMLInputElement;
   let token!: HTMLInputElement;
+  const [paste, setPaste] = createSignal(!loginOffered);
+  const deskValue = () => desk.value.trim();
   return (
     <form
       class="signin"
       onSubmit={(e) => {
         e.preventDefault();
-        props.onDone(desk.value.trim(), token.value.trim());
+        if (!desk.reportValidity()) return;
+        if (!paste()) {
+          localStorage.setItem(KEY_DESK, deskValue());
+          startLogin();
+          return;
+        }
+        props.onDone(deskValue(), token.value.trim());
       }}
     >
       <h1>Your desk</h1>
       <p>
-        The page reads the desk with your own GitHub token, from this browser to GitHub; nothing goes anywhere else.
-        A fine-grained token with read access to the desk repository's issues and contents is enough.
+        The page reads the desk as you, from this browser straight to GitHub; nothing goes anywhere else, and you see
+        only what your GitHub account may see.
       </p>
       <label>
         Desk repository (owner/name)
-        <input ref={desk} required pattern="[\w.-]+/[\w.-]+" value={localStorage.getItem(KEY_DESK) ?? ""} />
+        <input ref={desk} required pattern="[\w.-]+/[\w.-]+" value={localStorage.getItem(KEY_DESK) ?? DEFAULT_DESK} />
       </label>
-      <label>
-        GitHub token
-        <input ref={token} required type="password" autocomplete="off" />
-      </label>
+      <Show when={paste()}>
+        <label>
+          GitHub token
+          <input ref={token} required type="password" autocomplete="off" />
+        </label>
+      </Show>
       <Show when={props.error}>
         <p class="error">{props.error}</p>
       </Show>
-      <button type="submit">Open the desk</button>
+      <button type="submit">{paste() ? "Open the desk" : "Sign in with GitHub"}</button>
+      <Show when={loginOffered}>
+        <button type="button" class="link" onClick={() => setPaste(!paste())}>
+          {paste() ? "Sign in with GitHub instead" : "Paste a token instead"}
+        </button>
+      </Show>
     </form>
   );
 }
@@ -136,10 +154,16 @@ export default function Desk() {
   const [route, setRoute] = createSignal(readHash());
   const [data, { refetch }] = createResource(src, load);
 
-  onMount(() => {
-    const token = localStorage.getItem(KEY_TOKEN);
+  const [authError, setAuthError] = createSignal<string | null>(null);
+  onMount(async () => {
     const desk = localStorage.getItem(KEY_DESK);
-    if (token && desk) setSrc({ token, desk });
+    try {
+      const signedIn = (await finishLogin()) ?? (await currentToken());
+      const token = signedIn ?? localStorage.getItem(KEY_TOKEN);
+      if (token && desk) setSrc({ token, desk });
+    } catch (e) {
+      setAuthError((e as Error).message);
+    }
     const onHash = () => setRoute(readHash());
     window.addEventListener("hashchange", onHash);
     onCleanup(() => window.removeEventListener("hashchange", onHash));
@@ -152,6 +176,7 @@ export default function Desk() {
   };
   const signOut = () => {
     localStorage.removeItem(KEY_TOKEN);
+    forgetSession();
     setSrc(null);
   };
 
@@ -171,7 +196,10 @@ export default function Desk() {
   return (
     <Show
       when={src() !== null && !data.error}
-      fallback={<SignIn onDone={signIn} {...(data.error ? { error: String(data.error.message) } : {})} />}
+      fallback={(() => {
+        const err = authError() ?? (data.error ? String(data.error.message) : null);
+        return <SignIn onDone={signIn} {...(err ? { error: err } : {})} />;
+      })()}
     >
       <div class="desk">
         <aside class="projects">
