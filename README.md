@@ -78,7 +78,9 @@ On the page: **Paste a token instead**, the desk as `owner/name`, the token, **O
      one, sign-in stops with "This GitHub App must be configured with a callback URL". Leave "Request user
      authorization (OAuth) during installation" off.
    - **Webhook:** untick **Active**.
-   - **Repository permissions:** Issues: **Read**, Contents: **Read**.
+   - **Repository permissions:** Issues: **Read-only**, Contents: **Read-only** (on an existing App: the
+     **Permissions & events** tab). Without them the install offers only "No repositories"; without Issues the
+     desk answers "forbidden". A change of permissions waits until the installation accepts it.
    - **Where can this GitHub App be installed?** Only on this account. Create it.
 2. On the App's page: copy the **Client ID**, and **Generate a new client secret** (shown once).
 3. **Install App** → the organisation → **Only select repositories** → the desk repository.

@@ -32,7 +32,7 @@ async function get(token: string, path: string): Promise<Response> {
         : res.status === 404
           ? "not found, or this sign-in may not read it (a fine-grained token must name the desk repository; for Sign in with GitHub, the App must be installed on it)"
           : res.status === 403
-            ? "forbidden, or the API's rate limit is spent"
+            ? "forbidden: this sign-in lacks a permission (Issues: Read and Contents: Read; for Sign in with GitHub, the App's and its installation's), or the API's rate limit is spent"
             : `HTTP ${res.status}`;
     throw new GitHubError(`${path}: ${why}`, res.status);
   }
