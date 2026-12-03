@@ -3,7 +3,7 @@
 Open work only, in order. Each item is a section `## RMn — name` with a line saying its state and its
 owner. A done item leaves this file; `docs/CHANGELOG.md` says what landed.
 
-## RM1 — The design: what the front shows first, and whether it writes
+## RM1 — The design: what the front shows first
 
 State: unattended. Owner: lead.
 
