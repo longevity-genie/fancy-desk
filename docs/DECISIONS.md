@@ -86,3 +86,9 @@ committed) are unknown in the browser, shown as unknown, never as empty, until t
 **Rejected:** reading raw issues only and showing no computed priority or state (the maintainer wants the reading);
 the desk publishing `export.py`'s document for the front to fetch (a Python step on the host for every view's
 freshness); a port with no test against the Python (drift unseen across the kit's frequent releases).
+
+## D1, amended — the lead pushes `main` directly (2026-12-03)
+
+The maintainer, on the adoption's pull request: "why the fuck you constantly make pu requests", then "you are
+fucking lead, you nust push direclty". The lead's grant becomes: commit and push `main` to `origin` as a
+fast-forward, no pull requests. Rejected: branches with a pull request the maintainer merges (D1's first grant).

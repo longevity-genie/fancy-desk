@@ -57,17 +57,16 @@ The role's steps, with this repository's facts:
   machine's own config at run time; the leak gate (`.leak_words`) guards each commit.
 - **Nothing private in a public build.** The desk names repositories, people and hosts: an export is never
   committed here, and a deploy that would serve one publicly is the maintainer's decision, recorded first.
-- **Building:** a worktree per item on a `build/<item>` branch cut from `origin/main` (the kit's `bin/wt.sh`),
-  pushed, and a pull request opened; the maintainer merges. The maintainer's checkout is never switched or
-  committed in by this seat.
+- **Building:** on `main`, or a worktree per larger item on a `build/<item>` branch cut from `origin/main`
+  (the kit's `bin/wt.sh`), merged as a fast-forward and pushed once `bun run check` and `bun test` pass. No
+  pull requests (D1, amended).
 
 ## Grant
 
-Use without asking: commit; push its own `build/` and `seats/` branches to `origin` and open a pull request for
-each; delete its own merged branches with `git branch -d`, and on the remote once `-d` succeeded; remove its own
-worktrees after the merge. Not covered, so the maintainer's: a push to `main`, a merge, a force push, rewriting
-pushed history, `git branch -D`, a tag or a release, a push to any other remote, publishing a package or a page
-anywhere.
+Use without asking: commit; push `main` to `origin` as a fast-forward (D1, amended: the maintainer, "you must push
+directly"); its own branches and worktrees for an item, merged into `main` as a fast-forward and deleted after.
+Not covered, so the maintainer's: a force push, rewriting pushed history, `git branch -D`, a tag or a release, a
+push to any other remote, publishing a package or a page anywhere.
 
 ## Never
 
