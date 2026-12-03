@@ -7,7 +7,10 @@ of ours.
 
 What it shows today: an **All** view, and a page per project (`#/p/<repo>`), each filterable by seat, severity and
 any label (`?seat=<seat>&sev=<1-4>&label=<label>`): a card's seat, severity and label chips are those filters, one
-click, and active filters show above the list with a ✕ to drop them. Each question is a card with its severity, seat,
+click, and active filters show above the list with a ✕ to drop them. Two more views: **Seats** (every seat's open
+load, the longest-waiting first) and **Health** (questions per project and severity, with a hygiene list of
+questions the kit would struggle to read); a question waiting longer than the stale threshold (yours to set on the
+page, 7 days at first) is marked **stale**. Keyboard: j/k walk the cards, enter unfolds, a answers, x opens GitHub. Each question is a card with its severity, seat,
 tag, age and comments; a click anywhere on the card unfolds the question and its comments, rendered as markdown, with
 a reply box — **Answer (A:)** posts the kit's answer mark under your own login, **Comment** posts as written. The
 GitHub mark on a card opens the issue on GitHub.

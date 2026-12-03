@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
+  hygiene,
+  seatSummary,
   asAnswer,
   byInterimOrder,
   groupProjects,
@@ -133,5 +135,52 @@ describe("asAnswer", () => {
     expect(asAnswer("A: already marked")).toBe("A: already marked");
     expect(asAnswer("a: lower case counts")).toBe("a: lower case counts");
     expect(asAnswer("Answer: not the mark")).toBe("A: Answer: not the mark");
+  });
+});
+
+describe("seatSummary", () => {
+  const q = (n: number, seat: string | null, sev: number | null, created: string): Question => ({
+    number: n, title: `t${n}`, url: "", body: "", repo: "r", seat, severity: sev, tag: null,
+    labels: [], created, updated: created, comments: 0, epic: false,
+  });
+  const qs = [
+    q(1, "lead", 3, "2026-11-01T00:00:00Z"),
+    q(2, "lead", null, "2026-10-01T00:00:00Z"),
+    q(3, "secretary", 1, "2026-11-20T00:00:00Z"),
+    q(4, null, 2, "2026-09-01T00:00:00Z"),
+  ];
+  test("one row per seat, the longest-waiting first, worst and oldest from the seat's own questions", () => {
+    const rows = seatSummary(qs);
+    expect(rows.map((r) => r.seat)).toEqual(["lead", "secretary"]);
+    expect(rows[0]).toEqual({ seat: "lead", count: 2, worst: 3, oldest: "2026-10-01T00:00:00Z" });
+    expect(rows[1]).toEqual({ seat: "secretary", count: 1, worst: 1, oldest: "2026-11-20T00:00:00Z" });
+  });
+  test("no seats, no rows", () => {
+    expect(seatSummary([q(9, null, 1, "2026-01-01T00:00:00Z")])).toEqual([]);
+  });
+});
+
+describe("hygiene", () => {
+  const q = (n: number, labels: string[]): Question => {
+    const made = toQuestion({
+      number: n, title: `t${n}`, html_url: "", body: "", created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z", comments: 0, labels,
+    });
+    if (made === null) throw new Error("fixture built a pull request");
+    return made;
+  };
+  const fine = q(1, ["S2", "repo:alpha", "seat:lead", "tag:x"]);
+  const bad = q(2, ["repo:ghost", "seat:a", "seat:b"]);
+  test("each problem its own kind; a sound question appears in none", () => {
+    const kinds = hygiene([fine, bad], new Set(["alpha"]));
+    const by = new Map(kinds.map((k) => [k.kind, k.questions.map((x) => x.number)]));
+    expect(by.get("no severity label (S1–S4)")).toEqual([2]);
+    expect(by.get("more than one seat: label")).toEqual([2]);
+    expect(by.get("a repo: label repos.toml does not register")).toEqual([2]);
+    expect([...by.values()].flat()).not.toContain(1);
+  });
+  test("without repos.toml, registration is unknown and that kind is not reported", () => {
+    const kinds = hygiene([bad], null);
+    expect(kinds.map((k) => k.kind)).not.toContain("a repo: label repos.toml does not register");
   });
 });

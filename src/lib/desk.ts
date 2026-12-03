@@ -199,3 +199,57 @@ export function parseOrderToml(text: string, known: ReadonlySet<string>): string
   if (new Set(ids).size !== ids.length || ids.some((id) => !known.has(id))) return [];
   return (lt ? steps.reverse() : steps).flat();
 }
+
+/** One seat's open load: how many questions wait, the worst severity among them, the oldest ask. */
+export interface SeatLoad {
+  seat: string;
+  count: number;
+  /** 1 is worst; null when none of the seat's questions carries a severity. */
+  worst: number | null;
+  /** ISO time of the seat's oldest open question. */
+  oldest: string;
+}
+
+/** Every seat with an open question, the longest-waiting first; a question without a seat is hygiene's, not here. */
+export function seatSummary(questions: Question[]): SeatLoad[] {
+  const by = new Map<string, Question[]>();
+  for (const q of questions) {
+    if (q.seat === null) continue;
+    const list = by.get(q.seat);
+    if (list === undefined) by.set(q.seat, [q]);
+    else list.push(q);
+  }
+  return [...by.entries()]
+    .map(([seat, qs]) => ({
+      seat,
+      count: qs.length,
+      worst: qs.reduce<number | null>((w, q) => (q.severity === null ? w : w === null ? q.severity : Math.min(w, q.severity)), null),
+      oldest: qs.reduce((o, q) => (q.created < o ? q.created : o), qs[0]!.created),
+    }))
+    .sort((a, b) => (a.oldest !== b.oldest ? (a.oldest < b.oldest ? -1 : 1) : a.seat < b.seat ? -1 : 1));
+}
+
+/** One kind of malformed question the kit would struggle with, and the questions carrying it. */
+export interface HygieneKind {
+  kind: string;
+  questions: Question[];
+}
+
+/**
+ * The desk's hygiene: each problem kind once, with its questions. `registered` is the set of repo ids
+ * `repos.toml` registers; null when the desk has no readable repos.toml, and then whether a `repo:` label
+ * is registered is unknown and that kind is not reported (unknown is not a yes or a no).
+ */
+export function hygiene(questions: Question[], registered: ReadonlySet<string> | null): HygieneKind[] {
+  const kinds: Array<[string, (q: Question) => boolean]> = [
+    ["no severity label (S1–S4)", (q) => q.severity === null],
+    ["no seat: label", (q) => q.seat === null],
+    ["no repo: label", (q) => q.repo === null],
+    ["more than one seat: label", (q) => q.labels.filter((l) => l.startsWith("seat:")).length > 1],
+    ["more than one tag: label", (q) => q.labels.filter((l) => l.startsWith("tag:")).length > 1],
+  ];
+  if (registered !== null) {
+    kinds.push(["a repo: label repos.toml does not register", (q) => q.repo !== null && !registered.has(q.repo)]);
+  }
+  return kinds.map(([kind, test]) => ({ kind, questions: questions.filter(test) })).filter((k) => k.questions.length > 0);
+}

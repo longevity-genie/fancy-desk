@@ -5,21 +5,29 @@ describe("parseHash and toHash", () => {
   test("every route round-trips through its hash", () => {
     const routes: Route[] = [
       HOME,
-      { project: "mitoage", seat: null, sev: null, label: null },
-      { project: null, seat: "secretary", sev: null, label: null },
-      { project: "mitoage", seat: "lead", sev: 3, label: null },
-      { project: null, seat: null, sev: 1, label: "tag:production" },
-      { project: "a/b c", seat: "x y", sev: 4, label: "seat:lead" },
-      { project: "r", seat: "s&t=u", sev: null, label: "?#&" },
+      { ...HOME, view: "seats" },
+      { ...HOME, view: "health" },
+      { ...HOME, project: "mitoage" },
+      { ...HOME, seat: "secretary" },
+      { ...HOME, project: "mitoage", seat: "lead", sev: 3 },
+      { ...HOME, sev: 1, label: "tag:production" },
+      { ...HOME, project: "a/b c", seat: "x y", sev: 4, label: "seat:lead" },
+      { ...HOME, project: "r", seat: "s&t=u", label: "?#&" },
     ];
     for (const r of routes) expect(parseHash(toHash(r))).toEqual(r);
   });
 
-  test("links from before the filters parse as they always did", () => {
+  test("links from before the filters and views parse as they always did", () => {
     expect(parseHash("#/")).toEqual(HOME);
-    expect(parseHash("#/p/mitoage")).toEqual({ project: "mitoage", seat: null, sev: null, label: null });
-    expect(parseHash("#/p/mitoage?seat=lead")).toEqual({ project: "mitoage", seat: "lead", sev: null, label: null });
-    expect(parseHash("#/p/a%2Fb?seat=x%20y")).toEqual({ project: "a/b", seat: "x y", sev: null, label: null });
+    expect(parseHash("#/p/mitoage")).toEqual({ ...HOME, project: "mitoage" });
+    expect(parseHash("#/p/mitoage?seat=lead")).toEqual({ ...HOME, project: "mitoage", seat: "lead" });
+    expect(parseHash("#/p/a%2Fb?seat=x%20y")).toEqual({ ...HOME, project: "a/b", seat: "x y" });
+  });
+
+  test("a view is a view, never a project", () => {
+    expect(parseHash("#/seats")).toEqual({ ...HOME, view: "seats" });
+    expect(parseHash("#/health")).toEqual({ ...HOME, view: "health" });
+    expect(parseHash("#/p/seats")).toEqual({ ...HOME, project: "seats" });
   });
 
   test("an empty, foreign or malformed hash is home, never a crash", () => {

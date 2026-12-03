@@ -1,6 +1,8 @@
 import { createEffect, createMemo, createResource, createSignal, For, type JSX, onCleanup, onMount, Show } from "solid-js";
 import {
   asAnswer,
+  hygiene,
+  seatSummary,
   byInterimOrder,
   groupProjects,
   MISFILED,
@@ -13,11 +15,12 @@ import {
 import { currentToken, finishLogin, forgetSession, loginOffered, startLogin } from "~/lib/auth";
 import { deskFile, GitHubError, issueComments, openIssues, postComment, type RawComment, whoAmI } from "~/lib/github";
 import { renderMarkdown } from "~/lib/markdown";
-import { parseHash, type Route, toHash } from "~/lib/route";
+import { HOME, parseHash, type Route, toHash } from "~/lib/route";
 
 const KEY_TOKEN = "fancy-desk:token";
 const KEY_DESK = "fancy-desk:desk";
 const KEY_SEEN = "fancy-desk:seen";
+const KEY_STALE = "fancy-desk:stale-days";
 /** A desk to open by default, set at build time; the person may still name another. */
 const DEFAULT_DESK = (import.meta.env["PUBLIC_DESK"] as string | undefined) ?? "";
 
@@ -28,6 +31,8 @@ interface Loaded {
   epics: number;
   orderSet: boolean;
   reposKnown: boolean;
+  /** The repo ids repos.toml registers; null when the desk has no readable repos.toml (unknown, not empty). */
+  registered: Set<string> | null;
   at: Date;
 }
 
@@ -41,11 +46,13 @@ async function load(src: { token: string; desk: string }): Promise<Loaded> {
   const questions = issues.map(toQuestion).filter((q): q is Question => q !== null);
   const repos = reposText === null ? [] : parseReposToml(reposText);
   const order = orderText === null ? [] : parseOrderToml(orderText, new Set(repos.map((r) => r.id)));
+  const registered = reposText === null ? null : new Set(repos.filter((r) => !r.desk).map((r) => r.id));
   const projects = groupProjects(questions, repos, order);
   const all = projects.flatMap((p) => p.questions);
   all.sort(byInterimOrder);
   return {
     login,
+    registered,
     projects,
     all,
     epics: projects.reduce((n, p) => n + p.epics, 0),
@@ -57,6 +64,8 @@ async function load(src: { token: string; desk: string }): Promise<Loaded> {
 
 /** The view in the URL's hash, so a project's page has a link of its own: #/p/<id>, with ?seat=<seat>. */
 const readHash = (): Route => parseHash(location.hash);
+
+const daysOld = (iso: string): number => Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
 
 function ago(iso: string): string {
   const days = Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
@@ -112,6 +121,7 @@ function Card(props: {
   q: Question;
   showRepo: boolean;
   isNew: boolean;
+  staleDays: number;
   focused: boolean;
   link: (patch: Partial<Route>) => string;
   fetchComments: (issue: number) => Promise<RawComment[]>;
@@ -220,6 +230,11 @@ function Card(props: {
           )}
         </For>
         <span title={props.q.created}>asked {ago(props.q.created)} ago</span>
+        <Show when={daysOld(props.q.created) >= props.staleDays}>
+          <span class="chip stale" title={`waiting longer than ${props.staleDays} days`}>
+            stale: {daysOld(props.q.created)}d
+          </span>
+        </Show>
         <span>{props.q.comments} comments</span>
       </div>
       <button class="more" onClick={() => setOpen(!open())}>
@@ -334,12 +349,16 @@ export default function Desk() {
     const before = seenBefore();
     return before !== null && q.created > before;
   };
-  const fresh = createMemo(() => shown().filter(isNew).length);
+
+  // How long a question may wait before it counts as stale: the person's own threshold, this browser's memory.
+  const [staleDays, setStaleDays] = createSignal(Math.max(1, Number(localStorage.getItem(KEY_STALE)) || 7));
+  createEffect(() => localStorage.setItem(KEY_STALE, String(staleDays())));
 
   const [focus, setFocus] = createSignal(-1);
   onMount(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).matches("input, textarea")) return;
+      if (route().view !== "all") return;
       if (e.key === "j") setFocus(Math.min(focus() + 1, shown().length - 1));
       else if (e.key === "k") setFocus(Math.max(focus() - 1, 0));
       else return;
@@ -403,6 +422,8 @@ export default function Desk() {
     if (r.label !== null) list = list.filter((q) => q.labels.includes(r.label as string));
     return list;
   });
+  // After shown on purpose: a memo runs at creation, and before shown exists it would die in the dark (it did).
+  const fresh = createMemo(() => shown().filter(isNew).length);
 
   return (
     <Show
@@ -411,9 +432,15 @@ export default function Desk() {
     >
       <div class="desk">
         <aside class="projects">
-          <a class="proj" classList={{ on: route().project === null }} href="#/">
+          <a class="proj" classList={{ on: route().view === "all" && route().project === null }} href="#/">
             <span>All</span>
             <span class="count">{loaded()?.all.length ?? "…"}</span>
+          </a>
+          <a class="proj" classList={{ on: route().view === "seats" }} href="#/seats">
+            <span>Seats</span>
+          </a>
+          <a class="proj" classList={{ on: route().view === "health" }} href="#/health">
+            <span>Health</span>
           </a>
           <For each={loaded()?.projects ?? []}>
             {(p) => (
@@ -436,7 +463,7 @@ export default function Desk() {
         </aside>
         <main>
           <div class="bar">
-            <h1>{project()?.id ?? "All projects"}</h1>
+            <h1>{project()?.id ?? (route().view === "seats" ? "Seats" : route().view === "health" ? "Health" : "All projects")}</h1>
             <span class="keys" title="keyboard">j/k move · enter unfold · a answer · x GitHub</span>
             <span class="who">
               {src()?.desk} · as {loaded()?.login ?? "…"} ·{" "}
@@ -450,7 +477,7 @@ export default function Desk() {
             </span>
           </div>
           <Show when={project()?.note}>{(note) => <p class="note">{note()}</p>}</Show>
-          <Show when={seats().length > 0}>
+          <Show when={route().view === "all" && seats().length > 0}>
             <nav class="seats">
               <a classList={{ on: route().seat === null }} href={link({ seat: null })}>
                 every seat
@@ -479,6 +506,141 @@ export default function Desk() {
               </Show>
             </nav>
           </Show>
+          <Show when={route().view === "seats" && loaded()}>
+            {(d) => (
+              <>
+                <p class="caveat">Every seat with an open question, the longest-waiting first: which answer frees the most.</p>
+                <div class="tablewrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>seat</th>
+                        <th>waiting</th>
+                        <th>worst</th>
+                        <th>stale</th>
+                        <th>oldest</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <For each={seatSummary(d().all)}>
+                        {(r) => (
+                          <tr>
+                            <td>
+                              <a class="chip seat" href={toHash({ ...HOME, seat: r.seat })}>
+                                {r.seat}
+                              </a>
+                            </td>
+                            <td>{r.count}</td>
+                            <td>
+                              <Show when={r.worst !== null} fallback={<span class="sev" data-sev="?">S?</span>}>
+                                <span class="sev" data-sev={r.worst}>S{r.worst}</span>
+                              </Show>
+                            </td>
+                            <td>{d().all.filter((q) => q.seat === r.seat && daysOld(q.created) >= staleDays()).length}</td>
+                            <td title={r.oldest}>{ago(r.oldest)} ago</td>
+                          </tr>
+                        )}
+                      </For>
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </Show>
+          <Show when={route().view === "health" && loaded()}>
+            {(d) => (
+              <>
+                <p class="caveat">
+                  Questions per project and severity; a cell opens that slice.{" "}
+                  <label class="stalecfg">
+                    stale after{" "}
+                    <input
+                      type="number"
+                      min="1"
+                      value={staleDays()}
+                      onInput={(e) => setStaleDays(Math.max(1, Number(e.currentTarget.value) || 7))}
+                    />{" "}
+                    days
+                  </label>
+                </p>
+                <div class="tablewrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>project</th>
+                        <th>S1</th>
+                        <th>S2</th>
+                        <th>S3</th>
+                        <th>S4</th>
+                        <th>S?</th>
+                        <th>stale</th>
+                        <th>oldest</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <For each={d().projects}>
+                        {(p) => (
+                          <tr classList={{ empty: p.questions.length === 0 }}>
+                            <td>
+                              <a href={toHash({ ...HOME, project: p.id })}>{p.id}</a>
+                            </td>
+                            <For each={[1, 2, 3, 4] as const}>
+                              {(sv) => {
+                                const n = () => p.questions.filter((q) => q.severity === sv).length;
+                                return (
+                                  <td>
+                                    <Show when={n() > 0} fallback={<span class="zero">·</span>}>
+                                      <a class="cell" data-sev={sv} href={toHash({ ...HOME, project: p.id, sev: sv })}>
+                                        {n()}
+                                      </a>
+                                    </Show>
+                                  </td>
+                                );
+                              }}
+                            </For>
+                            <td>{p.questions.filter((q) => q.severity === null).length || <span class="zero">·</span>}</td>
+                            <td>{p.questions.filter((q) => daysOld(q.created) >= staleDays()).length || <span class="zero">·</span>}</td>
+                            <td>
+                              <Show when={p.questions.length > 0} fallback={<span class="zero">·</span>}>
+                                {Math.max(...p.questions.map((q) => daysOld(q.created)))}d
+                              </Show>
+                            </td>
+                          </tr>
+                        )}
+                      </For>
+                    </tbody>
+                  </table>
+                </div>
+                <h2>Hygiene</h2>
+                <p class="caveat">Questions the kit would struggle to read, each problem once.</p>
+                <Show when={hygiene(d().all, d().registered).length === 0}>
+                  <section class="cards">
+                    <p>Nothing malformed: every question carries its labels.</p>
+                  </section>
+                </Show>
+                <div class="hygiene">
+                  <For each={hygiene(d().all, d().registered)}>
+                    {(k) => (
+                      <div class="hykind">
+                        <strong>{k.kind}</strong> · {k.questions.length}
+                        <span class="hylist">
+                          <For each={k.questions.slice(0, 8)}>
+                            {(q) => (
+                              <a href={q.url} target="_blank" rel="noopener" title={q.title}>
+                                #{q.number}
+                              </a>
+                            )}
+                          </For>
+                          <Show when={k.questions.length > 8}> and {k.questions.length - 8} more</Show>
+                        </span>
+                      </div>
+                    )}
+                  </For>
+                </div>
+              </>
+            )}
+          </Show>
+          <Show when={route().view === "all"}>
           <p class="caveat">
             Ordered by severity, then the oldest first: not yet the kit's priority order, which comes with the port of
             the desk's reading.
@@ -488,7 +650,17 @@ export default function Desk() {
             </Show>
             <Show when={loaded() && !loaded()!.orderSet}> No project order is set on the desk.</Show>
             <Show when={loaded() && !loaded()!.reposKnown}> The desk has no repos.toml this token can read.</Show>
-            <Show when={(loaded()?.epics ?? 0) > 0}> {loaded()!.epics} open epics are not listed.</Show>
+            <Show when={(loaded()?.epics ?? 0) > 0}> {loaded()!.epics} open epics are not listed.</Show>{" "}
+            <label class="stalecfg">
+              stale after{" "}
+              <input
+                type="number"
+                min="1"
+                value={staleDays()}
+                onInput={(e) => setStaleDays(Math.max(1, Number(e.currentTarget.value) || 7))}
+              />{" "}
+              days
+            </label>
           </p>
           <Show when={data.loading}>
             <p class="loading">Reading the desk…</p>
@@ -511,6 +683,7 @@ export default function Desk() {
                   q={q}
                   showRepo={project() === null}
                   isNew={isNew(q)}
+                  staleDays={staleDays()}
                   focused={focus() === i()}
                   link={link}
                   fetchComments={(issue) => {
@@ -526,6 +699,7 @@ export default function Desk() {
               )}
             </For>
           </section>
+          </Show>
         </main>
       </div>
     </Show>
