@@ -168,7 +168,7 @@ function Card(props: {
     }
   };
   return (
-    <article ref={el} class="card folds" classList={{ s1: props.q.severity === 1, focus: props.focused }} onClick={onCard}>
+    <article ref={el} class="card folds" data-sev={props.q.severity ?? "?"} classList={{ focus: props.focused }} onClick={onCard}>
       <header>
         <Show
           when={props.q.severity !== null}

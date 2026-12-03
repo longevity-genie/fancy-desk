@@ -1,0 +1,139 @@
+/*
+ * fancy-desk design tokens — mitoage's three-tier system (docs/DECISIONS.md D2), its own palette.
+ *   1. Raw palette  — never used directly by components.
+ *   2. Semantic     (--color-*, --grad-*, --shadow-*, shape, space, type, motion).
+ *   3. Data colours (--sevN-*) — severity has one fixed meaning site-wide.
+ * Light is the default; dark applies via prefers-color-scheme.
+ * Only semantic and data tokens are redefined for dark; components never branch on theme.
+ */
+@layer tokens {
+  :root {
+    /* ---------- 1. Raw palette ---------- */
+    --paper-50: #f6f5f2;
+    --paper-100: #eeede7;
+    --paper-200: #e4e2dc;
+    --paper-300: #d4d1c7;
+    --white: #ffffff;
+    --navy-900: #232b42;
+    --slate-600: #5d6477;
+    --indigo-700: #2b3f9e;
+    --indigo-600: #3049c0;
+    --indigo-500: #3b5bdb;
+    --indigo-400: #4a67e8;
+    --indigo-300: #748ffc;
+    --pink-600: #c02a60;
+    --pink-500: #d6336c;
+    --orange-500: #f08c00;
+    --orange-700: #9a5b00;
+    --blue-500: #1c7ed6;
+    --blue-700: #1668b3;
+    --grey-500: #868e96;
+    --grey-700: #5c636d;
+
+    /* ---------- 2. Semantic: surfaces and text ---------- */
+    --color-bg: var(--paper-50);
+    --color-surface: var(--white);
+    --color-surface-2: #fbfaf7;
+    --color-surface-sunken: var(--paper-100);
+    --color-border: var(--paper-200);
+    --color-border-strong: var(--paper-300);
+    --color-text: var(--navy-900);
+    --color-text-muted: var(--slate-600);
+    --color-heading: var(--navy-900);
+    --color-link: var(--indigo-600);
+    --color-link-hover: var(--indigo-700);
+    --color-focus: #2f6fd0;
+    --color-selection: #dbe2fb;
+
+    /* Gradients (180deg, light above dark below) */
+    --grad-primary: linear-gradient(180deg, var(--indigo-400) 0%, var(--indigo-600) 100%);
+    --grad-primary-hover: linear-gradient(180deg, #3f5bdf 0%, var(--indigo-700) 100%);
+    --grad-danger: linear-gradient(180deg, #e0497f 0%, var(--pink-600) 100%);
+    --grad-danger-hover: linear-gradient(180deg, #d13a71 0%, #ab2355 100%);
+
+    /* Elevation: large blur, small alpha, navy-tinted, never black in light */
+    --shadow-xs: 0 1px 3px rgb(35 43 66 / 0.08);
+    --shadow-sm: 0 4px 14px rgb(35 43 66 / 0.08);
+    --shadow-md: 0 8px 24px rgb(35 43 66 / 0.1);
+    --shadow-primary: 0 6px 16px rgb(48 73 192 / 0.25);
+    --shadow-danger: 0 8px 20px rgb(192 42 96 / 0.3);
+
+    /* Shape */
+    --radius-xs: 8px;
+    --radius-sm: 14px;
+    --radius-md: 20px;
+    --radius-lg: 26px;
+    --radius-pill: 999px;
+
+    /* Spacing, 4px base */
+    --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+    --space-5: 1.25rem; --space-6: 1.5rem; --space-7: 2rem;
+    --gutter: clamp(1rem, 3.6vw, 2rem);
+    --tap: 2.75rem;
+
+    /* Typography: Nunito, heavy where it speaks */
+    --font-sans: "Nunito Variable", "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+    --fw-regular: 400; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800; --fw-black: 900;
+    --fs-xs: 0.8125rem;
+    --fs-sm: 0.9375rem;
+    --fs-base: 1.0625rem;
+    --fs-md: 1.1875rem;
+    --fs-lg: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+    --fs-xl: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
+    --lh-snug: 1.25;
+    --lh-body: 1.55;
+    --tracking-eyebrow: 0.12em;
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 120ms;
+    --dur-med: 220ms;
+
+    /* ---------- 3. Data colours: severity, one meaning site-wide ----------
+       bar = fills and edges; ink = text on a surface; on = text on the bar. */
+    --sev1-bar: var(--pink-500);   --sev1-ink: #bb265c;           --sev1-on: var(--white);
+    --sev2-bar: var(--orange-500); --sev2-ink: var(--orange-700); --sev2-on: var(--navy-900);
+    --sev3-bar: var(--blue-500);   --sev3-ink: var(--blue-700);   --sev3-on: var(--white);
+    --sev4-bar: var(--grey-500);   --sev4-ink: var(--grey-700);   --sev4-on: var(--white);
+
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: #121419;
+      --color-surface: #1d2027;
+      --color-surface-2: #22262e;
+      --color-surface-sunken: #171a20;
+      --color-border: #2c3038;
+      --color-border-strong: #3a3f4a;
+      --color-text: #e9eaee;
+      --color-text-muted: #9aa0ab;
+      --color-heading: #f2f3f7;
+      --color-link: #91a5ff;
+      --color-link-hover: #b3c1ff;
+      --color-focus: #ffd15c;
+      --color-selection: #2c3a6e;
+
+      --grad-primary: linear-gradient(180deg, #5a76f0 0%, #3b55cf 100%);
+      --grad-primary-hover: linear-gradient(180deg, #6a84f4 0%, #4660da 100%);
+      --grad-danger: linear-gradient(180deg, #e65c8d 0%, #c43568 100%);
+      --grad-danger-hover: linear-gradient(180deg, #ef6f9b 0%, #d04274 100%);
+
+      --shadow-xs: 0 1px 3px rgb(0 0 0 / 0.35);
+      --shadow-sm: 0 4px 14px rgb(0 0 0 / 0.3);
+      --shadow-md: 0 8px 24px rgb(0 0 0 / 0.35);
+      --shadow-primary: 0 6px 16px rgb(0 0 0 / 0.4);
+      --shadow-danger: 0 8px 20px rgb(0 0 0 / 0.4);
+
+      /* Bars brighten a step; inks go pastel; badge text = the page bg. */
+      --sev1-bar: #ef5f92; --sev1-ink: #ff8fb8; --sev1-on: #121419;
+      --sev2-bar: #f9a13b; --sev2-ink: #f9bd4f; --sev2-on: #121419;
+      --sev3-bar: #46a0ec; --sev3-ink: #86c9f0; --sev3-on: #121419;
+      --sev4-bar: #9aa2ac; --sev4-ink: #b4bcc6; --sev4-on: #121419;
+
+      color-scheme: dark;
+    }
+  }
+}
