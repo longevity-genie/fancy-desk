@@ -12,6 +12,7 @@ Newest first.
 - A question's seat chip filters the view by that seat, on the All view too (`#/?seat=<seat>`); the seat filter bar now also shows on All.
 - Severity badges and every label are chips that filter the view (`?sev=<1-4>`, `?label=<label>`), combinable with the seat filter; labels beyond the parsed seat/tag/severity now show on the card; active filters list above the cards with ✕ to drop each. A click anywhere on a card unfolds the question text.
 - A card unfolds to its question and comments rendered as GitHub-flavoured markdown (marked + DOMPurify: sanitized, since the page holds the person's token), and replies from the card: **Answer (A:)** with the kit's mark, **Comment** as written, each under the person's own login (D7). The title no longer links out; a GitHub mark on the card does. The App's Issues permission becomes Read and write.
+- From Astra's review: keyboard triage (j/k walk the cards, enter/o unfolds, a opens the reply box, x opens GitHub, esc folds) and questions asked since your last visit marked **new**, with a count in the caveat line (this browser's memory, localStorage).
 
 - "Sign in with GitHub" (D6): a GitHub App's login, with `auth/exchange.ts` swapping the code for the token (a Worker, or `bun run auth`); the token renews itself; the pasted token stays as a fallback. Tested: the exchange's refusals, and under Bun its preflight and a 400; not yet run end to end against a real App, which needs the organisation's App first.
 

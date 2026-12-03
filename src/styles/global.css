@@ -60,6 +60,11 @@ a.sev:hover { outline: 2px solid var(--ink); }
 a.chip:hover { border-color: var(--accent); color: var(--accent); }
 .filters span { color: var(--muted); font-size: .9rem; align-self: center; }
 .card.folds { cursor: pointer; }
+.card.focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.chip.new { background: var(--accent); color: white; border-color: var(--accent); font-weight: 700; }
+.freshnote { color: var(--accent); font-weight: 700; }
+.keys { margin-left: auto; color: var(--muted); font-size: .8rem; }
+@media (max-width: 720px) { .keys { display: none; } }
 .card .body { cursor: auto; }
 .more { margin-top: .5rem; background: none; border: none; color: var(--accent); padding: 0; font-size: .85rem; }
 .body { font-size: .9rem; line-height: 1.5; background: var(--bg); padding: .8rem 1rem; border-radius: 8px; margin: .5rem 0 0; max-height: 28rem; overflow: auto; }

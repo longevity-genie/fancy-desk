@@ -1,4 +1,4 @@
-import { createMemo, createResource, createSignal, For, type JSX, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createMemo, createResource, createSignal, For, type JSX, onCleanup, onMount, Show } from "solid-js";
 import {
   asAnswer,
   byInterimOrder,
@@ -17,6 +17,7 @@ import { parseHash, type Route, toHash } from "~/lib/route";
 
 const KEY_TOKEN = "fancy-desk:token";
 const KEY_DESK = "fancy-desk:desk";
+const KEY_SEEN = "fancy-desk:seen";
 /** A desk to open by default, set at build time; the person may still name another. */
 const DEFAULT_DESK = (import.meta.env["PUBLIC_DESK"] as string | undefined) ?? "";
 
@@ -110,11 +111,35 @@ function Reply(props: { send: (text: string, answer: boolean) => Promise<void> }
 function Card(props: {
   q: Question;
   showRepo: boolean;
+  isNew: boolean;
+  focused: boolean;
   link: (patch: Partial<Route>) => string;
   fetchComments: (issue: number) => Promise<RawComment[]>;
   post: (issue: number, body: string) => Promise<void>;
 }) {
   const [open, setOpen] = createSignal(false);
+  let el!: HTMLElement;
+  // The focused card scrolls into view and takes the keys that act on one question (j/k walk, in the parent).
+  createEffect(() => {
+    if (!props.focused) return;
+    el.scrollIntoView({ block: "nearest" });
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).matches("input, textarea")) {
+        if (e.key === "Escape") (e.target as HTMLElement).blur();
+        return;
+      }
+      if (e.key === "o" || e.key === "Enter") setOpen(!open());
+      else if (e.key === "Escape") setOpen(false);
+      else if (e.key === "x") window.open(props.q.url, "_blank", "noopener");
+      else if (e.key === "a") {
+        setOpen(true);
+        queueMicrotask(() => el.querySelector("textarea")?.focus());
+      } else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    onCleanup(() => window.removeEventListener("keydown", onKey));
+  });
   const [posted, setPosted] = createSignal(0);
   const [thread, { refetch: rereadThread }] = createResource(
     () => (open() && (props.q.comments > 0 || posted() > 0) ? props.q.number : false),
@@ -143,7 +168,7 @@ function Card(props: {
     }
   };
   return (
-    <article class="card folds" classList={{ s1: props.q.severity === 1 }} onClick={onCard}>
+    <article ref={el} class="card folds" classList={{ s1: props.q.severity === 1, focus: props.focused }} onClick={onCard}>
       <header>
         <Show
           when={props.q.severity !== null}
@@ -164,6 +189,9 @@ function Card(props: {
         </a>
       </header>
       <div class="meta">
+        <Show when={props.isNew}>
+          <span class="chip new">new</span>
+        </Show>
         <span>#{props.q.number}</span>
         <Show when={props.showRepo}>
           <a class="chip" href={`#/p/${encodeURIComponent(props.q.repo ?? MISFILED)}`}>
@@ -297,6 +325,34 @@ export default function Desk() {
   const loaded = () => (data.error ? undefined : data());
 
   const [authError, setAuthError] = createSignal<string | null>(null);
+  // The visit before this one, so a question asked since then says "new"; this browser's memory only.
+  const [seenBefore] = createSignal<string | null>(localStorage.getItem(KEY_SEEN));
+  createEffect(() => {
+    if (loaded() !== undefined) localStorage.setItem(KEY_SEEN, new Date().toISOString());
+  });
+  const isNew = (q: Question) => {
+    const before = seenBefore();
+    return before !== null && q.created > before;
+  };
+  const fresh = createMemo(() => shown().filter(isNew).length);
+
+  const [focus, setFocus] = createSignal(-1);
+  onMount(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).matches("input, textarea")) return;
+      if (e.key === "j") setFocus(Math.min(focus() + 1, shown().length - 1));
+      else if (e.key === "k") setFocus(Math.max(focus() - 1, 0));
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    onCleanup(() => window.removeEventListener("keydown", onKey));
+  });
+  createEffect(() => {
+    void shown();
+    setFocus(-1);
+  });
+
   onMount(async () => {
     const onHash = () => setRoute(readHash());
     window.addEventListener("hashchange", onHash);
@@ -381,6 +437,7 @@ export default function Desk() {
         <main>
           <div class="bar">
             <h1>{project()?.id ?? "All projects"}</h1>
+            <span class="keys" title="keyboard">j/k move · enter unfold · a answer · x GitHub</span>
             <span class="who">
               {src()?.desk} · as {loaded()?.login ?? "…"} ·{" "}
               <button class="link" onClick={() => refetch()}>
@@ -425,6 +482,10 @@ export default function Desk() {
           <p class="caveat">
             Ordered by severity, then the oldest first: not yet the kit's priority order, which comes with the port of
             the desk's reading.
+            <Show when={fresh() > 0}>
+              {" "}
+              <span class="freshnote">{fresh()} new since your last look.</span>
+            </Show>
             <Show when={loaded() && !loaded()!.orderSet}> No project order is set on the desk.</Show>
             <Show when={loaded() && !loaded()!.reposKnown}> The desk has no repos.toml this token can read.</Show>
             <Show when={(loaded()?.epics ?? 0) > 0}> {loaded()!.epics} open epics are not listed.</Show>
@@ -445,10 +506,12 @@ export default function Desk() {
           </Show>
           <section class="cards">
             <For each={shown()} fallback={<Show when={loaded()}><p>Nothing open here.</p></Show>}>
-              {(q) => (
+              {(q, i) => (
                 <Card
                   q={q}
                   showRepo={project() === null}
+                  isNew={isNew(q)}
+                  focused={focus() === i()}
                   link={link}
                   fetchComments={(issue) => {
                     const s = src();
