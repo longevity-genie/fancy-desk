@@ -100,19 +100,33 @@ reason gets argued away at 2 a.m.
 ## 3. Layout
 
 ```
-docs/        all markdown except this file and README.md
-docs/seats/  each seat's priming and notes (the seats kit runs them; .blueprints.toml is the seat table)
+src/pages/       the one page (index.astro), a static shell for the island
+src/components/  Desk.tsx: the Solid island (sign-in, the project list, the question cards), run in the browser
+src/lib/         desk.ts (issues to questions, projects, repos.toml and order.toml read), its tests beside it;
+                 github.ts (GitHub's REST API with the person's token)
+src/layouts/     BaseLayout.astro;  src/styles/  global.css
+docs/            all markdown except this file and README.md
+docs/seats/      each seat's priming and notes (the seats kit runs them; .blueprints.toml is the seat table)
 ```
 
-No code yet (2026-12-03). The lead settles the dashboard's stack with the maintainer (docs/ROADMAP.md RM1)
-and fills this section and §4 in the commit that lays the first code.
+TypeScript throughout, on Bun, Astro with Solid islands: dna-seq/mitoage's stack (D2). The build holds no desk
+data: the browser reads the desk through GitHub's API with the person's token (D3). Never commit an export, a
+desk snapshot with real questions, or a token.
 
 ---
 
 ## 4. Build, run, test
 
-None yet: there is no code (2026-12-03). Every entry point is listed here with what it does, from the
-commit that adds it.
+Runs on Bun (`pixi global install bun` where it is missing).
+
+| Command | What it does |
+| --- | --- |
+| `bun install` | install dependencies |
+| `bun run dev` | dev server, http://localhost:4321 |
+| `bun run build` | build the static site into `dist/` (`SITE_URL`, `BASE_PATH` from the environment) |
+| `bun run preview` | serve `dist/` locally |
+| `bun run check` | type-check `.ts` and `.tsx` |
+| `bun test` | unit tests |
 
 **Run the commands yourself** rather than telling the person to run them, except where a command
 needs an interactive terminal: then hand over the exact line.

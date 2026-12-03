@@ -1,0 +1,127 @@
+import { describe, expect, test } from "bun:test";
+import {
+  byInterimOrder,
+  groupProjects,
+  MISFILED,
+  parseOrderToml,
+  parseReposToml,
+  toQuestion,
+  type Question,
+  type RawIssue,
+} from "./desk";
+
+function issue(n: number, labels: string[], created: string, extra: Partial<RawIssue> = {}): RawIssue {
+  return {
+    number: n,
+    title: `question ${n}`,
+    html_url: `https://forge.invalid/issues/${n}`,
+    body: null,
+    created_at: created,
+    updated_at: created,
+    comments: 0,
+    labels: labels.map((name) => ({ name })),
+    ...extra,
+  };
+}
+
+const q = (i: RawIssue): Question => {
+  const r = toQuestion(i);
+  if (r === null) throw new Error("not a question");
+  return r;
+};
+
+describe("toQuestion", () => {
+  test("reads repo, seat, severity and tag from the labels, whatever their order", () => {
+    const r = q(issue(1, ["tag:production", "seat:lead", "S2", "repo:alpha"], "2026-11-01T00:00:00Z"));
+    expect([r.repo, r.seat, r.severity, r.tag]).toEqual(["alpha", "lead", 2, "production"]);
+    expect(r.body).toBe("");
+  });
+  test("a pull request is no question", () => {
+    expect(toQuestion(issue(2, [], "2026-11-01T00:00:00Z", { pull_request: {} }))).toBeNull();
+  });
+  test("labels missing are null, never guessed", () => {
+    const r = q(issue(3, [], "2026-11-01T00:00:00Z"));
+    expect([r.repo, r.seat, r.severity, r.tag, r.epic]).toEqual([null, null, null, null, false]);
+  });
+  test("a retro or a dream is an epic", () => {
+    expect(q(issue(4, ["retro", "repo:alpha"], "2026-11-01T00:00:00Z")).epic).toBe(true);
+  });
+});
+
+describe("byInterimOrder", () => {
+  test("severity first, none last, then oldest, then number", () => {
+    const items = [
+      q(issue(10, [], "2026-01-01T00:00:00Z")),
+      q(issue(11, ["S3"], "2026-01-01T00:00:00Z")),
+      q(issue(12, ["S1"], "2026-03-01T00:00:00Z")),
+      q(issue(13, ["S3"], "2025-12-01T00:00:00Z")),
+      q(issue(14, ["S3"], "2025-12-01T00:00:00Z")),
+    ];
+    expect([...items].sort(byInterimOrder).map((x) => x.number)).toEqual([12, 13, 14, 11, 10]);
+  });
+});
+
+describe("groupProjects", () => {
+  const repos = parseReposToml(`
+[repo.alpha]
+remote = "o/alpha"
+note = "first"
+[repo.beta]
+remote = "o/beta"
+[repo.otherdesk]
+desk = true
+`);
+  const qs = [
+    q(issue(1, ["repo:alpha", "seat:lead", "S3"], "2026-01-02T00:00:00Z")),
+    q(issue(2, ["repo:alpha", "seat:runner", "S1"], "2026-01-03T00:00:00Z")),
+    q(issue(3, ["repo:gamma", "seat:lead"], "2026-01-01T00:00:00Z")),
+    q(issue(4, ["seat:lead"], "2026-01-01T00:00:00Z")),
+    q(issue(5, ["repo:alpha", "dream"], "2026-01-01T00:00:00Z")),
+  ];
+  const ps = groupProjects(qs, repos);
+
+  test("no question is dropped: every open question is in exactly one project, epics counted apart", () => {
+    const listed = ps.flatMap((p) => p.questions.map((x) => x.number)).sort();
+    expect(listed).toEqual(qs.filter((x) => !x.epic).map((x) => x.number).sort());
+    expect(ps.reduce((n, p) => n + p.epics, 0)).toBe(qs.filter((x) => x.epic).length);
+  });
+  test("a registered repository with nothing open is still listed; a desk it follows is not", () => {
+    expect(ps.map((p) => p.id)).toContain("beta");
+    expect(ps.map((p) => p.id)).not.toContain("otherdesk");
+  });
+  test("an unregistered label and a missing one each get a project", () => {
+    expect(ps.find((p) => p.id === "gamma")?.questions.map((x) => x.number)).toEqual([3]);
+    expect(ps.find((p) => p.id === MISFILED)?.questions.map((x) => x.number)).toEqual([4]);
+  });
+  test("seats per project, sorted; questions in the interim order", () => {
+    const alpha = ps.find((p) => p.id === "alpha");
+    expect(alpha?.seats).toEqual(["lead", "runner"]);
+    expect(alpha?.questions.map((x) => x.number)).toEqual([2, 1]);
+    expect(alpha?.note).toBe("first");
+  });
+  test("the person's order comes first, the rest by name", () => {
+    expect(groupProjects(qs, repos, ["gamma", "beta"]).map((p) => p.id)).toEqual([
+      "gamma",
+      "beta",
+      MISFILED,
+      "alpha",
+    ]);
+  });
+});
+
+describe("parseOrderToml", () => {
+  const known = new Set(["a", "b", "c", "d", "e"]);
+  test("< puts the last most important; = keeps the tie as written", () => {
+    expect(parseOrderToml('[order]\nchain = "a < b < c = d < e"\n', known)).toEqual(["e", "c", "d", "b", "a"]);
+  });
+  test("> reads the same the other way", () => {
+    expect(parseOrderToml('chain = "e > c = d > b > a"', known)).toEqual(["e", "c", "d", "b", "a"]);
+  });
+  test("refused whole: mixed arrows, a repeat, an unknown id; empty or missing is no order", () => {
+    expect(parseOrderToml('chain = "a < b > c"', known)).toEqual([]);
+    expect(parseOrderToml('chain = "a < b < a"', known)).toEqual([]);
+    expect(parseOrderToml('chain = "a < zz"', known)).toEqual([]);
+    expect(parseOrderToml('chain = ""', known)).toEqual([]);
+    expect(parseOrderToml("[order]\n", known)).toEqual([]);
+  });
+});

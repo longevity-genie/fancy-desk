@@ -92,3 +92,16 @@ freshness); a port with no test against the Python (drift unseen across the kit'
 The maintainer, on the adoption's pull request: "why the fuck you constantly make pu requests", then "you are
 fucking lead, you nust push direclty". The lead's grant becomes: commit and push `main` to `origin` as a
 fast-forward, no pull requests. Rejected: branches with a pull request the maintainer merges (D1's first grant).
+
+## D5 — The first screen: All, and a page per project (2026-12-03)
+
+The maintainer: "I am thinking if I can see dashboard together or per projects (maybe tab per project)?", then on
+the proposal "yep, just implement, push and I will see". **Decided:** an "All" view first, then one view per
+project (the `repo:` label), its seats as filters, the projects as a side list (a chip row on a phone) rather
+than one tab each, since the desk serves about fifteen. Every registered repository is listed, an empty one
+greyed; a `repo:` label `repos.toml` lacks, and a question with none, each get a project, so none is dropped.
+A project's page is `#/p/<id>` in the URL's hash, not the `/p/<id>/` path first proposed: a static build cannot
+know the desk's projects, which it never sees, and names none of them. Until RM2, the order is the severity label,
+then the oldest first, and the page says so.
+**Rejected:** one tab per project (overflows at fifteen); paths per project (a build that names the private
+desk's repositories).

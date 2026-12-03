@@ -1,0 +1,255 @@
+import { createMemo, createResource, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import {
+  byInterimOrder,
+  groupProjects,
+  MISFILED,
+  parseOrderToml,
+  parseReposToml,
+  toQuestion,
+  type Project,
+  type Question,
+} from "~/lib/desk";
+import { deskFile, openIssues, whoAmI } from "~/lib/github";
+
+const KEY_TOKEN = "fancy-desk:token";
+const KEY_DESK = "fancy-desk:desk";
+
+interface Loaded {
+  login: string;
+  projects: Project[];
+  all: Question[];
+  epics: number;
+  orderSet: boolean;
+  reposKnown: boolean;
+  at: Date;
+}
+
+async function load(src: { token: string; desk: string }): Promise<Loaded> {
+  const [login, issues, reposText, orderText] = await Promise.all([
+    whoAmI(src.token),
+    openIssues(src.token, src.desk),
+    deskFile(src.token, src.desk, "repos.toml"),
+    deskFile(src.token, src.desk, "order.toml"),
+  ]);
+  const questions = issues.map(toQuestion).filter((q): q is Question => q !== null);
+  const repos = reposText === null ? [] : parseReposToml(reposText);
+  const order = orderText === null ? [] : parseOrderToml(orderText, new Set(repos.map((r) => r.id)));
+  const projects = groupProjects(questions, repos, order);
+  const all = projects.flatMap((p) => p.questions);
+  all.sort(byInterimOrder);
+  return {
+    login,
+    projects,
+    all,
+    epics: projects.reduce((n, p) => n + p.epics, 0),
+    orderSet: order.length > 0,
+    reposKnown: reposText !== null,
+    at: new Date(),
+  };
+}
+
+/** The view in the URL's hash, so a project's page has a link of its own: #/p/<id>, with ?seat=<seat>. */
+function readHash(): { project: string | null; seat: string | null } {
+  const m = /^#\/p\/([^?]+)(?:\?seat=(.+))?$/.exec(location.hash);
+  if (!m) return { project: null, seat: null };
+  return { project: decodeURIComponent(m[1] ?? ""), seat: m[2] ? decodeURIComponent(m[2]) : null };
+}
+
+function ago(iso: string): string {
+  const days = Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
+  if (days < 1) return "today";
+  if (days === 1) return "1 day";
+  if (days < 60) return `${days} days`;
+  return `${Math.floor(days / 30)} months`;
+}
+
+function Card(props: { q: Question; showRepo: boolean }) {
+  const [open, setOpen] = createSignal(false);
+  return (
+    <article class="card" classList={{ s1: props.q.severity === 1 }}>
+      <header>
+        <span class="sev" data-sev={props.q.severity ?? "?"}>
+          {props.q.severity === null ? "S?" : `S${props.q.severity}`}
+        </span>
+        <a class="title" href={props.q.url} target="_blank" rel="noopener">
+          {props.q.title}
+        </a>
+      </header>
+      <div class="meta">
+        <span>#{props.q.number}</span>
+        <Show when={props.showRepo}>
+          <a class="chip" href={`#/p/${encodeURIComponent(props.q.repo ?? MISFILED)}`}>
+            {props.q.repo ?? MISFILED}
+          </a>
+        </Show>
+        <Show when={props.q.seat}>{(seat) => <span class="chip seat">{seat()}</span>}</Show>
+        <Show when={props.q.tag}>{(tag) => <span class="chip tag">{tag()}</span>}</Show>
+        <span title={props.q.created}>asked {ago(props.q.created)} ago</span>
+        <span>{props.q.comments} comments</span>
+      </div>
+      <Show when={props.q.body.trim() !== ""}>
+        <button class="more" onClick={() => setOpen(!open())}>
+          {open() ? "Hide the question" : "Read the question"}
+        </button>
+        <Show when={open()}>
+          <pre class="body">{props.q.body}</pre>
+        </Show>
+      </Show>
+    </article>
+  );
+}
+
+function SignIn(props: { onDone: (desk: string, token: string) => void; error?: string }) {
+  let desk!: HTMLInputElement;
+  let token!: HTMLInputElement;
+  return (
+    <form
+      class="signin"
+      onSubmit={(e) => {
+        e.preventDefault();
+        props.onDone(desk.value.trim(), token.value.trim());
+      }}
+    >
+      <h1>Your desk</h1>
+      <p>
+        The page reads the desk with your own GitHub token, from this browser to GitHub; nothing goes anywhere else.
+        A fine-grained token with read access to the desk repository's issues and contents is enough.
+      </p>
+      <label>
+        Desk repository (owner/name)
+        <input ref={desk} required pattern="[\w.-]+/[\w.-]+" value={localStorage.getItem(KEY_DESK) ?? ""} />
+      </label>
+      <label>
+        GitHub token
+        <input ref={token} required type="password" autocomplete="off" />
+      </label>
+      <Show when={props.error}>
+        <p class="error">{props.error}</p>
+      </Show>
+      <button type="submit">Open the desk</button>
+    </form>
+  );
+}
+
+export default function Desk() {
+  const [src, setSrc] = createSignal<{ token: string; desk: string } | null>(null);
+  const [route, setRoute] = createSignal(readHash());
+  const [data, { refetch }] = createResource(src, load);
+
+  onMount(() => {
+    const token = localStorage.getItem(KEY_TOKEN);
+    const desk = localStorage.getItem(KEY_DESK);
+    if (token && desk) setSrc({ token, desk });
+    const onHash = () => setRoute(readHash());
+    window.addEventListener("hashchange", onHash);
+    onCleanup(() => window.removeEventListener("hashchange", onHash));
+  });
+
+  const signIn = (desk: string, token: string) => {
+    localStorage.setItem(KEY_DESK, desk);
+    localStorage.setItem(KEY_TOKEN, token);
+    setSrc({ token, desk });
+  };
+  const signOut = () => {
+    localStorage.removeItem(KEY_TOKEN);
+    setSrc(null);
+  };
+
+  const project = createMemo(() => {
+    const id = route().project;
+    return id === null ? null : (data()?.projects.find((p) => p.id === id) ?? null);
+  });
+  const shown = createMemo(() => {
+    const d = data();
+    if (!d) return [];
+    const p = project();
+    const list = p ? p.questions : d.all;
+    const seat = route().seat;
+    return seat ? list.filter((q) => q.seat === seat) : list;
+  });
+
+  return (
+    <Show
+      when={src() !== null && !data.error}
+      fallback={<SignIn onDone={signIn} {...(data.error ? { error: String(data.error.message) } : {})} />}
+    >
+      <div class="desk">
+        <aside class="projects">
+          <a class="proj" classList={{ on: route().project === null }} href="#/">
+            <span>All</span>
+            <span class="count">{data()?.all.length ?? "…"}</span>
+          </a>
+          <For each={data()?.projects ?? []}>
+            {(p) => (
+              <a
+                class="proj"
+                classList={{ on: route().project === p.id, empty: p.questions.length === 0 }}
+                href={`#/p/${encodeURIComponent(p.id)}`}
+                title={p.note ?? ""}
+              >
+                <span>
+                  <Show when={p.questions.some((q) => q.severity === 1)}>
+                    <i class="dot" title="an S1 question waits" />
+                  </Show>
+                  {p.id}
+                </span>
+                <span class="count">{p.questions.length}</span>
+              </a>
+            )}
+          </For>
+        </aside>
+        <main>
+          <div class="bar">
+            <h1>{project()?.id ?? "All projects"}</h1>
+            <span class="who">
+              {src()?.desk} · as {data()?.login ?? "…"} ·{" "}
+              <button class="link" onClick={() => refetch()}>
+                refresh
+              </button>{" "}
+              ·{" "}
+              <button class="link" onClick={signOut}>
+                sign out
+              </button>
+            </span>
+          </div>
+          <Show when={project()?.note}>{(note) => <p class="note">{note()}</p>}</Show>
+          <Show when={project() && project()!.seats.length > 0}>
+            <nav class="seats">
+              <a classList={{ on: route().seat === null }} href={`#/p/${encodeURIComponent(project()!.id)}`}>
+                every seat
+              </a>
+              <For each={project()!.seats}>
+                {(s) => (
+                  <a
+                    classList={{ on: route().seat === s }}
+                    href={`#/p/${encodeURIComponent(project()!.id)}?seat=${encodeURIComponent(s)}`}
+                  >
+                    {s}
+                  </a>
+                )}
+              </For>
+            </nav>
+          </Show>
+          <p class="caveat">
+            Ordered by severity, then the oldest first: not yet the kit's priority order, which comes with the port of
+            the desk's reading.
+            <Show when={data() && !data()!.orderSet}> No project order is set on the desk.</Show>
+            <Show when={data() && !data()!.reposKnown}> The desk has no repos.toml this token can read.</Show>
+            <Show when={(data()?.epics ?? 0) > 0}> {data()!.epics} open epics are not listed.</Show>
+          </p>
+          <Show when={data.loading}>
+            <p class="loading">Reading the desk…</p>
+          </Show>
+          <Show when={route().project !== null && data() && project() === null}>
+            <p class="error">No project {route().project} on this desk.</p>
+          </Show>
+          <section class="cards">
+            <For each={shown()} fallback={<Show when={data()}><p>Nothing open here.</p></Show>}>
+              {(q) => <Card q={q} showRepo={project() === null} />}
+            </For>
+          </section>
+        </main>
+      </div>
+    </Show>
+  );
+}

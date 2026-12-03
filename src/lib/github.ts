@@ -1,0 +1,74 @@
+/**
+ * GitHub's REST API, called from the browser with the person's own token (docs/DECISIONS.md D3). Every read is
+ * the person's: GitHub decides what of the private desk they may see. Nothing is cached outside the browser.
+ */
+import type { RawIssue } from "./desk";
+
+const API = "https://api.github.com";
+
+export class GitHubError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+function headers(token: string): HeadersInit {
+  return {
+    Accept: "application/vnd.github+json",
+    Authorization: `Bearer ${token}`,
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+}
+
+async function get(token: string, path: string): Promise<Response> {
+  const res = await fetch(`${API}${path}`, { headers: headers(token) });
+  if (!res.ok) {
+    const why =
+      res.status === 401
+        ? "the token was refused (expired, or mistyped)"
+        : res.status === 404
+          ? "not found, or this token may not read it (a fine-grained token names the desk repository)"
+          : res.status === 403
+            ? "forbidden, or the API's rate limit is spent"
+            : `HTTP ${res.status}`;
+    throw new GitHubError(`${path}: ${why}`, res.status);
+  }
+  return res;
+}
+
+/** Every open issue of the desk, page by page (100 a page), pull requests included: the caller drops them. */
+export async function openIssues(token: string, desk: string): Promise<RawIssue[]> {
+  const out: RawIssue[] = [];
+  for (let page = 1; page < 100; page++) {
+    const res = await get(token, `/repos/${desk}/issues?state=open&per_page=100&page=${page}`);
+    const batch = (await res.json()) as RawIssue[];
+    out.push(...batch);
+    if (batch.length < 100) break;
+  }
+  return out;
+}
+
+/** A file of the desk's default branch as text, or null when the desk has none at that path. */
+export async function deskFile(token: string, desk: string, path: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${API}/repos/${desk}/contents/${path}`, {
+      headers: { ...headers(token), Accept: "application/vnd.github.raw+json" },
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new GitHubError(`${path}: HTTP ${res.status}`, res.status);
+    return await res.text();
+  } catch (e) {
+    if (e instanceof GitHubError) throw e;
+    throw new GitHubError(`${path}: ${(e as Error).message}`, 0);
+  }
+}
+
+/** The login the token belongs to, shown so the person sees whose reads these are. */
+export async function whoAmI(token: string): Promise<string> {
+  const res = await get(token, "/user");
+  const user = (await res.json()) as { login: string };
+  return user.login;
+}
