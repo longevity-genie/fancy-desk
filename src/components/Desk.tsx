@@ -156,6 +156,9 @@ export default function Desk() {
 
   const [authError, setAuthError] = createSignal<string | null>(null);
   onMount(async () => {
+    const onHash = () => setRoute(readHash());
+    window.addEventListener("hashchange", onHash);
+    onCleanup(() => window.removeEventListener("hashchange", onHash));
     const desk = localStorage.getItem(KEY_DESK);
     try {
       const signedIn = (await finishLogin()) ?? (await currentToken());
@@ -164,9 +167,6 @@ export default function Desk() {
     } catch (e) {
       setAuthError((e as Error).message);
     }
-    const onHash = () => setRoute(readHash());
-    window.addEventListener("hashchange", onHash);
-    onCleanup(() => window.removeEventListener("hashchange", onHash));
   });
 
   const signIn = (desk: string, token: string) => {
