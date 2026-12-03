@@ -41,3 +41,27 @@ question.
 Prior art, read before designing: winternewt/deskboard, the desk's existing front (private; FastAPI and Jinja,
 server-rendered), which already serves cards, answers as each collaborator, epics, conflicts, stats and seats over
 the same contracts. Rejected: deskboard's stack for this repository (the maintainer chose mitoage's).
+
+## D3 — Static, calling GitHub's API from the browser; sign-in by a pasted token (2026-12-03)
+
+The maintainer asked "Why the ui cannot just call thigns via API?", then "we can do vie org github, but can we
+remain static?". **Decided:** the front stays a static build (mitoage's shape, no server of this repository's),
+and the browser calls GitHub's API itself with the signed-in person's own token, so every answer is theirs
+(the kit's D128) and GitHub decides what each person may read of the private desk. The site then holds nothing
+private and may deploy publicly.
+
+Sign-in, first: **a fine-grained personal token each person pastes once**, scoped to the desk repository
+(contents read, issues write), kept in the browser. Later, if the paste is a burden: "Login with GitHub" through
+the organisation's GitHub App, whose code-for-token swap needs the app's secret, and so one small exchange on a
+host that already runs (the desk's), never in this repository's build. Nothing else in the front changes between
+the two.
+
+Two gaps are the kit's, filed there by the lead (`report-to-kit`), not worked around here: the desk's computed
+reading (`export.py`: priority, buckets, pairs, conflicts) published as a committed file the API can read, since a
+front never recomputes it; and the inbox's kinds (context, star, order, pre-processed answer, a message to a seat)
+accepted over GitHub, since `inbox/` lives only on the desk's host. Until then the front reads an export on the
+desk's host and offers direct answers only.
+
+**Rejected:** Astro served with a server on the desk's host (leaves mitoage's static pattern, a service to keep);
+a public CORS proxy for the token swap (a stranger's server holding every person's token); recomputing the
+priority in the browser (two implementations of the kit's formula).
