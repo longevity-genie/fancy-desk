@@ -41,25 +41,16 @@ set it up (below); **a pasted token** works with no setup at all.
    - **Where can this GitHub App be installed?** Only on this account. Create it.
 2. On the App's page: copy the **Client ID**, and **Generate a new client secret** (shown once).
 3. **Install App** → the organisation → **Only select repositories** → the desk repository.
-4. **Run the token exchange**, the one small piece a static page cannot do (it swaps GitHub's one-time code for the
-   person's token with the App's secret, and keeps nothing). Locally, in a second terminal:
+4. **Put the settings in `.env`:** `cp .env.example .env`, then fill in the Client ID (twice: `PUBLIC_GITHUB_CLIENT_ID`
+   and `GITHUB_CLIENT_ID`), the client secret (`GITHUB_CLIENT_SECRET`) and the desk (`PUBLIC_DESK`, e.g.
+   `longevity-genie/desk`). `.env` is never committed.
+5. **Run both**, each in its own terminal: `bun run auth` (the token exchange, the one small piece a static page
+   cannot do: it swaps GitHub's one-time code for the person's token with the App's secret, and keeps nothing) and
+   `bun run dev`.
 
-   ```sh
-   GITHUB_CLIENT_ID=<client id> GITHUB_CLIENT_SECRET=<client secret> \
-   ALLOWED_ORIGINS=http://localhost:4321 bun run auth        # listens on http://localhost:8787
-   ```
-
-   Deployed, the same file is a Cloudflare Worker (free): `bunx wrangler deploy auth/exchange.ts --name
-   fancy-desk-auth --compatibility-date 2026-12-01`, then `bunx wrangler secret put GITHUB_CLIENT_SECRET` and the two
-   other settings as variables (`--var GITHUB_CLIENT_ID:<id> --var ALLOWED_ORIGINS:<page origin>`).
-5. **Start the page with the login built in:**
-
-   ```sh
-   PUBLIC_GITHUB_CLIENT_ID=<client id> PUBLIC_AUTH_URL=http://localhost:8787 \
-   PUBLIC_DESK=longevity-genie/desk bun run dev
-   ```
-
-   (`PUBLIC_DESK` only fills the desk field in; `bun run build` takes the same three for a deployed copy.)
+   Deployed, the exchange is the same file as a Cloudflare Worker (free): `bunx wrangler deploy auth/exchange.ts
+   --name fancy-desk-auth --compatibility-date 2026-12-01`, `bunx wrangler secret put GITHUB_CLIENT_SECRET`, and
+   `GITHUB_CLIENT_ID` and `ALLOWED_ORIGINS` as variables; build the page with `PUBLIC_AUTH_URL` set to its address.
 
 On the page: **Sign in with GitHub**, approve once, and you are back on the desk. The token is limited to what the
 App may do and what your account may see; it lasts 8 hours and renews itself.
