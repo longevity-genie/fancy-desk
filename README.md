@@ -5,8 +5,9 @@ open question of the desk, all together or per project and seat. It is a static 
 straight from GitHub's API with your own token, so the site holds no desk data and nothing passes through a server
 of ours.
 
-What it shows today: an **All** view, and a page per project (`#/p/<repo>`) with its seats as filters; each question
-as a card with its severity, seat, tag, age and comments, its text one click away, its title linking to the issue.
+What it shows today: an **All** view, and a page per project (`#/p/<repo>`), each with its seats as filters
+(`?seat=<seat>`; a card's seat chip is that filter, one click); each question as a card with its severity, seat, tag,
+age and comments, its text one click away, its title linking to the issue.
 Not yet: the kit's own priority order and answering from the page (`docs/ROADMAP.md`); until then questions are
 listed by severity, then the oldest first.
 

@@ -53,9 +53,9 @@ async function load(src: { token: string; desk: string }): Promise<Loaded> {
 
 /** The view in the URL's hash, so a project's page has a link of its own: #/p/<id>, with ?seat=<seat>. */
 function readHash(): { project: string | null; seat: string | null } {
-  const m = /^#\/p\/([^?]+)(?:\?seat=(.+))?$/.exec(location.hash);
+  const m = /^#\/(?:p\/([^?]+))?(?:\?seat=(.+))?$/.exec(location.hash);
   if (!m) return { project: null, seat: null };
-  return { project: decodeURIComponent(m[1] ?? ""), seat: m[2] ? decodeURIComponent(m[2]) : null };
+  return { project: m[1] ? decodeURIComponent(m[1]) : null, seat: m[2] ? decodeURIComponent(m[2]) : null };
 }
 
 function ago(iso: string): string {
@@ -66,7 +66,7 @@ function ago(iso: string): string {
   return `${Math.floor(days / 30)} months`;
 }
 
-function Card(props: { q: Question; showRepo: boolean }) {
+function Card(props: { q: Question; showRepo: boolean; seatBase: string }) {
   const [open, setOpen] = createSignal(false);
   return (
     <article class="card" classList={{ s1: props.q.severity === 1 }}>
@@ -85,7 +85,13 @@ function Card(props: { q: Question; showRepo: boolean }) {
             {props.q.repo ?? MISFILED}
           </a>
         </Show>
-        <Show when={props.q.seat}>{(seat) => <span class="chip seat">{seat()}</span>}</Show>
+        <Show when={props.q.seat}>
+          {(seat) => (
+            <a class="chip seat" href={`${props.seatBase}?seat=${encodeURIComponent(seat())}`} title={`only ${seat()} questions`}>
+              {seat()}
+            </a>
+          )}
+        </Show>
         <Show when={props.q.tag}>{(tag) => <span class="chip tag">{tag()}</span>}</Show>
         <span title={props.q.created}>asked {ago(props.q.created)} ago</span>
         <span>{props.q.comments} comments</span>
@@ -205,6 +211,18 @@ export default function Desk() {
     const id = route().project;
     return id === null ? null : (loaded()?.projects.find((p) => p.id === id) ?? null);
   });
+  // The seats offered as filters: the project's own, or on the All view every seat that holds an open question.
+  const seats = createMemo(() => {
+    const p = project();
+    if (p) return p.seats;
+    const d = loaded();
+    if (!d) return [];
+    return [...new Set(d.all.map((q) => q.seat).filter((s): s is string => s !== null))].sort();
+  });
+  const seatBase = () => {
+    const p = project();
+    return p ? `#/p/${encodeURIComponent(p.id)}` : "#/";
+  };
   const shown = createMemo(() => {
     const d = loaded();
     if (!d) return [];
@@ -259,17 +277,14 @@ export default function Desk() {
             </span>
           </div>
           <Show when={project()?.note}>{(note) => <p class="note">{note()}</p>}</Show>
-          <Show when={project() && project()!.seats.length > 0}>
+          <Show when={seats().length > 0}>
             <nav class="seats">
-              <a classList={{ on: route().seat === null }} href={`#/p/${encodeURIComponent(project()!.id)}`}>
+              <a classList={{ on: route().seat === null }} href={seatBase()}>
                 every seat
               </a>
-              <For each={project()!.seats}>
+              <For each={seats()}>
                 {(s) => (
-                  <a
-                    classList={{ on: route().seat === s }}
-                    href={`#/p/${encodeURIComponent(project()!.id)}?seat=${encodeURIComponent(s)}`}
-                  >
+                  <a classList={{ on: route().seat === s }} href={`${seatBase()}?seat=${encodeURIComponent(s)}`}>
                     {s}
                   </a>
                 )}
@@ -299,7 +314,7 @@ export default function Desk() {
           </Show>
           <section class="cards">
             <For each={shown()} fallback={<Show when={loaded()}><p>Nothing open here.</p></Show>}>
-              {(q) => <Card q={q} showRepo={project() === null} />}
+              {(q) => <Card q={q} showRepo={project() === null} seatBase={seatBase()} />}
             </For>
           </section>
         </main>

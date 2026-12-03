@@ -9,6 +9,7 @@ Newest first.
 - A failed sign-in now shows its reason on the sign-in form (it was computed once, before the failure, and never shown); an exchange that does not answer says so and names `bun run auth`.
 - A desk that cannot be read now shows why on the sign-in form instead of hanging on "Reading the desk…" (reading a failed resource re-threw inside the update meant to show it); a 404 names the uninstalled App as a cause.
 - Every error is a red panel of its own, titled by what failed, with the reason and the API path apart. A desk that cannot be read keeps you on the desk view with **Try again** and **sign out**, instead of sending you back to the sign-in form; the sign-in form keeps only sign-in failures.
+- A question's seat chip filters the view by that seat, on the All view too (`#/?seat=<seat>`); the seat filter bar now also shows on All.
 
 - "Sign in with GitHub" (D6): a GitHub App's login, with `auth/exchange.ts` swapping the code for the token (a Worker, or `bun run auth`); the token renews itself; the pasted token stays as a fallback. Tested: the exchange's refusals, and under Bun its preflight and a 400; not yet run end to end against a real App, which needs the organisation's App first.
 
