@@ -30,7 +30,7 @@ async function get(token: string, path: string): Promise<Response> {
       res.status === 401
         ? "the token was refused (expired, or mistyped)"
         : res.status === 404
-          ? "not found, or this token may not read it (a fine-grained token names the desk repository)"
+          ? "not found, or this sign-in may not read it (a fine-grained token must name the desk repository; for Sign in with GitHub, the App must be installed on it)"
           : res.status === 403
             ? "forbidden, or the API's rate limit is spent"
             : `HTTP ${res.status}`;

@@ -153,6 +153,8 @@ export default function Desk() {
   const [src, setSrc] = createSignal<{ token: string; desk: string } | null>(null);
   const [route, setRoute] = createSignal(readHash());
   const [data, { refetch }] = createResource(src, load);
+  // data() re-throws a failed read, which would abort the update that should show the failure; data.error says it.
+  const loaded = () => (data.error ? undefined : data());
 
   const [authError, setAuthError] = createSignal<string | null>(null);
   onMount(async () => {
@@ -182,10 +184,10 @@ export default function Desk() {
 
   const project = createMemo(() => {
     const id = route().project;
-    return id === null ? null : (data()?.projects.find((p) => p.id === id) ?? null);
+    return id === null ? null : (loaded()?.projects.find((p) => p.id === id) ?? null);
   });
   const shown = createMemo(() => {
-    const d = data();
+    const d = loaded();
     if (!d) return [];
     const p = project();
     const list = p ? p.questions : d.all;
@@ -202,9 +204,9 @@ export default function Desk() {
         <aside class="projects">
           <a class="proj" classList={{ on: route().project === null }} href="#/">
             <span>All</span>
-            <span class="count">{data()?.all.length ?? "…"}</span>
+            <span class="count">{loaded()?.all.length ?? "…"}</span>
           </a>
-          <For each={data()?.projects ?? []}>
+          <For each={loaded()?.projects ?? []}>
             {(p) => (
               <a
                 class="proj"
@@ -227,7 +229,7 @@ export default function Desk() {
           <div class="bar">
             <h1>{project()?.id ?? "All projects"}</h1>
             <span class="who">
-              {src()?.desk} · as {data()?.login ?? "…"} ·{" "}
+              {src()?.desk} · as {loaded()?.login ?? "…"} ·{" "}
               <button class="link" onClick={() => refetch()}>
                 refresh
               </button>{" "}
@@ -258,18 +260,18 @@ export default function Desk() {
           <p class="caveat">
             Ordered by severity, then the oldest first: not yet the kit's priority order, which comes with the port of
             the desk's reading.
-            <Show when={data() && !data()!.orderSet}> No project order is set on the desk.</Show>
-            <Show when={data() && !data()!.reposKnown}> The desk has no repos.toml this token can read.</Show>
-            <Show when={(data()?.epics ?? 0) > 0}> {data()!.epics} open epics are not listed.</Show>
+            <Show when={loaded() && !loaded()!.orderSet}> No project order is set on the desk.</Show>
+            <Show when={loaded() && !loaded()!.reposKnown}> The desk has no repos.toml this token can read.</Show>
+            <Show when={(loaded()?.epics ?? 0) > 0}> {loaded()!.epics} open epics are not listed.</Show>
           </p>
           <Show when={data.loading}>
             <p class="loading">Reading the desk…</p>
           </Show>
-          <Show when={route().project !== null && data() && project() === null}>
+          <Show when={route().project !== null && loaded() && project() === null}>
             <p class="error">No project {route().project} on this desk.</p>
           </Show>
           <section class="cards">
-            <For each={shown()} fallback={<Show when={data()}><p>Nothing open here.</p></Show>}>
+            <For each={shown()} fallback={<Show when={loaded()}><p>Nothing open here.</p></Show>}>
               {(q) => <Card q={q} showRepo={project() === null} />}
             </For>
           </section>

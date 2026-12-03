@@ -7,6 +7,7 @@ Newest first.
 - README: a copy-paste quick start (install, `.env`, the page, the exchange, stopping the background dev server), the pasted token first as the no-setup way, the `.env` lines and the deploy as blocks.
 - `bun run dev` replaces a dev server already running (`astro dev --force`) instead of refusing to start.
 - A failed sign-in now shows its reason on the sign-in form (it was computed once, before the failure, and never shown); an exchange that does not answer says so and names `bun run auth`.
+- A desk that cannot be read now shows why on the sign-in form instead of hanging on "Reading the desk…" (reading a failed resource re-threw inside the update meant to show it); a 404 names the uninstalled App as a cause.
 
 - "Sign in with GitHub" (D6): a GitHub App's login, with `auth/exchange.ts` swapping the code for the token (a Worker, or `bun run auth`); the token renews itself; the pasted token stays as a fallback. Tested: the exchange's refusals, and under Bun its preflight and a 400; not yet run end to end against a real App, which needs the organisation's App first.
 
