@@ -65,3 +65,24 @@ desk's host and offers direct answers only.
 **Rejected:** Astro served with a server on the desk's host (leaves mitoage's static pattern, a service to keep);
 a public CORS proxy for the token swap (a stranger's server holding every person's token); recomputing the
 priority in the browser (two implementations of the kit's formula).
+
+## D4 — The desk's reading ported to TypeScript, held to the kit's Python by a conformance test (2026-12-03)
+
+The maintainer: "can we just have typescript that does what expport.py demands to avoid python dependencies in
+viewing?" **Decided:** the front computes the desk's reading itself, in TypeScript, in the browser, from what
+GitHub's API serves (issues, labels, comments, the desk's committed files): the document the kit's
+`classes/desk/export.py` prints, its keys as `export.schema.json` pins them, at the kit version named in
+`.claude/settings.json`. Viewing needs no Python and no export published by the desk; D3's first kit gap (a
+committed export) is no longer needed.
+
+**Held by a conformance test, the only place Python runs:** a frozen snapshot of a desk (its issues with labels and
+comments, its committed files) is a fixture; CI runs the kit's own `export.py` and the port on it and requires the
+same document, key for key, with the same `--now`. Each move of the kit's pin reruns it, so a rule the kit changed
+shows as a failing diff, never as a wrong page. The port says which kit version its rules follow.
+
+Keys read from what the desk's host alone holds (its uncommitted `inbox/`, the A/B trial's record where it is not
+committed) are unknown in the browser, shown as unknown, never as empty, until the kit publishes them.
+
+**Rejected:** reading raw issues only and showing no computed priority or state (the maintainer wants the reading);
+the desk publishing `export.py`'s document for the front to fetch (a Python step on the host for every view's
+freshness); a port with no test against the Python (drift unseen across the kit's frequent releases).
