@@ -12,21 +12,25 @@ listed by severity, then the oldest first.
 
 ## Quick start
 
-Needs [Bun](https://bun.sh). Copy-paste, in order:
+**No Bun yet** (`bun --version` fails)? Install it, then open a new terminal:
 
 ```sh
-# 1. Bun, if `bun --version` fails
-curl -fsSL https://bun.sh/install | bash && exec $SHELL
+curl -fsSL https://bun.sh/install | bash
+```
 
-# 2. The code and its dependencies (skip the clone if you have it already; `bun install` is not optional)
+**No copy of the code yet?**
+
+```sh
 git clone https://github.com/longevity-genie/fancy-desk
 cd fancy-desk
+```
+
+**Then, in the `fancy-desk` folder:** dependencies, the settings file (fill it in: see "Sign in with GitHub" below;
+for a pasted token, leave it as it is) and the page on http://localhost:4321, which keeps running in the background:
+
+```sh
 bun install
-
-# 3. The settings (fill them in: see "Sign in with GitHub" below; for a pasted token, leave them empty)
 cp -n .env.example .env
-
-# 4. The page, on http://localhost:4321 (it keeps running in the background)
 bun run dev
 ```
 
