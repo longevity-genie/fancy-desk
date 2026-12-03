@@ -18,7 +18,12 @@ button { font: inherit; cursor: pointer; }
 .signin label { display: grid; gap: .3rem; font-weight: 600; }
 .signin input { font: inherit; padding: .6rem .7rem; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 .signin button { padding: .7rem; border: none; border-radius: 8px; background: var(--accent); color: white; font-weight: 700; }
-.error { color: var(--s1); }
+.errorbox { display: grid; gap: .4rem; padding: .9rem 1rem; margin: 1rem 0; border: 1px solid var(--s1); border-left-width: 5px; border-radius: 10px; background: color-mix(in srgb, var(--s1) 10%, var(--panel)); color: var(--ink); }
+.errorbox strong { color: var(--s1); font-size: 1.05rem; }
+.errorbox p, .signin .errorbox p { margin: 0; color: var(--ink); line-height: 1.5; }
+.errorbox code { font-size: .85rem; color: var(--muted); word-break: break-all; }
+.errorbox .actions { display: flex; gap: 1rem; align-items: center; margin-top: .3rem; }
+.errorbox .actions button:not(.link) { padding: .45rem .9rem; border: none; border-radius: 8px; background: var(--s1); color: white; font-weight: 700; }
 
 .desk { display: grid; grid-template-columns: 15rem 1fr; min-height: 100vh; }
 .projects { border-right: 1px solid var(--line); padding: 1rem .6rem; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--panel); }

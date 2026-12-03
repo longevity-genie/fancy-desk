@@ -6,12 +6,14 @@ import type { RawIssue } from "./desk";
 
 const API = "https://api.github.com";
 
+/** A refused or failed read: `why` in words, `path` the API path it concerned (empty when none). */
 export class GitHubError extends Error {
   constructor(
-    message: string,
+    readonly why: string,
     readonly status: number,
+    readonly path = "",
   ) {
-    super(message);
+    super(path ? `${path}: ${why}` : why);
   }
 }
 
@@ -34,7 +36,7 @@ async function get(token: string, path: string): Promise<Response> {
           : res.status === 403
             ? "forbidden: this sign-in lacks a permission (Issues: Read and Contents: Read; for Sign in with GitHub, the App's and its installation's), or the API's rate limit is spent"
             : `HTTP ${res.status}`;
-    throw new GitHubError(`${path}: ${why}`, res.status);
+    throw new GitHubError(why, res.status, path);
   }
   return res;
 }
@@ -58,11 +60,11 @@ export async function deskFile(token: string, desk: string, path: string): Promi
       headers: { ...headers(token), Accept: "application/vnd.github.raw+json" },
     });
     if (res.status === 404) return null;
-    if (!res.ok) throw new GitHubError(`${path}: HTTP ${res.status}`, res.status);
+    if (!res.ok) throw new GitHubError(`HTTP ${res.status}`, res.status, path);
     return await res.text();
   } catch (e) {
     if (e instanceof GitHubError) throw e;
-    throw new GitHubError(`${path}: ${(e as Error).message}`, 0);
+    throw new GitHubError((e as Error).message, 0, path);
   }
 }
 

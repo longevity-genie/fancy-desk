@@ -39,11 +39,11 @@ async function exchange(body: Record<string, string>): Promise<string> {
       body: JSON.stringify(body),
     });
   } catch {
-    throw new Error(`sign-in failed: the token exchange at ${EXCHANGE} did not answer (locally: is \`bun run auth\` running?)`);
+    throw new Error(`the token exchange at ${EXCHANGE} did not answer (locally: is \`bun run auth\` running?)`);
   }
   const out = (await res.json()) as { access_token?: string; error?: string; refresh_token?: string | null; expires_in?: number | null };
   if (!res.ok || typeof out.access_token !== "string") {
-    throw new Error(`sign-in failed: ${out.error ?? `the exchange said ${res.status}`}`);
+    throw new Error(out.error ?? `the token exchange answered HTTP ${res.status}`);
   }
   return save({ access_token: out.access_token, refresh_token: out.refresh_token ?? null, expires_in: out.expires_in ?? null });
 }
@@ -72,7 +72,7 @@ export async function finishLogin(): Promise<string | null> {
   const sent = sessionStorage.getItem(KEY_STATE);
   sessionStorage.removeItem(KEY_STATE);
   history.replaceState(null, "", location.pathname + location.hash);
-  if (sent === null || state !== sent) throw new Error("sign-in refused: the reply from GitHub was not for this tab");
+  if (sent === null || state !== sent) throw new Error("the reply from GitHub was not for this tab, so it was refused; sign in again from here");
   return exchange({ code });
 }
 

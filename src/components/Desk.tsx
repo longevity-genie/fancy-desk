@@ -1,4 +1,4 @@
-import { createMemo, createResource, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { createMemo, createResource, createSignal, For, type JSX, onCleanup, onMount, Show } from "solid-js";
 import {
   byInterimOrder,
   groupProjects,
@@ -10,7 +10,7 @@ import {
   type Question,
 } from "~/lib/desk";
 import { currentToken, finishLogin, forgetSession, loginOffered, startLogin } from "~/lib/auth";
-import { deskFile, openIssues, whoAmI } from "~/lib/github";
+import { deskFile, GitHubError, openIssues, whoAmI } from "~/lib/github";
 
 const KEY_TOKEN = "fancy-desk:token";
 const KEY_DESK = "fancy-desk:desk";
@@ -102,6 +102,25 @@ function Card(props: { q: Question; showRepo: boolean }) {
   );
 }
 
+/** Every failure the page shows: a red panel of its own, what failed as its title, the reason, the path it concerned. */
+function ErrorBox(props: { title: string; error: unknown; children?: JSX.Element }) {
+  const e = () => props.error;
+  const why = () => (e() instanceof GitHubError ? (e() as GitHubError).why : e() instanceof Error ? (e() as Error).message : String(e()));
+  const path = () => (e() instanceof GitHubError ? (e() as GitHubError).path : "");
+  return (
+    <div class="errorbox" role="alert">
+      <strong>{props.title}</strong>
+      <p>{why()}</p>
+      <Show when={path()}>
+        <code>{path()}</code>
+      </Show>
+      <Show when={props.children}>
+        <div class="actions">{props.children}</div>
+      </Show>
+    </div>
+  );
+}
+
 function SignIn(props: { onDone: (desk: string, token: string) => void; error?: string | undefined }) {
   let desk!: HTMLInputElement;
   let token!: HTMLInputElement;
@@ -137,7 +156,7 @@ function SignIn(props: { onDone: (desk: string, token: string) => void; error?: 
         </label>
       </Show>
       <Show when={props.error}>
-        <p class="error">{props.error}</p>
+        <ErrorBox title="Sign-in did not complete" error={props.error} />
       </Show>
       <button type="submit">{paste() ? "Open the desk" : "Sign in with GitHub"}</button>
       <Show when={loginOffered}>
@@ -197,8 +216,8 @@ export default function Desk() {
 
   return (
     <Show
-      when={src() !== null && !data.error}
-      fallback={<SignIn onDone={signIn} error={authError() ?? (data.error ? String(data.error.message) : undefined)} />}
+      when={src() !== null}
+      fallback={<SignIn onDone={signIn} error={authError() ?? undefined} />}
     >
       <div class="desk">
         <aside class="projects">
@@ -267,8 +286,16 @@ export default function Desk() {
           <Show when={data.loading}>
             <p class="loading">Reading the desk…</p>
           </Show>
+          <Show when={!data.loading && data.error}>
+            <ErrorBox title={`Could not read ${src()?.desk ?? "the desk"}`} error={data.error}>
+              <button onClick={() => refetch()}>Try again</button>
+              <button class="link" onClick={signOut}>
+                sign out
+              </button>
+            </ErrorBox>
+          </Show>
           <Show when={route().project !== null && loaded() && project() === null}>
-            <p class="error">No project {route().project} on this desk.</p>
+            <ErrorBox title="No such project" error={`This desk has no project ${route().project}.`} />
           </Show>
           <section class="cards">
             <For each={shown()} fallback={<Show when={loaded()}><p>Nothing open here.</p></Show>}>
