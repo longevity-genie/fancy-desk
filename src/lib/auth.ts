@@ -31,11 +31,16 @@ function save(out: { access_token: string; refresh_token: string | null; expires
 }
 
 async function exchange(body: Record<string, string>): Promise<string> {
-  const res = await fetch(EXCHANGE, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  let res: Response;
+  try {
+    res = await fetch(EXCHANGE, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error(`sign-in failed: the token exchange at ${EXCHANGE} did not answer (locally: is \`bun run auth\` running?)`);
+  }
   const out = (await res.json()) as { access_token?: string; error?: string; refresh_token?: string | null; expires_in?: number | null };
   if (!res.ok || typeof out.access_token !== "string") {
     throw new Error(`sign-in failed: ${out.error ?? `the exchange said ${res.status}`}`);

@@ -102,7 +102,7 @@ function Card(props: { q: Question; showRepo: boolean }) {
   );
 }
 
-function SignIn(props: { onDone: (desk: string, token: string) => void; error?: string }) {
+function SignIn(props: { onDone: (desk: string, token: string) => void; error?: string | undefined }) {
   let desk!: HTMLInputElement;
   let token!: HTMLInputElement;
   const [paste, setPaste] = createSignal(!loginOffered);
@@ -196,10 +196,7 @@ export default function Desk() {
   return (
     <Show
       when={src() !== null && !data.error}
-      fallback={(() => {
-        const err = authError() ?? (data.error ? String(data.error.message) : null);
-        return <SignIn onDone={signIn} {...(err ? { error: err } : {})} />;
-      })()}
+      fallback={<SignIn onDone={signIn} error={authError() ?? (data.error ? String(data.error.message) : undefined)} />}
     >
       <div class="desk">
         <aside class="projects">
