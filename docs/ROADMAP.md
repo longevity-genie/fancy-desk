@@ -11,7 +11,12 @@ Settled already: the purpose and stack (D2), static with the browser calling Git
 token (D3), the desk's reading ported to TypeScript and held to the kit's Python (D4). Survey the kit's
 `classes/desk/export.schema.json` and `export.py`, `classes/desk/PROTOCOL.md` (the answer paths, the inbox's
 kinds, who may answer), `bin/seats-export.py`, the organisation app's permissions, and winternewt/deskboard as
-prior art; then settle with the maintainer what the first screen shows. File D3's remaining kit gap (the inbox's
+prior art; then settle with the maintainer what the first screen shows. Their input so far (2026-12-03): "I am thinking if I
+can see dashboard together or per projects (maybe tab per project)?". Proposed to them, not yet settled: an
+"All" view first, every open question in the kit's priority order (which already weighs the project order), then
+one view per project (its `repo:` label), with its seats as sub-filters, its counts and epics, each at a URL of
+its own (`/p/<repo>/`); the projects as a side list, a chip row on a phone, rather than one tab each, since the
+desk serves about fourteen. File D3's remaining kit gap (the inbox's
 kinds over GitHub) on the kit's issues. Fill CLAUDE.md §3 and §4 in the commit that lays the first code.
 
 ## RM2 — The desk's reading in TypeScript, with its conformance test
