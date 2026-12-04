@@ -4,13 +4,20 @@ Newest first.
 
 ## Unreleased
 
+- The page in the kit's order (RM3): the port of the kit's reading runs beside the issue read, and the All view, each
+  project and each seat list questions as the kit's queue does. Each card shows its P and place in the queue, and its
+  state when it is not waiting on you, with an unfinished question's missing field. An unfolded card shows the
+  question's default, and its options as buttons that fill the answer box (one word per item for a list). Where the
+  kit's reading cannot be made, the page says why and falls back to severity, then age. The inbox's other kinds over
+  the forge are filed on the kit (winternewt/agent-seat-blueprints#907). Checked by type-check, build, and the port's
+  run on the live desk; the cards themselves not yet seen in a browser.
+
 - The kit's desk reading ported to TypeScript (D4, `src/lib/kit/`, docs/KIT_PORT.md). The export document is computed
   in the browser from GitHub's API: the kit's order, buckets, priorities, options, defaults, comment readings, late
   answers, epics, trial pairs, stamps, context, order history and repositories. It is held to the kit's own
   `export.py` by a conformance test over a made-up fixture desk (`conformance/`). That test equals the kit's document
   key for key at v0.1.255, and fails when a tag shift, the seeded A/B draw or the majority rule is broken. On the live
   desk it agreed with the kit's `export.py` in full: 89 questions, the same order and fields, the same trial pairs.
-  It is not shown on the page yet (RM3).
 - README: a copy-paste quick start (install, `.env`, the page, the exchange, stopping the background dev server), the pasted token first as the no-setup way, the `.env` lines and the deploy as blocks.
 - `bun run dev` replaces a dev server already running (`astro dev --force`) instead of refusing to start.
 - A failed sign-in now shows its reason on the sign-in form (it was computed once, before the failure, and never shown); an exchange that does not answer says so and names `bun run auth`.

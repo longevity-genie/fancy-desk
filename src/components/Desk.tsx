@@ -15,6 +15,8 @@ import {
 import { currentToken, finishLogin, forgetSession, loginOffered, startLogin } from "~/lib/auth";
 import { deskFile, GitHubError, issueComments, openIssues, postComment, type RawComment, whoAmI } from "~/lib/github";
 import { renderMarkdown } from "~/lib/markdown";
+import { buildExport, type Option } from "~/lib/kit/export";
+import { githubSource } from "~/lib/kit/github-source";
 import { HOME, parseHash, type Route, toHash } from "~/lib/route";
 
 const KEY_TOKEN = "fancy-desk:token";
@@ -24,8 +26,80 @@ const KEY_STALE = "fancy-desk:stale-days";
 /** A desk to open by default, set at build time; the person may still name another. */
 const DEFAULT_DESK = (import.meta.env["PUBLIC_DESK"] as string | undefined) ?? "";
 
+/** One question as the kit reads it (src/lib/kit/, docs/KIT_PORT.md): its state, its priority, its options. */
+interface KitView {
+  bucket: string;
+  category: string;
+  problem: string;
+  priority: { p: number; urgency: number; set: string | null; position: number | null } | null;
+  options: Option[];
+  default: string;
+  answerForm: string;
+  /** its place in the kit's whole list: the queue first, then the other states */
+  index: number;
+}
+
+/** The kit's reading of the desk, or why it could not be made. */
+interface KitReading {
+  views: Map<number, KitView>;
+  formula: string;
+  /** the kit's exit status: 1 when a question is unfinished, misfiled or unranked */
+  status: number;
+  unknown: string | null;
+}
+
+async function readKit(token: string, desk: string): Promise<KitReading> {
+  try {
+    const { doc, status } = await buildExport(githubSource(token, desk), Date.now());
+    if ("unknown" in doc) return { views: new Map(), formula: "", status, unknown: String(doc["unknown"]) };
+    const qs = doc["questions"] as Record<string, unknown>[];
+    const views = new Map<number, KitView>(
+      qs.map((q, index) => [
+        q["number"] as number,
+        {
+          bucket: q["bucket"] as string,
+          category: q["category"] as string,
+          problem: q["problem"] as string,
+          priority: q["priority"] as KitView["priority"],
+          options: q["options"] as Option[],
+          default: q["default"] as string,
+          answerForm: q["answer_form"] as string,
+          index,
+        },
+      ]),
+    );
+    return { views, formula: (doc["desk"] as Record<string, unknown>)["formula"] as string, status, unknown: null };
+  } catch (e) {
+    return { views: new Map(), formula: "", status: 3, unknown: (e as Error).message };
+  }
+}
+
+/** The kit's order where it read a question; the interim order after it, for what it did not (it lists no epic). */
+function byKit(kit: KitReading) {
+  return (a: Question, b: Question) => {
+    const x = kit.views.get(a.number)?.index;
+    const y = kit.views.get(b.number)?.index;
+    if (x !== undefined && y !== undefined) return x - y;
+    if (x !== undefined) return -1;
+    if (y !== undefined) return 1;
+    return byInterimOrder(a, b);
+  };
+}
+
+const STATE_NAMES: Record<string, string> = {
+  unfinished: "unfinished: needs its asker",
+  "with its asker": "with its asker",
+  "your move": "your move",
+  settling: "answered, settling",
+  notice: "answered by another, in your objection window",
+  contested: "contested",
+  conflict: "conflict",
+  withdrawn: "withdrawn",
+};
+
 interface Loaded {
   login: string;
+  kit: KitReading;
   projects: Project[];
   all: Question[];
   epics: number;
@@ -37,21 +111,25 @@ interface Loaded {
 }
 
 async function load(src: { token: string; desk: string }): Promise<Loaded> {
-  const [login, issues, reposText, orderText] = await Promise.all([
+  const [login, issues, reposText, orderText, kit] = await Promise.all([
     whoAmI(src.token),
     openIssues(src.token, src.desk),
     deskFile(src.token, src.desk, "repos.toml"),
     deskFile(src.token, src.desk, "order.toml"),
+    readKit(src.token, src.desk),
   ]);
   const questions = issues.map(toQuestion).filter((q): q is Question => q !== null);
   const repos = reposText === null ? [] : parseReposToml(reposText);
   const order = orderText === null ? [] : parseOrderToml(orderText, new Set(repos.map((r) => r.id)));
   const registered = reposText === null ? null : new Set(repos.filter((r) => !r.desk).map((r) => r.id));
   const projects = groupProjects(questions, repos, order);
+  const kitOrder = byKit(kit);
+  for (const p of projects) p.questions.sort(kitOrder);
   const all = projects.flatMap((p) => p.questions);
-  all.sort(byInterimOrder);
+  all.sort(kitOrder);
   return {
     login,
+    kit,
     registered,
     projects,
     all,
@@ -76,7 +154,7 @@ function ago(iso: string): string {
 }
 
 /** The reply box of an unfolded card: Answer posts with the kit's `A:` mark, Comment posts as written. */
-function Reply(props: { send: (text: string, answer: boolean) => Promise<void> }) {
+function Reply(props: { send: (text: string, answer: boolean) => Promise<void>; options: Option[]; perItem: boolean }) {
   const [text, setText] = createSignal("");
   const [busy, setBusy] = createSignal(false);
   const [err, setErr] = createSignal<unknown>(null);
@@ -96,6 +174,26 @@ function Reply(props: { send: (text: string, answer: boolean) => Promise<void> }
   };
   return (
     <div class="reply">
+      <Show when={props.options.length > 0}>
+        <div class="options">
+          <span>{props.perItem ? "Items (a word for each):" : "Options:"}</span>
+          <For each={props.options}>
+            {(o) => (
+              <button
+                type="button"
+                class="option"
+                title={o.text}
+                onClick={() =>
+                  setText(props.perItem ? `${text()}${text().trim() ? "\n" : ""}${o.n}: ` : `${o.n}`)
+                }
+              >
+                {o.n}. {o.text.replace(/\*\*/g, "").slice(0, 60)}
+                {o.text.length > 60 ? "…" : ""}
+              </button>
+            )}
+          </For>
+        </div>
+      </Show>
       <textarea
         rows="3"
         placeholder="Reply as yourself; Answer adds the kit's A: mark"
@@ -119,6 +217,7 @@ function Reply(props: { send: (text: string, answer: boolean) => Promise<void> }
 
 function Card(props: {
   q: Question;
+  kit: KitView | undefined;
   showRepo: boolean;
   isNew: boolean;
   staleDays: number;
@@ -203,6 +302,23 @@ function Card(props: {
           <span class="chip new">new</span>
         </Show>
         <span>#{props.q.number}</span>
+        <Show when={props.kit?.priority}>
+          {(pr) => (
+            <span
+              class="chip prio"
+              title={`today's P${pr().p}, urgency ${pr().urgency}${pr().set ? `; set: ${pr().set}` : ""}${pr().position ? `; #${pr().position} in the kit's queue` : ""}`}
+            >
+              P{pr().p}
+              <Show when={pr().position}>{(n) => <> · #{n()}</>}</Show>
+            </span>
+          )}
+        </Show>
+        <Show when={props.kit && props.kit.bucket !== "waiting"}>
+          <span class="chip state" data-state={props.kit!.bucket} title={props.kit!.problem || undefined}>
+            {STATE_NAMES[props.kit!.bucket] ?? props.kit!.bucket}
+            <Show when={props.kit!.problem}>: {props.kit!.problem}</Show>
+          </span>
+        </Show>
         <Show when={props.showRepo}>
           <a class="chip" href={`#/p/${encodeURIComponent(props.q.repo ?? MISFILED)}`}>
             {props.q.repo ?? MISFILED}
@@ -244,6 +360,13 @@ function Card(props: {
         <Show when={hasBody()}>
           <div class="body md" innerHTML={renderMarkdown(props.q.body)} />
         </Show>
+        <Show when={props.kit?.default}>
+          {(d) => (
+            <p class="default">
+              <strong>Default:</strong> {d()}
+            </p>
+          )}
+        </Show>
         <Show when={thread.loading}>
           <p class="loading">Reading the comments…</p>
         </Show>
@@ -260,7 +383,7 @@ function Card(props: {
             </div>
           )}
         </For>
-        <Reply send={send} />
+        <Reply send={send} options={props.kit?.options ?? []} perItem={props.kit?.answerForm === "items"} />
       </Show>
     </article>
   );
@@ -642,8 +765,19 @@ export default function Desk() {
           </Show>
           <Show when={route().view === "all"}>
           <p class="caveat">
-            Ordered by severity, then the oldest first: not yet the kit's priority order, which comes with the port of
-            the desk's reading.
+            <Show
+              when={loaded() && loaded()!.kit.unknown === null}
+              fallback={
+                <Show when={loaded()}>
+                  <span class="kitunknown">
+                    Ordered by severity, then the oldest first: the kit's order is unknown ({loaded()!.kit.unknown}).
+                  </span>
+                </Show>
+              }
+            >
+              In the kit's order (formula {loaded()!.kit.formula}): unfinished first, then what waits on you, then the
+              other states.
+            </Show>
             <Show when={fresh() > 0}>
               {" "}
               <span class="freshnote">{fresh()} new since your last look.</span>
@@ -681,6 +815,7 @@ export default function Desk() {
               {(q, i) => (
                 <Card
                   q={q}
+                  kit={loaded()?.kit.views.get(q.number)}
                   showRepo={project() === null}
                   isNew={isNew(q)}
                   staleDays={staleDays()}

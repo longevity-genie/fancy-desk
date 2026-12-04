@@ -172,6 +172,15 @@
   a.chip:hover { color: var(--color-link-hover); background: color-mix(in srgb, var(--color-surface-sunken) 70%, var(--color-border)); }
   .chip.seat { font-style: italic; }
   .chip.new { background: var(--grad-primary); color: var(--white); font-weight: var(--fw-black); }
+  /* the kit's reading (src/lib/kit/): today's P and place in its queue, and a state other than waiting on you */
+  .chip.prio { background: var(--color-selection); color: var(--indigo-700); font-weight: var(--fw-black); }
+  .chip.state { background: var(--paper-200); color: var(--color-text); }
+  .chip.state[data-state="unfinished"], .chip.state[data-state="conflict"] { background: var(--sev2-bar); color: var(--sev2-on); }
+  .chip.state[data-state="contested"], .chip.state[data-state="notice"], .chip.state[data-state="your move"] {
+    background: var(--sev3-bar); color: var(--sev3-on);
+  }
+  .default { margin: var(--space-3) 0 0; color: var(--color-text-muted); }
+  .kitunknown { color: var(--pink-600); }
 
   .more { background: none; border: none; padding: 0; margin-top: var(--space-2); color: var(--color-link); font-size: var(--fs-sm); font-weight: var(--fw-heavy); }
 
@@ -199,6 +208,12 @@
 
   /* ===== Reply box ===== */
   .reply { margin-top: var(--space-4); display: grid; gap: var(--space-2); }
+  .reply .options { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; font-size: var(--fs-xs); }
+  .reply .option {
+    padding: 0.2em 0.8em; border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong);
+    background: var(--color-surface); color: var(--color-link); font: inherit; font-weight: var(--fw-bold); cursor: pointer;
+  }
+  .reply .option:hover { background: var(--color-surface-sunken); }
   .reply textarea {
     padding: var(--space-3) var(--space-4);
     border: 2px solid var(--color-border); border-radius: var(--radius-sm);

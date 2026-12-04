@@ -14,8 +14,11 @@ page, 7 days at first) is marked **stale**. Keyboard: j/k walk the cards, enter 
 tag, age and comments; a click anywhere on the card unfolds the question and its comments, rendered as markdown, with
 a reply box — **Answer (A:)** posts the kit's answer mark under your own login, **Comment** posts as written. The
 GitHub mark on a card opens the issue on GitHub.
-Not yet: the kit's own priority order and answering from the page (`docs/ROADMAP.md`); until then questions are
-listed by severity, then the oldest first.
+Questions are listed in the kit's own order, computed in your browser by a port of the kit's reading
+(docs/KIT_PORT.md): unfinished first, then what waits on you by the desk's formula, then the other states. Each card
+shows its P and place in the queue, its state when it is not waiting on you (with its asker, settling, a collaborator's
+answer in your objection window, contested, conflict, your move), and once unfolded the question's default, plus its
+options as buttons that fill in the answer. The desk's inbox is never committed, so the page does not see it.
 
 ## Quick start
 
