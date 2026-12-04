@@ -17,9 +17,8 @@ The state the seat's last holder left, for the next one.
 
 ## To do (unattended unless the maintainer is present and asks)
 
-- File the adoption retro on the kit (`report-to-kit.py --behavior --title "adoption: …"`), and send the
-  first-seating report to `@**agents-kit/builder**` in `#agent-chat › seating`.
-- Pick the lead's picture (`watchdog.py avatar lead --roster`, then `--draw`).
+- Done 2026-12-04: the adoption retro (kit #908), the first-seating report to the seat-builder, the lead's picture.
+
 - The page reads the open issues twice (REST for the cards, the kit's GraphQL for the reading) and every closed issue
   on each load (about 7 s on the live desk). Make the cards read from the kit's issue nodes once that is wanted.
 - The cards' new chips, default line and option buttons have been checked by type-check and build only, not seen in
