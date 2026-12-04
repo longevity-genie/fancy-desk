@@ -104,6 +104,9 @@ src/pages/       the one page (index.astro), a static shell for the island
 src/components/  Desk.tsx: the Solid island (sign-in, the project list, the question cards), run in the browser
 src/lib/         desk.ts (issues to questions, projects, repos.toml and order.toml read), its tests beside it;
                  github.ts (GitHub's REST API with the person's token); auth.ts ("Sign in with GitHub", D6)
+src/lib/kit/     the port of the kit's desk reading (export.py and what it reads; D4, docs/KIT_PORT.md); never
+                 changed except to follow the kit, and then with conformance/expected.json regenerated
+conformance/     the made-up fixture desk, the expectation the kit's export.py printed for it, and its test
 auth/            exchange.ts: the code-for-token swap, the one piece that is not static (a Worker, or Bun locally)
 src/layouts/     BaseLayout.astro;  src/styles/  global.css
 docs/            all markdown except this file and README.md
@@ -129,6 +132,7 @@ Runs on Bun (`pixi global install bun` where it is missing).
 | `bun run check` | type-check `.ts` and `.tsx` |
 | `bun test` | unit tests |
 | `bun run auth` | the token exchange (auth/exchange.ts) under Bun, on :8787; its settings from the environment |
+| `KIT=<kit checkout> bun conformance/kit.ts` | the kit's own export.py on the fixture: rewrites conformance/expected.json (needs uv's Python; run when the pin moves) |
 
 **Run the commands yourself** rather than telling the person to run them, except where a command
 needs an interactive terminal: then hand over the exact line.

@@ -80,6 +80,14 @@ comments, its committed files) is a fixture; CI runs the kit's own `export.py` a
 same document, key for key, with the same `--now`. Each move of the kit's pin reruns it, so a rule the kit changed
 shows as a failing diff, never as a wrong page. The port says which kit version its rules follow.
 
+**Amended (2026-12-04, building it):** the kit's repository is private, so CI cannot check it out without a token.
+The expectation is therefore committed: `conformance/expected.json` is what the kit's `export.py` printed for the
+fixture, with the kit's version beside it in `expected.kit`. `bun test` holds the port to it everywhere, with no Python.
+The lead regenerates it from a kit checkout (`KIT=… bun conformance/kit.ts`) whenever the pin moves. CI regenerates
+it too where a `KIT_TOKEN` secret can read the kit, and warns where it cannot. The fixture is made up, never a real
+desk's snapshot, because the repository is public. Two keys only the kit's machine knows (`desk.mover`, `desk.read`)
+are left out of the comparison, and the inbox, never committed, is said as unknown in the browser (docs/KIT_PORT.md).
+
 Keys read from what the desk's host alone holds (its uncommitted `inbox/`, the A/B trial's record where it is not
 committed) are unknown in the browser, shown as unknown, never as empty, until the kit publishes them.
 

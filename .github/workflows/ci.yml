@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun test
+      - run: bun run build
+
+  # The kit's own export.py on the fixture, compared with the committed expectation (docs/KIT_PORT.md). The kit's
+  # repository is private: this runs only where the secret KIT_TOKEN can read it, and says so where it cannot.
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The kit's pinned tag
+        id: pin
+        run: echo "ref=$(jq -r '.extraKnownMarketplaces["agent-seat-blueprints"].source.ref' .claude/settings.json)" >> "$GITHUB_OUTPUT"
+      - name: Said, not skipped silently
+        if: ${{ env.KIT_TOKEN == '' }}
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        run: echo "::warning::conformance against the kit not run here: no KIT_TOKEN secret to read the kit's repository"
+      - uses: actions/checkout@v4
+        if: ${{ env.KIT_TOKEN != '' }}
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        with:
+          repository: winternewt/agent-seat-blueprints
+          ref: ${{ steps.pin.outputs.ref }}
+          token: ${{ secrets.KIT_TOKEN }}
+          path: kit
+      - uses: oven-sh/setup-bun@v2
+      - uses: astral-sh/setup-uv@v6
+      - name: Regenerate the expectation and require no change
+        if: ${{ env.KIT_TOKEN != '' }}
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        run: |
+          uv python install 3.12
+          KIT="$PWD/kit" bun conformance/kit.ts
+          git diff --exit-code -- conformance/expected.json conformance/expected.kit

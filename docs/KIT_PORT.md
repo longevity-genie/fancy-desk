@@ -1,0 +1,86 @@
+# The port of the kit's desk reading
+
+`src/lib/kit/` is a TypeScript port of the desk reading in the seats kit
+([agent-seat-blueprints](https://github.com/winternewt/agent-seat-blueprints)), at the version `.claude/settings.json`
+pins (D4). Given what a desk source serves, `buildExport` prints the document the kit's `classes/desk/export.py`
+prints (schema 1, its keys as the kit's `export.schema.json` pins them). That means the questions in the kit's own
+order, each with its bucket, priority, options, default, comments and how each comment reads. It also gives the
+late answers, the epics, the trial's pairs, the stamps, the relayed context, the order's history and the repositories.
+
+## What maps to what
+
+| Here | The kit's |
+| --- | --- |
+| `py.ts` | Python's own behaviour the document depends on: `splitlines`, `repr`, `isoformat`, tuple order, `random.Random(seed).choice` |
+| `toml.ts` | `deskfile.read_config` (the TOML subset) |
+| `deskfile.ts` | `classes/desk/deskfile.py`, data contract 2: event lines, `Question`, majorities, buckets, categories, the order |
+| `forge.ts` | `classes/desk/forge.py` (`to_question`, epics, `cut`) and `drivers/github/issues.py` (its GraphQL queries, run from the browser) |
+| `priority.ts` | `classes/desk/priority.py` |
+| `trial.ts` | `classes/desk/trial.py`, the part the export reads (`read_rows`, the knockout, `choose`, `parse_showing`, `as_verdict`) |
+| `export.ts` | `classes/desk/export.py` (`buildExport`, and the `DeskSource` it reads) |
+| `github-source.ts` | the desk source the page uses: GitHub's API with the person's token |
+
+## Where it differs, and why
+
+- **Two keys a browser cannot know.** `desk.mover` is the kit's record of its mover's last run, which the kit keeps
+  on the machine that runs the mover. `desk.read` is the age of the kit's kept copy of the desk. The page reads fresh,
+  so its `read` is the time of its own read, and its `mover` is said as unknown. The conformance test leaves both out.
+- **The inbox is unknown in the browser.** The kit never commits the desk's inbox; it lives in one clone. The page
+  prints `inbox: []` with an added key, `inbox_why`, saying so; a key added is allowed by the schema. Read through
+  the browser, `with_secretary` is empty for the same reason, and a pair the person starred in the inbox but the
+  secretary has not recorded yet is not seen by the trial.
+- **The order's history comes from GitHub's commit list.** The kit runs `git log` over its clone. The commits and
+  their order are the same, but GitHub gives a committer's time in UTC (`…Z`), where git's `%cI` keeps the
+  committer's own offset.
+- **Text handling.** JavaScript's `\w`, `\d` and `\b` are ASCII where Python's are Unicode. A field name or option
+  number written with non-ASCII digits or letters could read differently. Nothing the kit writes uses them.
+
+## How it is held to the kit
+
+`conformance/fixture.ts` is a made-up desk, with no real question, person or repository. It has one question of each
+bucket, plus the cases the reading turns on: a majority of three, a reconciliation, a conflict, a partial answer, a
+relayed note, a late answer, an epic with children open and closed, the owner's stamps, inbox files good and bad,
+trial.tsv with a card that stays, and an order history with a repeated spelling.
+
+- `bun conformance/kit.ts`, with `KIT` set to a checkout of the kit at the pinned tag, runs the kit's own `export.py`
+  on that fixture, using the kit's fake `gh` and Python from uv. It writes what the kit printed to
+  `conformance/expected.json`, and the kit's version to `conformance/expected.kit`.
+- `bun test` writes the fixture afresh, runs the port on it and requires the same document: question by question,
+  key by key, the same exit status. It also checks that `expected.kit` names the pinned version, so moving the pin
+  without regenerating fails.
+
+Each rule was checked by breaking it: a tag's severity shift, the seeded A/B draw and the majority rule each made the
+test fail when changed. A run against the live desk on 2026-12-04 agreed with the kit's `export.py` at the same
+`--now`: the same questions in the same order, every field equal, the same trial pairs. `with_secretary` was left
+out of that comparison because the clone's inbox was empty.
+
+**When the pin moves:** check out the kit at the new tag, run `bun conformance/kit.ts`, and run `bun test`. Port
+every rule the diff shows changed until it passes, then commit the new expectation with the port.
+
+## Licence
+
+The ported code is derived from agent-seat-blueprints under its MIT License:
+
+```
+MIT License
+
+Copyright (c) 2026 winternewt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
