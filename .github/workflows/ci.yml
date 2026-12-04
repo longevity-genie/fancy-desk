@@ -26,10 +26,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: The kit's pinned tag
         id: pin
-        run: echo "ref=$(jq -r '.extraKnownMarketplaces["agent-seat-blueprints"].source.ref' .claude/settings.json)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "ref=$(jq -r '.extraKnownMarketplaces["agent-seat-blueprints"].source.ref' .claude/settings.json)" >> "$GITHUB_OUTPUT"
       - name: Said, not skipped silently
         if: env.KIT_TOKEN == ''
-        run: echo "::warning::conformance against the kit not run here: no KIT_TOKEN secret to read the kit's repository"
+        run: |
+          echo "::warning::conformance against the kit not run here, for want of a KIT_TOKEN secret that reads the kit's repository"
       - uses: actions/checkout@v4
         if: env.KIT_TOKEN != ''
         with:
