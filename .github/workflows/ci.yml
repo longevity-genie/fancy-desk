@@ -20,20 +20,18 @@ jobs:
   # repository is private: this runs only where the secret KIT_TOKEN can read it, and says so where it cannot.
   conformance:
     runs-on: ubuntu-latest
+    env:
+      KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - name: The kit's pinned tag
         id: pin
         run: echo "ref=$(jq -r '.extraKnownMarketplaces["agent-seat-blueprints"].source.ref' .claude/settings.json)" >> "$GITHUB_OUTPUT"
       - name: Said, not skipped silently
-        if: ${{ env.KIT_TOKEN == '' }}
-        env:
-          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        if: env.KIT_TOKEN == ''
         run: echo "::warning::conformance against the kit not run here: no KIT_TOKEN secret to read the kit's repository"
       - uses: actions/checkout@v4
-        if: ${{ env.KIT_TOKEN != '' }}
-        env:
-          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        if: env.KIT_TOKEN != ''
         with:
           repository: winternewt/agent-seat-blueprints
           ref: ${{ steps.pin.outputs.ref }}
@@ -42,9 +40,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - uses: astral-sh/setup-uv@v6
       - name: Regenerate the expectation and require no change
-        if: ${{ env.KIT_TOKEN != '' }}
-        env:
-          KIT_TOKEN: ${{ secrets.KIT_TOKEN }}
+        if: env.KIT_TOKEN != ''
         run: |
           uv python install 3.12
           KIT="$PWD/kit" bun conformance/kit.ts
