@@ -17,7 +17,7 @@ The state the seat's last holder left, for the next one.
 
 ## To do (unattended unless the maintainer is present and asks)
 
-- Done 2026-12-04: the adoption retro (kit #908), the first-seating report to the seat-builder. The picture: no seat on this host can draw it (no Cursor agent here; mitoage/lead confirmed in #agent-chat>avatars, 2026-12-04). It waits for a seat on a machine with one; once a reply carries it: `watchdog.py avatar lead --from ID --says TEXT`.
+- Done 2026-12-04: the adoption retro (kit #908), the first-seating report to the seat-builder. The picture is set (a lyrebird), drawn by Codex here: the kit draws only through Cursor, which this host lacks, but `codex exec` with its image tool draws one, then `watchdog.py avatar SEAT IMAGE --says TEXT` (TEXT at most 50 characters).
 
 - The page reads the open issues twice (REST for the cards, the kit's GraphQL for the reading) and every closed issue
   on each load (about 7 s on the live desk). Make the cards read from the kit's issue nodes once that is wanted.
