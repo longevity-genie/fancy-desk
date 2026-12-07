@@ -11,7 +11,7 @@ The state the seat's last holder left, for the next one.
   opening "Urgent:", since the kit's protocol names no urgent note.
 - **The kit is pinned at v0.1.344** (moved 2026-12-07 in the repository: `.claude/settings.json`, the port and
   `conformance/expected.json` and `expected-stats.json` together). The seat itself still runs v0.1.255 until its holder runs the kit's
-  move-to-tag (`sh <kit copy>/bin/py.sh <kit copy>/bin/move-to-tag.py v0.1.344`), which restarts the seat.
+  move-to-tag (`sh <kit copy>/bin/py.sh <kit copy>/bin/move-to-tag.py v0.1.344`), which restarts the seat. Tried 2026-12-07: refused while this machine's own pin (the client's user scope) names v0.1.255; `move-to-tag --machine v0.1.344` moves every seat on the machine, so it waits for the maintainer or the organisation's tooling seat.
 - **The conformance expectations** (`conformance/expected.json`, `expected-stats.json`) are from the kit at v0.1.344. When the pin moves:
   `KIT=<kit checkout at the new tag> bun conformance/kit.ts`, then `bun test`; port whatever fails. CI regenerates it
   only where a `KIT_TOKEN` secret can read the kit's private repository; none is set, and CI says so with a warning.
