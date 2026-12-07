@@ -3,12 +3,11 @@
 Open work only, in order. Each item is a section `## RMn — name` with a line saying its state and its
 owner. A done item leaves this file; `docs/CHANGELOG.md` says what landed.
 
-## RM4 — The rest of the question pages
+## RM4 — The page's writes tried once on the live desk
 
-**State:** unattended, under desk #140's default (option 1); the answer may stop or widen it. **Owner:** lead.
+**State:** unattended, under desk #140's default (option 1); tried the next time the maintainer is present, since each
+write posts on the real desk under their login. **Owner:** lead.
 
-What the kit's desk front specification asks that the three slices did not build: the **Conflicts** tab laid out as an epic's page, with a left nav; on **Closed**, the outcome chips (hide a
-kind of close, or the stamped ones) and the owner's stamp "seen, I'm content"; on **Epics**, the combined choice of
-every kind but retros and dreams; the card's "Answer and record as more important" (the star from a card of the pair,
-beside the answer); **Undo** and **Pause**; and the writes (an answer, an inbox entry, a Done) tried once on the live desk, which no slice
-has done yet (the pages themselves were seen headless, read only).
+Every question page of the kit's desk front specification is built, and seen headless read only. No write has been
+tried live: an answer and a collaborator's answer, each inbox kind (context, note, message to the asker, desk note,
+order, star), a Done, Undo, Pause and the stamp, each read back through the kit's own reading afterwards.

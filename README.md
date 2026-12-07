@@ -12,12 +12,19 @@ opens on **Blocking** instead. **Blocking** and **Open** split the open question
 each blocks (Blocking's count is the kit's `blocking_count`, each blocking epic once, shown as a label above the
 cards). **Your moves** lists the steps you owe outside the desk, how long each has waited, and a **Mark as done**
 for the desk's owner, which reads the question again first and posts nothing if it was closed, withdrawn, or its move
-ended or changed meanwhile. **Conflicts** shows each conflict the secretary could not reconcile: its analysis, each
-person's answer in a colour of their own, and the answer box. **Epics** offers each kind the desk's epics carry (build
-plans and interviews even at none), a list of the open epics with how many of their questions are open of how many,
+ended or changed meanwhile. **Conflicts** lists the conflicts the secretary could not reconcile on the left, and opens
+one beside them (`#/t/conflicts/<n>`): its analysis, each person's answer in a colour of their own, and the answer
+box. **Epics** offers each kind the desk's epics carry (build plans and interviews even at none) and "all but retros
+and dreams", a list of the open epics with how many of their questions are open of how many,
 the chosen epic's findings, and its open questions as cards; a blocking epic's label on Blocking opens it here
 (`#/t/epics/<n>`). **Closed** lists closed questions, the most recently changed first, 100 at a time, each with the
-answer box for a late answer; the project and seat filters hold across the pages read. **Stats** is the desk counted as
+answer box for a late answer; the project and seat filters hold across the pages read, and chips hide a kind of close
+(as the kit's stats read it) or the ones you stamped, remembered in this browser. The desk's owner may **Pause** a
+closed decision (a late answer, "pause this: hold any work on this decision until I answer again", and a note asking
+the secretary to tell the asker) and stamp a close on the default or a moot withdrawal **Seen, I'm content** (their
+thumbs-up, which the kit reads back). While your own answer settles, **Undo my answer** deletes it, after reading the
+question again, and leaves the secretary a note to tell the asker to stop any work begun on it. On a card of the tab's
+A/B pair, **Answer and record as more important** posts the answer and the star together (the owner's). **Stats** is the desk counted as
 the kit counts it (a port of its `stats.py --json`): how every question closed, each close reason in its own colour and
 each close the kit does not name listed with the line or label that closed it, what stands open, the week's defaults
 and blocking questions, the last seven days, your answers by hour, answered within a day, and the fatigue line.

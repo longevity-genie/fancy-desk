@@ -4,6 +4,20 @@ Newest first.
 
 ## Unreleased
 
+- **The question pages, a fourth slice** (RM4's rest, but the live write test): **Conflicts** laid out as an epic's
+  page, the conflicts on a left nav and the open one beside them (`#/t/conflicts/<n>`); **Closed**'s chips, hiding a
+  kind of close as the kit's stats read it (the stats port, read for Closed too) or the stamped ones, remembered per
+  browser, nothing hidden at first, no kind hidden while the kinds are unknown; the owner's stamp **Seen, I'm content**
+  on a close on the default or a moot withdrawal (their thumbs-up, read back through the export's `stamps`);
+  **Pause** on a closed decision (the owner's late answer and a note for the secretary); **Undo my answer** while one's
+  own answer settles (the question read again through the port, the comment the kit reads as that person's answer
+  deleted, and a note for the secretary); Epics' **all but retros and dreams**; and **Answer and record as more
+  important** on a card of the tab's pair. The kit's protocol names no undo, pause or urgent note: Undo and Pause leave
+  a plain note opening "Urgent:" (`src/lib/takeback.ts`). Tests round-trip through the port: deleting the comment
+  Undo names leaves no answer of that person settling, Pause reads back as that person's late answer, the notes read
+  back as notes; each rule checked by breaking it. Seen headless on the live desk, read only (Closed, Epics; the desk
+  holds no conflict, so the Conflicts layout was seen empty only).
+
 - **Stats** (the question pages, a third slice): a port of the kit's `stats.py --json` (`src/lib/kit/stats.ts`), held
   to the kit by the conformance test like the export (`conformance/expected-stats.json`, from the kit's own run on the
   fixture, which grew the cases the stats turn on), and a Stats tab: how every question closed, each close reason the

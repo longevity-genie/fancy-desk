@@ -106,3 +106,51 @@ export function Conflict(props: {
     </div>
   );
 }
+
+/** One action a card offers (Undo, Pause, the stamp): what it posts, and why it is not offered to this viewer. */
+export interface CardAction {
+  label: string;
+  title: string;
+  /** does the work and says what it did; a refusal throws, saying why and that nothing was posted */
+  run: () => Promise<string>;
+  blocked: string | null;
+}
+
+/** The card's further actions, each saying what it did or why nothing was posted. */
+export function Actions(props: { actions: CardAction[] }) {
+  const [busy, setBusy] = createSignal(false);
+  const [said, setSaid] = createSignal<{ ok: boolean; text: string } | null>(null);
+  const go = async (a: CardAction) => {
+    if (busy()) return;
+    setBusy(true);
+    setSaid(null);
+    try {
+      setSaid({ ok: true, text: await a.run() });
+    } catch (e) {
+      setSaid({ ok: false, text: (e as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Show when={props.actions.length > 0}>
+      <div class="cardactions" onClick={(e) => e.stopPropagation()}>
+        <For each={props.actions}>
+          {(a) => (
+            <button class="secondary" disabled={busy() || a.blocked !== null} title={a.blocked ?? a.title} onClick={() => void go(a)}>
+              {a.label}
+            </button>
+          )}
+        </For>
+        <For each={props.actions.filter((a) => a.blocked !== null)}>
+          {(a) => (
+            <p class="blocked">
+              {a.label}: {a.blocked}
+            </p>
+          )}
+        </For>
+        <Show when={said()}>{(s) => <p classList={{ ok: s().ok, refused: !s().ok }}>{s().text}</p>}</Show>
+      </div>
+    </Show>
+  );
+}

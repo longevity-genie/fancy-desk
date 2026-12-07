@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { writeFixture } from "../../conformance/fixture";
 import type { IssueNode } from "./kit/forge";
 import {
+  BUT_RETRO_DREAM,
   deadlineDays,
   doneRefusal,
   dueDay,
@@ -193,6 +194,17 @@ describe("the Epics page", () => {
       expect(epicsShown(epics, null, r)).toEqual(open.filter((e) => e.repo === r));
     }
     expect(epicsShown(epics, null, null).some((e) => e.state === "closed")).toBe(false);
+  });
+
+  test("every kind but retros and dreams: the open ones of every other kind, and no retro or dream", () => {
+    const work = epicsShown(epics, BUT_RETRO_DREAM, null);
+    expect(work).toEqual(epics.filter((e) => e.state === "open" && e.kind !== "retro" && e.kind !== "dream"));
+    // the fixture holds an open retro and an open epic of another kind, so the choice is exercised both ways
+    expect(epicsShown(epics, null, null).some((e) => e.kind === "retro")).toBe(true);
+    expect(work.length).toBeGreaterThan(0);
+    // an open dream and an open retro both leave; a build stays (the fixture's dream is closed, so made up here)
+    const made = ["retro", "dream", "build", "interview"].map((kind, i) => ({ kind, state: "open", repo: "alpha", n: i }));
+    expect(epicsShown(made, BUT_RETRO_DREAM, null).map((e) => e.kind)).toEqual(["build", "interview"]);
   });
 
   test("a count the forge did not give is unknown, never zero", () => {

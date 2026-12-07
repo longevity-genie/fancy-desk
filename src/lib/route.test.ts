@@ -74,4 +74,16 @@ describe("Epics and Closed", () => {
     expect(parseHash("#/t/open?kind=retro")).toEqual({ ...HOME, tab: "open" });
     expect(toHash({ ...HOME, tab: "open", epic: 3, kind: "x" })).toBe("#/t/open");
   });
+
+  test("a conflict round-trips on Conflicts, and only there; an epic's number never reads as a conflict's", () => {
+    const routes: Route[] = [
+      { ...HOME, tab: "conflicts", conflict: 7 },
+      { ...HOME, tab: "conflicts", conflict: 7, project: "beta", seat: "lead" },
+      { ...HOME, tab: "epics", kind: "but-retro-dream" },
+    ];
+    for (const r of routes) expect(parseHash(toHash(r))).toEqual(r);
+    expect(parseHash("#/t/conflicts/7")).toEqual({ ...HOME, tab: "conflicts", conflict: 7 });
+    expect(parseHash("#/t/epics/7").conflict).toBeNull();
+    expect(toHash({ ...HOME, tab: "open", conflict: 7 })).toBe("#/t/open");
+  });
 });

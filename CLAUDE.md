@@ -102,11 +102,13 @@ reason gets argued away at 2 a.m.
 ```
 src/pages/       the one page (index.astro), a static shell for the island
 src/components/  Desk.tsx: the Solid island (sign-in, the project list, the question pages and cards), run in the browser;
-                 Panels.tsx: a card's Your move and Conflict panels; Inbox.tsx: what the page leaves for the secretary;
+                 Panels.tsx: a card's Your move and Conflict panels and its actions; Inbox.tsx: what the page leaves for
+                 the secretary;
                  Stats.tsx: the Stats page, from the port of the kit's stats
 src/lib/         desk.ts (issues to questions, projects, repos.toml and order.toml read), its tests beside it;
                  views.ts (the question pages' logic from the kit's reading: tabs, Deadlines, the Done guard, Epics);
                  inbox-write.ts (the inbox forms the page posts, held to the port's inbox reader by its tests);
+                 takeback.ts (Undo, Pause, the stamp and Closed's chips, read by the port's rules);
                  github.ts (GitHub's REST API with the person's token); auth.ts ("Sign in with GitHub", D6)
 src/lib/kit/     the port of the kit's desk reading (export.py, stats.py and what they read; D4, docs/KIT_PORT.md);
                  never changed except to follow the kit, and then with conformance/expected*.json regenerated

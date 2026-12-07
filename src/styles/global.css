@@ -486,3 +486,26 @@
   .stats table.days th, .stats table.days td { padding: 2px var(--space-3) 2px 0; text-align: start; font-variant-numeric: tabular-nums; }
   .stats ul.others { padding-inline-start: 1.2rem; }
 }
+
+/* Closed's chips: a hidden kind of close is the pressed one (7.6) */
+@layer components {
+  .seats.chips { align-items: center; }
+  .seats.chips > span { padding: 0 0.5em; color: var(--color-text-muted); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+  .seats.chips button {
+    flex: none; min-height: 2.25rem; padding: 0 0.9em;
+    border: 0; border-radius: var(--radius-pill); background: transparent; color: inherit;
+    font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-black); white-space: nowrap; cursor: pointer;
+  }
+  .seats.chips button:hover { color: var(--color-link); background: var(--color-surface-sunken); }
+  .seats.chips button.on { color: var(--white); background: var(--color-text-muted); text-decoration: line-through; }
+  .cardactions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+  .cardactions p { flex-basis: 100%; margin: 0; font-size: var(--fs-xs); }
+  .cardactions button {
+    min-height: 2.25rem; padding: 0 1em; border-radius: var(--radius-pill);
+    background: var(--color-surface-sunken); color: var(--color-link); border: 2px solid var(--color-border);
+    font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-black);
+  }
+  .cardactions button:hover { border-color: var(--color-link); }
+  .cardactions button:disabled { opacity: 0.5; cursor: default; }
+  .cardactions .ok { color: var(--color-link); font-weight: var(--fw-heavy); }
+}

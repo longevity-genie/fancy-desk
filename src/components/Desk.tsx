@@ -19,6 +19,7 @@ import {
   closedIssues,
   closeIssue,
   createIssue,
+  deleteComment,
   deskFile,
   GitHubError,
   issueComments,
@@ -26,12 +27,15 @@ import {
   postComment,
   type RawComment,
   removeLabel,
+  thumbsUp,
   whoAmI,
 } from "~/lib/github";
-import { type InboxWrite, sendInbox } from "~/lib/inbox-write";
+import { type InboxWrite, sendInbox, star } from "~/lib/inbox-write";
+import { chipsLeave, pause, stampOffered, undoNote, undoTarget } from "~/lib/takeback";
+import { CLOSE_REASONS } from "~/lib/kit/stats";
 import { CardInbox, DeskInbox, type Leave, Pair, type Standing, type Trial } from "./Inbox";
 import { renderMarkdown } from "~/lib/markdown";
-import { Conflict, Move } from "./Panels";
+import { Actions, type CardAction, Conflict, Move } from "./Panels";
 import { StatsPage, type StatsFigures, type StatsRow } from "./Stats";
 import { buildStats } from "~/lib/kit/stats";
 import { buildExport, type Option } from "~/lib/kit/export";
@@ -39,6 +43,7 @@ import { fetchIssues, githubGraphQL, secretaryOf } from "~/lib/kit/forge";
 import { githubSource } from "~/lib/kit/github-source";
 import { HOME, parseHash, type Route, toHash } from "~/lib/route";
 import {
+  BUT_RETRO_DREAM,
   deadlineDays,
   doneRefusal,
   epicCount,
@@ -59,6 +64,7 @@ const KEY_TOKEN = "fancy-desk:token";
 const KEY_DESK = "fancy-desk:desk";
 const KEY_SEEN = "fancy-desk:seen";
 const KEY_STALE = "fancy-desk:stale-days";
+const KEY_HIDDEN = "fancy-desk:closed-hidden";
 /** A desk to open by default, set at build time; the person may still name another. */
 const DEFAULT_DESK = (import.meta.env["PUBLIC_DESK"] as string | undefined) ?? "";
 
@@ -88,6 +94,8 @@ interface KitView extends KitQuestion {
     answers: { by: string; text: string; at: string }[];
   } | null;
   withSecretary: { file: string; url: string | null; kind: string; stuck: string }[];
+  /** in bucket notice: whose answer waits out the owner's objection window */
+  notice: { by: string; accepted_at: string | null } | null;
   /** its place in the kit's whole list: the queue first, then the other states */
   index: number;
 }
@@ -120,6 +128,8 @@ interface KitReading {
   /** the project order as the desk has it, and the person's orders still waiting with the secretary, by issue */
   chain: string;
   pendingOrders: { issue: number; from: string | null }[];
+  /** the closed questions the owner stamped "seen and content" (their thumbs-up, read back by the export) */
+  stamps: Set<number>;
   /** the kit's exit status: 1 when a question is unfinished, misfiled or unranked */
   status: number;
   unknown: string | null;
@@ -137,6 +147,7 @@ const NO_KIT = {
   trials: [],
   chain: "",
   pendingOrders: [],
+  stamps: new Set<number>(),
 };
 
 async function readKit(token: string, desk: string): Promise<KitReading> {
@@ -172,6 +183,7 @@ async function readKit(token: string, desk: string): Promise<KitReading> {
             moveDone: q["move_done"] as KitView["moveDone"],
             conflict: q["conflict"] as KitView["conflict"],
             withSecretary: (q["with_secretary"] as KitView["withSecretary"]) ?? [],
+            notice: (q["notice"] as KitView["notice"]) ?? null,
             index,
           },
         ];
@@ -205,6 +217,7 @@ async function readKit(token: string, desk: string): Promise<KitReading> {
           const m = /\/issues\/(\d+)$/.exec(e.url!);
           return m ? [{ issue: Number(m[1]), from: e.from }] : [];
         }),
+      stamps: new Set(((doc["stamps"] as { number: number }[]) ?? []).map((s) => s.number)),
       status,
       unknown: null,
     };
@@ -316,23 +329,39 @@ function ago(iso: string): string {
 }
 
 /** The reply box of an unfolded card: Answer posts in the form the kit reads as this person's answer (asAnswer), Comment as written; both with bold keys softened. */
-function Reply(props: { send: (text: string, answer: boolean) => Promise<void>; options: (Option & { default?: string })[]; perItem: boolean }) {
+function Reply(props: {
+  send: (text: string, answer: boolean) => Promise<void>;
+  options: (Option & { default?: string })[];
+  perItem: boolean;
+  /** on a card of the tab's A/B pair: the star for this question, after its answer (7.2); why not, for anyone else */
+  star?: { run: () => Promise<string>; blocked: string | null } | null;
+}) {
   const [text, setText] = createSignal("");
   const [busy, setBusy] = createSignal(false);
   const [err, setErr] = createSignal<unknown>(null);
-  const send = async (answer: boolean) => {
+  const [starSaid, setStarSaid] = createSignal<{ ok: boolean; text: string } | null>(null);
+  const send = async (answer: boolean, withStar = false) => {
     const t = text().trim();
     if (t === "" || busy()) return;
     setBusy(true);
     setErr(null);
+    setStarSaid(null);
     try {
       await props.send(t, answer);
       setText("");
     } catch (e) {
       setErr(e);
-    } finally {
       setBusy(false);
+      return;
     }
+    if (withStar && props.star) {
+      try {
+        setStarSaid({ ok: true, text: `Answered; ${await props.star.run()}` });
+      } catch (e) {
+        setStarSaid({ ok: false, text: `Answered, but the star was not left: ${(e as Error).message}` });
+      }
+    }
+    setBusy(false);
   };
   return (
     <div class="reply">
@@ -375,7 +404,21 @@ function Reply(props: { send: (text: string, answer: boolean) => Promise<void>; 
         <button class="secondary" disabled={busy() || text().trim() === ""} onClick={() => void send(false)}>
           Comment
         </button>
+        <Show when={props.star}>
+          {(st) => (
+            <button
+              class="secondary"
+              disabled={busy() || text().trim() === "" || st().blocked !== null}
+              title={st().blocked ?? "post the answer, then record this question as the more important of the pair"}
+              onClick={() => void send(true, true)}
+            >
+              Answer and record as more important
+            </button>
+          )}
+        </Show>
       </div>
+      <Show when={props.star?.blocked}>{(b) => <p class="blocked">More important: {b()}.</p>}</Show>
+      <Show when={starSaid()}>{(s) => <p classList={{ sent: s().ok, refused: !s().ok }}>{s().text}</p>}</Show>
     </div>
   );
 }
@@ -406,6 +449,10 @@ function Card(props: {
   standing: Standing;
   leave: Leave;
   closed?: boolean;
+  /** Undo, Pause and the stamp, as this question and viewer allow (src/lib/takeback.ts) */
+  actions?: CardAction[];
+  /** on a card of the tab's A/B pair: its star after the answer */
+  star?: { run: () => Promise<string>; blocked: string | null } | null;
 }) {
   const [open, setOpen] = createSignal(props.startOpen ?? false);
   let el!: HTMLElement;
@@ -550,6 +597,7 @@ function Card(props: {
       <Show when={props.kit && (props.kit.move !== null || props.kit.moveDone !== null)}>
         <Move kit={props.kit!} done={props.done} blocked={props.doneBlocked} />
       </Show>
+      <Actions actions={props.actions ?? []} />
       <For each={(props.kit?.withSecretary ?? []).filter((w) => w.stuck)}>
         {(w) => (
           <p class="stuck">
@@ -596,6 +644,7 @@ function Card(props: {
           send={send}
           options={props.kit?.conflict?.options.length ? props.kit.conflict.options : (props.kit?.options ?? [])}
           perItem={props.kit?.answerForm === "items"}
+          star={props.star ?? null}
         />
         <CardInbox
           issue={props.q.number}
@@ -842,15 +891,33 @@ export default function Desk() {
   );
   // The kit's stats (stats.py --json, ported), read only while the Stats page is open; refetched on a refresh.
   const [stats, { refetch: rereadStats }] = createResource(
-    () => (route().view === "all" && tab() === "stats" && src() !== null ? src()! : false),
+    () => (route().view === "all" && (tab() === "stats" || tab() === "closed") && src() !== null ? src()! : false),
     (s) => buildStats(githubSource(s.token, s.desk), Date.now()),
   );
-  /** The closed questions the project and filters leave: the filter holds through every page read. */
+  // Closed's chips (7.6): the close kinds and the stamped ones hidden, this browser's memory; nothing hidden at first.
+  const [hidden, setHidden] = createSignal<Set<string>>(new Set(JSON.parse(localStorage.getItem(KEY_HIDDEN) ?? "[]") as string[]));
+  const toggleHidden = (k: string) => {
+    const next = new Set(hidden());
+    if (next.has(k)) next.delete(k);
+    else next.add(k);
+    localStorage.setItem(KEY_HIDDEN, JSON.stringify([...next].sort()));
+    setHidden(next);
+  };
+  /** Each closed question's close kind, as the kit's stats read it; null while unknown (no kind is then hidden). */
+  const closeKinds = createMemo((): Map<number, string> | null => {
+    const r = stats.error || stats.loading ? undefined : stats();
+    if (!r || "unknown" in r.doc) return null;
+    const rows = r.doc["rows"] as { number: number; state: string; close_kind: string | null }[];
+    return new Map(rows.filter((x) => x.state === "closed" && x.close_kind !== null).map((x) => [x.number, x.close_kind!]));
+  });
+  const kindOf = (n: number) => closeKinds()?.get(n) ?? null;
+  const stamped = (n: number) => loaded()?.kit.stamps.has(n) ?? false;
+  /** The closed questions the project, the filters and the chips leave: each holds through every page read. */
   const closedShown = createMemo(() => {
     const c = closed.error ? undefined : closed();
     if (!c) return [];
     const r = route();
-    return c.questions.filter(
+    return chipsLeave(c.questions, kindOf, stamped, hidden()).filter(
       (q) =>
         (r.project === null || (q.repo ?? MISFILED) === r.project) &&
         (r.seat === null || q.seat === r.seat) &&
@@ -858,8 +925,16 @@ export default function Desk() {
         (r.label === null || q.labels.includes(r.label)),
     );
   });
+  /** The conflicts on their tab's left nav, and the one open: the address's, else the first (7.4). */
+  const conflictList = createMemo(() => (tab() === "conflicts" ? onTab("conflicts") : []));
+  const conflictOpen = createMemo(() => {
+    const list = conflictList();
+    const n = route().conflict;
+    return (n === null ? list[0] : (list.find((q) => q.number === n) ?? list[0])) ?? null;
+  });
   const shown = createMemo(() => {
     const t = tab();
+    if (t === "conflicts") return [];
     if (t === "all") return base();
     if (t === "deadlines") {
       const d = days();
@@ -938,6 +1013,93 @@ export default function Desk() {
     if (!d) return [];
     return d.kit.pendingOrders.filter((o) => o.from !== null && o.from.toLowerCase() === d.login.toLowerCase()).map((o) => o.issue);
   };
+  /** The owner-only reason for a viewer who is not the desk's owner, or null for the owner. */
+  const ownerBlocked = (what: string): string | null => {
+    const st = standing();
+    if (st.isOwner === null) return "the desk's owner is unknown (the kit's reading failed)";
+    return st.isOwner ? null : `only the desk's owner (${st.owner}) ${what}`;
+  };
+  /** Undo (5.5): the signed-in person's own answer, while it settles, taken back as the question now stands. */
+  const undo = async (q: Question): Promise<string> => {
+    const s = src();
+    const d = loaded();
+    if (s === null || !d || !d.kit.owner) throw new Error("Nothing was undone: the desk's owner is unknown.");
+    let t;
+    try {
+      const [open, blueprints] = await Promise.all([fetchIssues(githubGraphQL(s.token), s.desk, "OPEN"), deskFile(s.token, s.desk, ".blueprints.toml")]);
+      t = undoTarget(open.find((x) => x.number === q.number), d.login, d.kit.owner, secretaryOf(blueprints));
+    } catch (e) {
+      throw new Error(`Unknown whether your answer still settles (${(e as Error).message}); nothing was undone.`);
+    }
+    if (!t.ok) throw new Error(`Nothing was undone: ${t.why}.`);
+    await deleteComment(s.token, s.desk, t.comment);
+    try {
+      await leave(undoNote(q.number, new Date()));
+    } catch (e) {
+      void refetch();
+      return `Your answer is taken back (its comment deleted), but the note asking the secretary to tell the asker was not left: ${(e as Error).message}`;
+    }
+    return "Your answer is taken back (its comment deleted); the secretary is asked to tell the asker to stop any work begun on it.";
+  };
+  /** Pause (5.5): the owner's late answer holding a closed decision, then the note for the secretary. */
+  const doPause = async (q: Question): Promise<string> => {
+    const s = src();
+    const d = loaded();
+    if (s === null || !d) throw new Error("not signed in");
+    const p = pause(q.number, d.login, d.kit.owner, new Date());
+    await postComment(s.token, s.desk, q.number, p.answer);
+    try {
+      await leave(p.note);
+    } catch (e) {
+      return `Paused with a late answer, but the note asking the secretary to tell the asker was not left: ${(e as Error).message}`;
+    }
+    return "Paused: a late answer holds the decision, and the secretary is asked to tell the asker.";
+  };
+  /** The actions a card offers this viewer: Undo on an answer of theirs that settles; Pause and the stamp on Closed. */
+  const actionsFor = (q: Question, closedCard: boolean): CardAction[] => {
+    const d = loaded();
+    if (!d) return [];
+    const out: CardAction[] = [];
+    const v = d.kit.views.get(q.number);
+    const me = d.login.toLowerCase();
+    const isOwner = d.kit.owner !== null && me === d.kit.owner.toLowerCase();
+    if (!closedCard && v && v.moveDone === null && ((v.bucket === "settling" && isOwner) || (v.bucket === "notice" && v.notice?.by.toLowerCase() === me))) {
+      out.push({ label: "Undo my answer", title: "delete your answer before it settles, and have the secretary tell the asker", run: () => undo(q), blocked: null });
+    }
+    // Pause holds a decision: none on a withdrawal, whose question was never decided; offered where the kind is unknown
+    if (closedCard && !["moot", "withdrawn", "retracted"].includes(kindOf(q.number) ?? "")) {
+      out.push({ label: "Pause", title: "a late answer holding this decision until you answer again", run: () => doPause(q), blocked: ownerBlocked("pauses a decision") });
+    }
+    if (closedCard) {
+      if (stampOffered(kindOf(q.number), stamped(q.number))) {
+        out.push({
+          label: "Seen, I'm content",
+          title: "your thumbs-up on the issue, which the kit reads as your stamp",
+          run: async () => {
+            const s = src();
+            if (s === null) throw new Error("not signed in");
+            await thumbsUp(s.token, s.desk, q.number);
+            void refetch();
+            return "Stamped: seen, and content.";
+          },
+          blocked: ownerBlocked("stamps a close"),
+        });
+      }
+    }
+    return out;
+  };
+  /** On a card of the tab's A/B pair, its star after its answer (owner only). */
+  const starFor = (q: Question): { run: () => Promise<string>; blocked: string | null } | null => {
+    const p = pair();
+    if (!p || (p.a.number !== q.number && p.b.number !== q.number)) return null;
+    return {
+      blocked: ownerBlocked("records which matters more"),
+      run: async () => {
+        const sent = await leave(star(p.showing, q.number, new Date()));
+        return `#${q.number} recorded as the more important (issue #${sent.issue}).`;
+      },
+    };
+  };
   /** One question's card, at index I of the page's list (j/k walk it). */
   const card = (q: Question, i: number, extra: { lead?: JSX.Element; startOpen?: boolean; closed?: boolean } = {}) => (
     <Card
@@ -962,6 +1124,8 @@ export default function Desk() {
         return postComment(s.token, s.desk, issue, body);
       }}
       doneBlocked={doneBlocked()}
+      actions={actionsFor(q, extra.closed ?? false)}
+      star={starFor(q)}
       standing={standing()}
       leave={leave}
       done={async (remarks) => {
@@ -1333,6 +1497,9 @@ export default function Desk() {
                   <a classList={{ on: route().kind === null }} href={link({ kind: null, epic: null })}>
                     all kinds
                   </a>
+                  <a classList={{ on: route().kind === BUT_RETRO_DREAM }} href={link({ kind: BUT_RETRO_DREAM, epic: null })}>
+                    all but retros and dreams <span class="count">{epicsShown(k().epics, BUT_RETRO_DREAM, route().project).length}</span>
+                  </a>
                   <For each={epicKinds(k().epics)}>
                     {(kind) => (
                       <a classList={{ on: route().kind === kind }} href={link({ kind, epic: null })}>
@@ -1375,6 +1542,27 @@ export default function Desk() {
               </div>
             )}
           </Show>
+          <Show when={tab() === "conflicts" && kit()}>
+            <Show when={conflictList().length > 0} fallback={<section class="cards"><p>No conflict waits on you.</p></section>}>
+              <div class="epicpage">
+                <nav class="epicnav" aria-label="Conflicts">
+                  <For each={conflictList()}>
+                    {(q) => (
+                      <a classList={{ on: conflictOpen()?.number === q.number }} href={link({ conflict: q.number })}>
+                        #{q.number} {q.title}
+                        <span class="ecount">
+                          {kit()!.views.get(q.number)?.conflict?.answers.map((a) => a.by).join(", ") || "answers unknown"}
+                        </span>
+                      </a>
+                    )}
+                  </For>
+                </nav>
+                <section class="cards">
+                  <Show when={conflictOpen()}>{(q) => card(q(), 0, { startOpen: true })}</Show>
+                </section>
+              </div>
+            </Show>
+          </Show>
           <Show when={tab() === "stats"}>
             <Show when={stats.loading}>
               <p class="loading">Counting the desk as the kit does…</p>
@@ -1401,6 +1589,24 @@ export default function Desk() {
               Closed questions, the most recently changed first. A late answer here changes the decision: the kit hands
               it to the asker (the owner's at once, anyone else's after the owner's objection window).
             </p>
+            <nav class="seats chips" aria-label="Hide a kind of close">
+              <span>hide</span>
+              <For each={[...new Set([...Object.values(CLOSE_REASONS), "other"])]}>
+                {(k) => (
+                  <button type="button" classList={{ on: hidden().has(k) }} aria-pressed={hidden().has(k)} onClick={() => toggleHidden(k)}>
+                    {k}
+                  </button>
+                )}
+              </For>
+              <button type="button" classList={{ on: hidden().has("stamped") }} aria-pressed={hidden().has("stamped")} onClick={() => toggleHidden("stamped")}>
+                stamped
+              </button>
+            </nav>
+            <Show when={!stats.loading && closeKinds() === null}>
+              <p class="kitunknown">
+                How each closed is unknown ({stats.error ? String((stats.error as Error).message ?? stats.error) : stats() && "unknown" in stats()!.doc ? String(stats()!.doc["unknown"]) : "not read"}): no kind is hidden.
+              </p>
+            </Show>
             <Show when={closed.loading}>
               <p class="loading">Reading the closed questions…</p>
             </Show>
@@ -1416,13 +1622,13 @@ export default function Desk() {
                   each={shown()}
                   fallback={
                     <Show when={loaded() && (kit() || tab() === "all") && !(tab() === "closed" && closed.loading)}>
-                      <Show when={tab() !== "stats" && (tab() !== "epics" || epicList().length > 0)}>
+                      <Show when={tab() !== "stats" && tab() !== "conflicts" && (tab() !== "epics" || epicList().length > 0)}>
                         <p>{tab() === "epics" ? "No open question under this epic." : "Nothing here."}</p>
                       </Show>
                     </Show>
                   }
                 >
-                  {(q, i) => card(q, i(), { startOpen: tab() === "conflicts", closed: tab() === "closed" })}
+                  {(q, i) => card(q, i(), { closed: tab() === "closed" })}
                 </For>
                 <Show when={tab() === "closed" && closed() && !closed.error && closed()!.more}>
                   <button class="secondary" disabled={closed.loading} onClick={() => setClosedPages(closedPages() + 1)}>

@@ -4,9 +4,11 @@ The state the seat's last holder left, for the next one.
 
 ## State (2026-12-04)
 
-- **The roadmap holds RM4**, the rest of the question pages, under desk #140's default. Landed so far: Deadlines,
-  Blocking, Open, Your moves, Conflicts; the inbox writes, the A/B pair, Epics, Closed; Stats (with a port of the kit's
-  `stats.py --json`, `conformance/expected-stats.json`, agreeing with the kit on the live desk 2026-12-07).
+- **The roadmap holds RM4**: only trying the page's writes once on the live desk, with the maintainer present. Every
+  question page has landed (2026-12-07): Deadlines, Blocking, Open, Your moves, Conflicts (a left nav); the inbox
+  writes, the A/B pair, Epics (with "all but retros and dreams"), Closed (chips, stamp, Pause); Undo; Stats (a port of
+  the kit's `stats.py --json`, agreeing with the kit on the live desk 2026-12-07). Undo and Pause leave a plain note
+  opening "Urgent:", since the kit's protocol names no urgent note.
 - **The kit is pinned at v0.1.344** (moved 2026-12-07 in the repository: `.claude/settings.json`, the port and
   `conformance/expected.json` and `expected-stats.json` together). The seat itself still runs v0.1.255 until its holder runs the kit's
   move-to-tag (`sh <kit copy>/bin/py.sh <kit copy>/bin/move-to-tag.py v0.1.344`), which restarts the seat.

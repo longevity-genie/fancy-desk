@@ -3,7 +3,7 @@
  * question page: deadlines, blocking, open, moves, conflicts, epics, closed, all), `#/t/<tab>/p/<project>`, `#/p/<project>` (the
  * home, of one project), `#/seats`, `#/health`; the question views take an ordinary query string for the filters
  * (`?seat=<seat>&sev=<1-4>&label=<label>`); Epics also takes an epic, `#/t/epics/<n>`, and a kind,
- * `?kind=retro`. Older links (`#/p/x?seat=y`) parse unchanged.
+ * `?kind=retro`, or `?kind=but-retro-dream` for every kind but those two; Conflicts takes a conflict, `#/t/conflicts/<n>`. Older links (`#/p/x?seat=y`) parse unchanged.
  */
 
 import { type Tab, TABS } from "./views";
@@ -21,9 +21,11 @@ export interface Route {
   /** On Epics: the epic open in the page (`#/t/epics/<n>`), and the kind chosen (`?kind=`), null for All. */
   epic: number | null;
   kind: string | null;
+  /** On Conflicts: the conflict open in the page (`#/t/conflicts/<n>`), null for the first. */
+  conflict: number | null;
 }
 
-export const HOME: Route = { view: "all", tab: null, project: null, seat: null, sev: null, label: null, epic: null, kind: null };
+export const HOME: Route = { view: "all", tab: null, project: null, seat: null, sev: null, label: null, epic: null, kind: null, conflict: null };
 
 const TAB_RE = TABS.join("|");
 const HASH = new RegExp(`^#\\/(?:(seats|health)|t\\/(${TAB_RE})(?:\\/([1-9]\\d*))?(?:\\/p\\/([^?/][^?]*))?|p\\/([^?]+))?(?:\\?(.*))?$`);
@@ -36,8 +38,8 @@ export function parseHash(hash: string): Route {
   const sev = q.get("sev");
   const project = m[4] ?? m[5];
   const tab = (m[2] as Tab | undefined) ?? null;
-  // an epic number belongs to Epics alone; on any other tab the address is malformed, so home
-  if (m[3] && tab !== "epics") return HOME;
+  // a number belongs to Epics (an epic) and Conflicts (a conflict) alone; on any other tab the address is malformed
+  if (m[3] && tab !== "epics" && tab !== "conflicts") return HOME;
   return {
     view: "all",
     tab,
@@ -45,8 +47,9 @@ export function parseHash(hash: string): Route {
     seat: q.get("seat"),
     sev: sev !== null && /^[1-4]$/.test(sev) ? Number(sev) : null,
     label: q.get("label"),
-    epic: m[3] ? Number(m[3]) : null,
+    epic: m[3] && tab === "epics" ? Number(m[3]) : null,
     kind: tab === "epics" ? q.get("kind") : null,
+    conflict: m[3] && tab === "conflicts" ? Number(m[3]) : null,
   };
 }
 
@@ -59,7 +62,7 @@ export function toHash(r: Route): string {
   if (r.tab === "epics" && r.kind !== null) q.set("kind", r.kind);
   const qs = q.toString();
   const p = r.project === null ? "" : `p/${encodeURIComponent(r.project)}`;
-  const epic = r.tab === "epics" && r.epic !== null ? `/${r.epic}` : "";
+  const epic = r.tab === "epics" && r.epic !== null ? `/${r.epic}` : r.tab === "conflicts" && r.conflict !== null ? `/${r.conflict}` : "";
   const path = r.tab === null ? `#/${p}` : `#/t/${r.tab}${epic}${p ? `/${p}` : ""}`;
   return path + (qs === "" ? "" : `?${qs}`);
 }

@@ -137,9 +137,16 @@ export function epicKinds(epics: Pick<KitEpic, "kind">[]): string[] {
   return [...new Set([...epics.map((e) => e.kind), "build", "interview"])].sort();
 }
 
-/** The open epics a kind (null: all) and a project (null: all) leave, oldest first as the export lists them. */
+/** The Epics page's combined choice (7.3): every kind but retros and dreams, the work epics. */
+export const BUT_RETRO_DREAM = "but-retro-dream";
+
+/**
+ * The open epics a kind (null: all; BUT_RETRO_DREAM: every kind but retros and dreams) and a project (null: all) leave,
+ * oldest first as the export lists them.
+ */
 export function epicsShown<E extends Pick<KitEpic, "kind" | "state" | "repo">>(epics: E[], kind: string | null, project: string | null): E[] {
-  return epics.filter((e) => e.state === "open" && (kind === null || e.kind === kind) && (project === null || e.repo === project));
+  const fits = (k: string) => kind === null || (kind === BUT_RETRO_DREAM ? k !== "retro" && k !== "dream" : k === kind);
+  return epics.filter((e) => e.state === "open" && fits(e.kind) && (project === null || e.repo === project));
 }
 
 /** How many of an epic's questions are open of how many: unknown, said so, where the forge did not count them. */

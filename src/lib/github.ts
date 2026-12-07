@@ -158,3 +158,17 @@ export async function closedIssues(token: string, desk: string, page: number): P
   const res = await get(token, `/repos/${desk}/issues?state=closed&sort=updated&direction=desc&per_page=100&page=${page}`);
   return (await res.json()) as RawIssue[];
 }
+
+/** Deletes one comment of the desk's issues, as the signed-in person (GitHub lets them delete their own). */
+export async function deleteComment(token: string, desk: string, comment: number): Promise<void> {
+  const path = `/repos/${desk}/issues/comments/${comment}`;
+  const res = await fetch(`${API}${path}`, { method: "DELETE", headers: headers(token) });
+  if (!res.ok) {
+    throw new GitHubError(res.status === 403 || res.status === 404 ? "refused: this sign-in may not delete that comment" : `HTTP ${res.status}`, res.status, path);
+  }
+}
+
+/** The signed-in person's thumbs-up on an issue: the owner's stamp "seen, I'm content", which the kit reads back. */
+export async function thumbsUp(token: string, desk: string, issue: number): Promise<void> {
+  await send(token, "POST", `/repos/${desk}/issues/${issue}/reactions`, { content: "+1" });
+}
