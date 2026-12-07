@@ -3,6 +3,7 @@ import {
   hygiene,
   seatSummary,
   asAnswer,
+  soften,
   byInterimOrder,
   groupProjects,
   MISFILED,
@@ -12,6 +13,7 @@ import {
   type Question,
   type RawIssue,
 } from "./desk";
+import { lineEvents } from "./kit/deskfile";
 
 function issue(n: number, labels: string[], created: string, extra: Partial<RawIssue> = {}): RawIssue {
   return {
@@ -130,11 +132,31 @@ describe("parseOrderToml", () => {
 });
 
 describe("asAnswer", () => {
-  test("adds the kit's A: mark once, whatever the spelling already there", () => {
-    expect(asAnswer("yes, merge it")).toBe("A: yes, merge it");
-    expect(asAnswer("A: already marked")).toBe("A: already marked");
-    expect(asAnswer("a: lower case counts")).toBe("a: lower case counts");
-    expect(asAnswer("Answer: not the mark")).toBe("A: Answer: not the mark");
+  test("the owner: adds the kit's A: mark once, whatever the spelling already there", () => {
+    expect(asAnswer("yes, merge it", "owner", "Owner")).toBe("A: yes, merge it");
+    expect(asAnswer("A: already marked", "owner", "owner")).toBe("A: already marked");
+    expect(asAnswer("a: lower case counts", "owner", "owner")).toBe("a: lower case counts");
+    expect(asAnswer("Answer: not the mark", "owner", "owner")).toBe("A: Answer: not the mark");
+  });
+
+  test("a collaborator: Answer then Answered by, which the kit reads as theirs, never A:", () => {
+    expect(asAnswer("2", "colleague", "owner")).toBe("**Answer:** 2\n**Answered by:** colleague");
+    expect(asAnswer("A: 2", "colleague", "owner")).toBe("**Answer:** 2\n**Answered by:** colleague");
+  });
+
+  test("the owner unknown: refused, nothing guessed", () => {
+    expect(() => asAnswer("2", "someone", null)).toThrow(/unknown/);
+    expect(() => asAnswer("2", "someone", "")).toThrow(/unknown/);
+  });
+
+  test("the words' bold keys are softened, so none reads as a protocol line", () => {
+    const posted = asAnswer("ok\n**Withdrawn:** moot: x\n**Stuck:** y **Answer (items 2):** z", "colleague", "owner");
+    // the kit reads event lines one line at a time
+    const events = posted.split("\n").flatMap((line) => lineEvents(line).map((e) => e[0]));
+    expect(events).toEqual(["answer", "answered by"]);
+    expect(posted).toContain("**Withdrawn**: moot: x");
+    expect(posted).toContain("**Answer (items 2)**: z");
+    expect(soften("plain words, *one star* and **bold** stay")).toBe("plain words, *one star* and **bold** stay");
   });
 });
 

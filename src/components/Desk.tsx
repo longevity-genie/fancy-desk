@@ -1,6 +1,7 @@
 import { createEffect, createMemo, createResource, createSignal, For, type JSX, onCleanup, onMount, Show } from "solid-js";
 import {
   asAnswer,
+  soften,
   hygiene,
   seatSummary,
   byInterimOrder,
@@ -43,6 +44,8 @@ interface KitView {
 interface KitReading {
   views: Map<number, KitView>;
   formula: string;
+  /** the desk's owner (person.toml), whose answers alone take the A: mark; null when unknown */
+  owner: string | null;
   /** the kit's exit status: 1 when a question is unfinished, misfiled or unranked */
   status: number;
   unknown: string | null;
@@ -51,7 +54,7 @@ interface KitReading {
 async function readKit(token: string, desk: string): Promise<KitReading> {
   try {
     const { doc, status } = await buildExport(githubSource(token, desk), Date.now());
-    if ("unknown" in doc) return { views: new Map(), formula: "", status, unknown: String(doc["unknown"]) };
+    if ("unknown" in doc) return { views: new Map(), formula: "", owner: null, status, unknown: String(doc["unknown"]) };
     const qs = doc["questions"] as Record<string, unknown>[];
     const views = new Map<number, KitView>(
       qs.map((q, index) => [
@@ -68,9 +71,10 @@ async function readKit(token: string, desk: string): Promise<KitReading> {
         },
       ]),
     );
-    return { views, formula: (doc["desk"] as Record<string, unknown>)["formula"] as string, status, unknown: null };
+    const facts = doc["desk"] as Record<string, unknown>;
+    return { views, formula: facts["formula"] as string, owner: (facts["owner"] as string) || null, status, unknown: null };
   } catch (e) {
-    return { views: new Map(), formula: "", status: 3, unknown: (e as Error).message };
+    return { views: new Map(), formula: "", owner: null, status: 3, unknown: (e as Error).message };
   }
 }
 
@@ -153,7 +157,7 @@ function ago(iso: string): string {
   return `${Math.floor(days / 30)} months`;
 }
 
-/** The reply box of an unfolded card: Answer posts with the kit's `A:` mark, Comment posts as written. */
+/** The reply box of an unfolded card: Answer posts in the form the kit reads as this person's answer (asAnswer), Comment as written; both with bold keys softened. */
 function Reply(props: { send: (text: string, answer: boolean) => Promise<void>; options: Option[]; perItem: boolean }) {
   const [text, setText] = createSignal("");
   const [busy, setBusy] = createSignal(false);
@@ -196,7 +200,7 @@ function Reply(props: { send: (text: string, answer: boolean) => Promise<void>; 
       </Show>
       <textarea
         rows="3"
-        placeholder="Reply as yourself; Answer adds the kit's A: mark"
+        placeholder="Reply as yourself; Answer marks it as your answer the way the kit reads it"
         value={text()}
         onInput={(e) => setText(e.currentTarget.value)}
       />
@@ -205,7 +209,7 @@ function Reply(props: { send: (text: string, answer: boolean) => Promise<void>; 
       </Show>
       <div class="actions">
         <button disabled={busy() || text().trim() === ""} onClick={() => void send(true)}>
-          {busy() ? "Posting…" : "Answer (A:)"}
+          {busy() ? "Posting…" : "Answer"}
         </button>
         <button class="secondary" disabled={busy() || text().trim() === ""} onClick={() => void send(false)}>
           Comment
@@ -218,6 +222,9 @@ function Reply(props: { send: (text: string, answer: boolean) => Promise<void>; 
 function Card(props: {
   q: Question;
   kit: KitView | undefined;
+  /** the signed-in login and the desk's owner: an answer's form depends on whether they are one person */
+  login: string;
+  owner: string | null;
   showRepo: boolean;
   isNew: boolean;
   staleDays: number;
@@ -255,7 +262,7 @@ function Card(props: {
     (issue) => props.fetchComments(issue),
   );
   const send = async (text: string, answer: boolean) => {
-    await props.post(props.q.number, answer ? asAnswer(text) : text);
+    await props.post(props.q.number, answer ? asAnswer(text, props.login, props.owner) : soften(text));
     setPosted(posted() + 1);
     void rereadThread();
   };
@@ -816,6 +823,8 @@ export default function Desk() {
                 <Card
                   q={q}
                   kit={loaded()?.kit.views.get(q.number)}
+                  login={loaded()?.login ?? ""}
+                  owner={loaded()?.kit.owner ?? null}
                   showRepo={project() === null}
                   isNew={isNew(q)}
                   staleDays={staleDays()}

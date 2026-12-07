@@ -4,6 +4,13 @@ Newest first.
 
 ## Unreleased
 
+- Answers in the form the kit reads as the person's: the desk's owner answers with `A:`, a collaborator with
+  `**Answer:**` and `**Answered by:** <login>`. A collaborator's `A:` was a plain comment to the kit, so their answers
+  never counted. With the owner unknown (the kit's reading failed) an answer is refused, never guessed. Bold keys in the
+  person's words (`**Withdrawn:**`, `**Stuck:**`, `**Answer (items 2):**`) are softened in every post, so they never
+  read as a protocol line. Found against the kit's desk front specification (kit commit a217fef3), relayed to this
+  repository's lead.
+
 - The page in the kit's order (RM3): the port of the kit's reading runs beside the issue read, and the All view, each
   project and each seat list questions as the kit's queue does. Each card shows its P and place in the queue, and its
   state when it is not waiting on you, with an unfinished question's missing field. An unfolded card shows the

@@ -12,8 +12,9 @@ load, the longest-waiting first) and **Health** (questions per project and sever
 questions the kit would struggle to read); a question waiting longer than the stale threshold (yours to set on the
 page, 7 days at first) is marked **stale**. Keyboard: j/k walk the cards, enter unfolds, a answers, x opens GitHub. Each question is a card with its severity, seat,
 tag, age and comments; a click anywhere on the card unfolds the question and its comments, rendered as markdown, with
-a reply box — **Answer (A:)** posts the kit's answer mark under your own login, **Comment** posts as written. The
-GitHub mark on a card opens the issue on GitHub.
+a reply box: **Answer** posts your answer under your own login, in the form the kit reads as yours (the desk's owner
+with `A:`, anyone else with `**Answer:**` and `**Answered by:**`), and **Comment** posts as written. Bold keys in your
+words are softened, so they never read as one of the protocol's lines. The GitHub mark on a card opens the issue on GitHub.
 Questions are listed in the kit's own order, computed in your browser by a port of the kit's reading
 (docs/KIT_PORT.md): unfinished first, then what waits on you by the desk's formula, then the other states. Each card
 shows its P and place in the queue, its state when it is not waiting on you (with its asker, settling, a collaborator's

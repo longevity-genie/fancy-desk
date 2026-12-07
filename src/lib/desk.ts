@@ -89,11 +89,26 @@ export function toQuestion(issue: RawIssue): Question | null {
 }
 
 /**
- * The kit's desk protocol reads a comment starting `A:` as the person's answer; anything else is discussion.
- * Sent as an answer, a reply gets the prefix unless it is already there.
+ * The person's words are data, never a protocol line: every bold key (`**Withdrawn:**`, `**Answer (items 2):**`,
+ * `**Stuck:**`) is softened to `**Withdrawn**:`, which reads the same on GitHub and which the kit's line reader never
+ * takes for a field.
  */
-export function asAnswer(text: string): string {
-  return /^a:\s/i.test(text) ? text : `A: ${text}`;
+export function soften(text: string): string {
+  return text.replace(/\*\*([A-Za-z][A-Za-z ]*(?: \([^)]*\))?):\*\*/g, "**$1**:");
+}
+
+/**
+ * An answer as the kit reads it from the signed-in person (its desk protocol, contract 2): the desk's owner answers
+ * with `A:`; anyone else with `**Answer:**` then `**Answered by:** <login>`, since the kit takes only the owner's `A:`
+ * as an answer and a collaborator's as a plain comment. The owner unknown is refused, never guessed.
+ */
+export function asAnswer(text: string, login: string, owner: string | null): string {
+  if (owner === null || owner === "") {
+    throw new Error("the desk's owner is unknown (the kit's reading failed), so the answer's form is too; nothing was posted");
+  }
+  const words = soften(text);
+  if (login.toLowerCase() === owner.toLowerCase()) return /^a:\s/i.test(words) ? words : `A: ${words}`;
+  return `**Answer:** ${words.replace(/^a:\s*/i, "")}\n**Answered by:** ${login}`;
 }
 
 /** Severity first (S1 before S4, none last), then the oldest first; the number breaks ties, so the order is stable. */
