@@ -5,7 +5,7 @@ owner. A done item leaves this file; `docs/CHANGELOG.md` says what landed.
 
 ## RM4 — The rest of the question pages
 
-State: unattended, under desk #140's default (option 1); the answer may stop or widen it. Owner: lead.
+**State:** unattended, under desk #140's default (option 1); the answer may stop or widen it. **Owner:** lead.
 
 What the kit's desk front specification asks that the three slices did not build: the **Conflicts** tab laid out as an epic's page, with a left nav; on **Closed**, the outcome chips (hide a
 kind of close, or the stamped ones) and the owner's stamp "seen, I'm content"; on **Epics**, the combined choice of
