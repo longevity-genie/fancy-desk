@@ -34,5 +34,6 @@ The state the seat's last holder left, for the next one.
 
 - The page reads the open issues twice (REST for the cards, the kit's GraphQL for the reading) and every closed issue
   on each load (about 7 s on the live desk). Make the cards read from the kit's issue nodes once that is wanted.
-- The cards' chips, default line, option buttons and the question pages' tabs have been checked by type-check, tests
-  and build only, not seen in a browser yet (the page has no token-free mode to render it headless).
+- Seen headless on 2026-12-07: `bun run build`, `bunx astro preview`, then playwright-core (a scratch install) with the
+  machine's Chromium headless shell from the Playwright cache, the token set in localStorage, Chromium told the proxy
+  and to bypass it for localhost. Read only: nothing posted. The writes (answers, inbox, Done) have not been tried live.

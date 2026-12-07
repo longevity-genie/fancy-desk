@@ -537,12 +537,12 @@ function Card(props: {
             with the secretary
           </span>
         </Show>
-        <Show when={daysOld(props.q.created) >= props.staleDays}>
+        <Show when={!props.closed && daysOld(props.q.created) >= props.staleDays}>
           <span class="chip stale" title={`waiting longer than ${props.staleDays} days`}>
             stale: {daysOld(props.q.created)}d
           </span>
         </Show>
-        <span>{props.q.comments} comments</span>
+        <span>{props.q.comments} {props.q.comments === 1 ? "comment" : "comments"}</span>
       </div>
       <Show when={props.kit && (props.kit.move !== null || props.kit.moveDone !== null)}>
         <Move kit={props.kit!} done={props.done} blocked={props.doneBlocked} />
@@ -1378,7 +1378,9 @@ export default function Desk() {
                   each={shown()}
                   fallback={
                     <Show when={loaded() && (kit() || tab() === "all") && !(tab() === "closed" && closed.loading)}>
-                      <p>{tab() === "epics" ? "No open question under this epic." : "Nothing here."}</p>
+                      <Show when={tab() !== "epics" || epicList().length > 0}>
+                        <p>{tab() === "epics" ? "No open question under this epic." : "Nothing here."}</p>
+                      </Show>
                     </Show>
                   }
                 >

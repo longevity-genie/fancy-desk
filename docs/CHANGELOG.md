@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- Seen in a browser for the first time (headless, on the live desk, read only): every tab renders. Fixed from what it
+  showed: a closed question no longer carries the stale chip, the epic kinds' counts are spaced from their names, an
+  empty Epics tab no longer shows an empty epic's panel, and "1 comment" is singular.
+
 - The rest of the question pages, a second slice (desk #140's default, RM4): the **inbox writes** over GitHub, as the
   kit's forge forms (a context request, a note and a message to the asking seat as tagged comments on the question; a
   note on the desk, the project order and the A/B star as issues labelled `inbox:note`, `inbox:order`,
