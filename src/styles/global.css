@@ -329,6 +329,69 @@
   .hykind .hylist a { color: var(--color-link); font-weight: var(--fw-heavy); text-decoration: none; margin-right: var(--space-2); }
   .hykind .hylist a:hover { text-decoration: underline; }
 
+  /* ===== The question pages: their tabs, Deadlines, Your moves, Conflicts (the desk front specification, 7) ===== */
+  .tabs {
+    display: flex; gap: var(--space-1); flex-wrap: wrap;
+    margin-top: var(--space-3);
+  }
+  .tabs a {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    min-height: 2.5rem; padding: 0 1em;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface); box-shadow: var(--shadow-xs);
+    font-size: var(--fs-sm); font-weight: var(--fw-black); text-decoration: none; white-space: nowrap;
+  }
+  .tabs a:hover { color: var(--color-link); }
+  .tabs a.on { color: var(--white); background: var(--grad-primary); box-shadow: var(--shadow-primary); }
+  .tabs a.grey:not(.on) { color: var(--color-text-muted); font-weight: var(--fw-semibold); box-shadow: none; }
+  .tabs .count { font-variant-numeric: tabular-nums; opacity: 0.75; }
+  h1 .of { color: var(--color-text-muted); font-weight: var(--fw-heavy); }
+  h2.day { margin: var(--space-5) 0 var(--space-3); }
+  h2.day .date { color: var(--color-text-muted); font-size: var(--fs-sm); font-weight: var(--fw-bold); margin-left: var(--space-2); }
+  .card .lead { font-size: var(--fs-xs); color: var(--color-link); margin-bottom: var(--space-2); }
+  .card .lead .quiet { color: var(--sev3-ink, var(--color-text)); font-weight: var(--fw-heavy); }
+  .chip.due { background: var(--paper-200); color: var(--color-text); }
+  .chip.due.overdue { background: var(--sev1-bar); color: var(--sev1-on); font-weight: var(--fw-black); }
+  .chip.secretary { background: var(--color-selection); color: var(--indigo-700); }
+  .chip.epic { background: var(--sev2-bar); color: var(--sev2-on); margin-right: var(--space-2); }
+  .epiclabels { font-size: var(--fs-xs); font-weight: var(--fw-heavy); color: var(--color-text-muted); margin-bottom: var(--space-3); }
+  .unknownpage { margin: var(--space-4) 0; font-weight: var(--fw-heavy); }
+  .stuck { margin-top: var(--space-2); color: var(--sev1-ink); font-size: var(--fs-sm); }
+  .default .stands { font-size: var(--fs-xs); }
+  .optdefault { color: var(--color-text-muted); font-weight: var(--fw-semibold); }
+
+  .move {
+    margin-top: var(--space-3); padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm); background: color-mix(in srgb, var(--sev3-bar) 14%, var(--color-surface));
+    font-size: var(--fs-sm); cursor: auto;
+  }
+  .move .waited { color: var(--color-text-muted); font-size: var(--fs-xs); }
+  .move .doneform { display: flex; gap: var(--space-2); margin-top: var(--space-2); flex-wrap: wrap; }
+  .move input {
+    flex: 1 1 12rem; min-height: 2.5rem; padding: 0 var(--space-3);
+    border: 2px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface);
+  }
+  .move button {
+    min-height: 2.5rem; padding: 0 1.2em; border: 0; border-radius: var(--radius-pill);
+    background: var(--grad-primary); color: var(--white); font-weight: var(--fw-black);
+  }
+  .move button:disabled, .move input:disabled { opacity: 0.5; cursor: default; }
+  .move .blocked { margin-top: var(--space-1); color: var(--color-text-muted); font-size: var(--fs-xs); }
+  .move .ok { margin-top: var(--space-2); color: var(--color-link); font-weight: var(--fw-heavy); }
+  .move .refused { margin-top: var(--space-2); color: var(--sev1-ink); font-weight: var(--fw-heavy); }
+
+  .conflict { margin-top: var(--space-3); display: grid; gap: var(--space-3); cursor: auto; }
+  .conflict .analysis > strong { font-size: var(--fs-sm); }
+  .conflict .voices { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  .conflict .voice {
+    padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: var(--fw-regular);
+    background: hsl(var(--hue) 70% 95%); border-left: 5px solid hsl(var(--hue) 60% 45%);
+  }
+  .conflict .settles { color: var(--color-text-muted); font-size: var(--fs-xs); font-weight: var(--fw-heavy); }
+  @media (prefers-color-scheme: dark) {
+    .conflict .voice { background: hsl(var(--hue) 30% 18%); }
+  }
+
   /* ===== Loading and empty ===== */
   .loading { color: var(--color-text-muted); font-weight: var(--fw-bold); }
   .loading::after {

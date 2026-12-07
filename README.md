@@ -5,7 +5,19 @@ open question of the desk, all together or per project and seat. It is a static 
 straight from GitHub's API with your own token, so the site holds no desk data and nothing passes through a server
 of ours.
 
-What it shows today: an **All** view, and a page per project (`#/p/<repo>`), each filterable by seat, severity and
+The question pages, as tabs (the kit's desk front specification, desk #140's default): **Deadlines**, the home
+(`#/`), lists what waits on you whose default takes effect today or tomorrow in the desk's time zone, each with that
+time, and with the time to answer by when the default falls in your quiet hours; when both days are empty the page
+opens on **Blocking** instead. **Blocking** and **Open** split the open questions by the kit's own reading of what
+each blocks (Blocking's count is the kit's `blocking_count`, each blocking epic once, shown as a label above the
+cards). **Your moves** lists the steps you owe outside the desk, how long each has waited, and a **Mark as done**
+for the desk's owner, which reads the question again first and posts nothing if it was closed, withdrawn, or its move
+ended or changed meanwhile. **Conflicts** shows each conflict the secretary could not reconcile: its analysis, each
+person's answer in a colour of their own, and the answer box. **All** is every open question. Every tab works per
+project too (`#/t/<tab>/p/<repo>`). Where the kit's reading could not be made, these pages say unknown and why, never
+empty.
+
+What it shows besides: an **All** view, and a page per project (`#/p/<repo>`), each filterable by seat, severity and
 any label (`?seat=<seat>&sev=<1-4>&label=<label>`): a card's seat, severity and label chips are those filters, one
 click, and active filters show above the list with a ✕ to drop them. Two more views: **Seats** (every seat's open
 load, the longest-waiting first) and **Health** (questions per project and severity, with a hygiene list of

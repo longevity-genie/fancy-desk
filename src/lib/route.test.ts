@@ -13,6 +13,10 @@ describe("parseHash and toHash", () => {
       { ...HOME, sev: 1, label: "tag:production" },
       { ...HOME, project: "a/b c", seat: "x y", sev: 4, label: "seat:lead" },
       { ...HOME, project: "r", seat: "s&t=u", label: "?#&" },
+      { ...HOME, tab: "deadlines" },
+      { ...HOME, tab: "blocking", project: "mitoage" },
+      { ...HOME, tab: "moves", project: "a/b c", seat: "lead", sev: 2 },
+      { ...HOME, tab: "all", label: "tag:idea" },
     ];
     for (const r of routes) expect(parseHash(toHash(r))).toEqual(r);
   });
@@ -31,7 +35,7 @@ describe("parseHash and toHash", () => {
   });
 
   test("an empty, foreign or malformed hash is home, never a crash", () => {
-    for (const h of ["", "#", "#/nonsense", "#/p/", "#foo?seat=x"]) expect(parseHash(h)).toEqual(HOME);
+    for (const h of ["", "#", "#/nonsense", "#/p/", "#foo?seat=x", "#/t/", "#/t/bogus", "#/t/blocking/p/"]) expect(parseHash(h)).toEqual(HOME);
   });
 
   test("a severity outside 1-4 reads as no filter", () => {
@@ -39,5 +43,18 @@ describe("parseHash and toHash", () => {
       expect(parseHash(`#/?sev=${bad}`).sev).toBeNull();
     }
     expect(parseHash("#/?sev=2").sev).toBe(2);
+  });
+});
+
+describe("the question pages", () => {
+  test("a tab parses, with its project and filters; a page name is never a project", () => {
+    expect(parseHash("#/t/conflicts")).toEqual({ ...HOME, tab: "conflicts" });
+    expect(parseHash("#/t/open/p/mitoage?seat=lead")).toEqual({ ...HOME, tab: "open", project: "mitoage", seat: "lead" });
+    expect(parseHash("#/p/blocking")).toEqual({ ...HOME, project: "blocking" });
+    expect(toHash({ ...HOME, tab: "blocking", project: "x" })).toBe("#/t/blocking/p/x");
+  });
+
+  test("an old project link is that project's home", () => {
+    expect(parseHash("#/p/mitoage")).toEqual({ ...HOME, project: "mitoage", tab: null });
   });
 });

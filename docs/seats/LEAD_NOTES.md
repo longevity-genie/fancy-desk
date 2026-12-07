@@ -4,8 +4,7 @@ The state the seat's last holder left, for the next one.
 
 ## State (2026-12-04)
 
-- **The roadmap is empty.** RM2, the port of the kit's desk reading (`src/lib/kit/`, docs/KIT_PORT.md), and RM3, the
-  page in the kit's order, both landed. The next item comes from the maintainer.
+- **The roadmap holds RM4**, the rest of the question pages, under desk #140's default.
 - **The kit is pinned at v0.1.344** (moved 2026-12-07 in the repository: `.claude/settings.json`, the port and
   `conformance/expected.json` together). The seat itself still runs v0.1.255 until its holder runs the kit's
   move-to-tag (`sh <kit copy>/bin/py.sh <kit copy>/bin/move-to-tag.py v0.1.344`), which restarts the seat.
@@ -25,12 +24,12 @@ The state the seat's last holder left, for the next one.
   private): (a) move the pin and add the question pages (Deadlines, Blocking/Open, Your moves, Conflicts, Epics,
   Closed, Stats) and the inbox writes, (b) only the fixes, (c) all of it, the organisation pages too. Default (a).
   Its fixes landed in 58c0b0c (collaborator answers, softened keys); its no-Contents App does not fit D4's port.
-  Under its default, (a) is under way: the pin move and the port to v0.1.344 are done; the question pages and the
-  inbox writes are next.
+  Under its default, (a) is under way: the pin move and the port to v0.1.344 are done, and the first slice of the
+  question pages (Deadlines, Blocking, Open, Your moves, Conflicts) landed 2026-12-07; the rest is RM4 on the roadmap.
 
 - Done 2026-12-04: the adoption retro (kit #908), the first-seating report to the seat-builder. The picture is set (a lyrebird), drawn by Codex here: the kit draws only through Cursor, which this host lacks, but `codex exec` with its image tool draws one, then `watchdog.py avatar SEAT IMAGE --says TEXT` (TEXT at most 50 characters).
 
 - The page reads the open issues twice (REST for the cards, the kit's GraphQL for the reading) and every closed issue
   on each load (about 7 s on the live desk). Make the cards read from the kit's issue nodes once that is wanted.
-- The cards' new chips, default line and option buttons have been checked by type-check and build only, not seen in
-  a browser yet.
+- The cards' chips, default line, option buttons and the question pages' tabs have been checked by type-check, tests
+  and build only, not seen in a browser yet (the page has no token-free mode to render it headless).

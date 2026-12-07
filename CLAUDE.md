@@ -101,8 +101,10 @@ reason gets argued away at 2 a.m.
 
 ```
 src/pages/       the one page (index.astro), a static shell for the island
-src/components/  Desk.tsx: the Solid island (sign-in, the project list, the question cards), run in the browser
+src/components/  Desk.tsx: the Solid island (sign-in, the project list, the question pages and cards), run in the browser;
+                 Panels.tsx: a card's Your move and Conflict panels
 src/lib/         desk.ts (issues to questions, projects, repos.toml and order.toml read), its tests beside it;
+                 views.ts (the question pages' logic from the kit's reading: tabs, Deadlines, the Done guard);
                  github.ts (GitHub's REST API with the person's token); auth.ts ("Sign in with GitHub", D6)
 src/lib/kit/     the port of the kit's desk reading (export.py and what it reads; D4, docs/KIT_PORT.md); never
                  changed except to follow the kit, and then with conformance/expected.json regenerated

@@ -16,9 +16,12 @@ import {
 import { currentToken, finishLogin, forgetSession, loginOffered, startLogin } from "~/lib/auth";
 import { deskFile, GitHubError, issueComments, openIssues, postComment, type RawComment, whoAmI } from "~/lib/github";
 import { renderMarkdown } from "~/lib/markdown";
+import { Conflict, Move } from "./Panels";
 import { buildExport, type Option } from "~/lib/kit/export";
+import { fetchIssues, githubGraphQL, secretaryOf } from "~/lib/kit/forge";
 import { githubSource } from "~/lib/kit/github-source";
 import { HOME, parseHash, type Route, toHash } from "~/lib/route";
+import { deadlineDays, doneRefusal, type KitQuestion, localDate, nextDay, type Tab, tabOf, whenLocal } from "~/lib/views";
 
 const KEY_TOKEN = "fancy-desk:token";
 const KEY_DESK = "fancy-desk:desk";
@@ -27,17 +30,43 @@ const KEY_STALE = "fancy-desk:stale-days";
 /** A desk to open by default, set at build time; the person may still name another. */
 const DEFAULT_DESK = (import.meta.env["PUBLIC_DESK"] as string | undefined) ?? "";
 
-/** One question as the kit reads it (src/lib/kit/, docs/KIT_PORT.md): its state, its priority, its options. */
-interface KitView {
-  bucket: string;
-  category: string;
+/** One question as the kit reads it (src/lib/kit/, docs/KIT_PORT.md): its state, its priority, its options, its times. */
+interface KitView extends KitQuestion {
   problem: string;
   priority: { p: number; urgency: number; set: string | null; position: number | null } | null;
-  options: Option[];
+  options: (Option & { default?: string })[];
   default: string;
   answerForm: string;
+  /** "no deadline", "due in 2 days", "OVERDUE by a day", as the kit says it */
+  due: string;
+  /** the written deadline date, or null */
+  deadline: string | null;
+  /** when its default takes effect in the person's local time, and whether that falls in their quiet hours */
+  answerBy: string | null;
+  quiet: boolean | null;
+  /** the standing "Your move" text, when its last line was posted, and the Done that ended a move */
+  move: string | null;
+  moveSince: string | null;
+  moveDone: { by: string; text: string; at: string } | null;
+  conflict: {
+    at: string;
+    from: string;
+    analysis: string;
+    options: Option[];
+    answers: { by: string; text: string; at: string }[];
+  } | null;
+  withSecretary: { file: string; url: string | null; kind: string; stuck: string }[];
   /** its place in the kit's whole list: the queue first, then the other states */
   index: number;
+}
+
+/** An open epic that blocks something: shown as a label above Blocking's cards, never as a card (7.2). */
+interface BlockingEpic {
+  number: number;
+  url: string;
+  title: string;
+  kind: string;
+  repo: string | null;
 }
 
 /** The kit's reading of the desk, or why it could not be made. */
@@ -46,36 +75,102 @@ interface KitReading {
   formula: string;
   /** the desk's owner (person.toml), whose answers alone take the A: mark; null when unknown */
   owner: string | null;
+  /** the desk's time zone, and the person's day in it (the kit's waking_day, else today's local date) */
+  tz: string | null;
+  today: string | null;
+  /** every open blocking question plus each open blocking epic once; null when unknown */
+  blockingCount: number | null;
+  blockingEpics: BlockingEpic[];
   /** the kit's exit status: 1 when a question is unfinished, misfiled or unranked */
   status: number;
   unknown: string | null;
 }
 
+const NO_KIT = { views: new Map(), formula: "", owner: null, tz: null, today: null, blockingCount: null, blockingEpics: [] };
+
 async function readKit(token: string, desk: string): Promise<KitReading> {
   try {
-    const { doc, status } = await buildExport(githubSource(token, desk), Date.now());
-    if ("unknown" in doc) return { views: new Map(), formula: "", owner: null, status, unknown: String(doc["unknown"]) };
+    const now = Date.now();
+    const { doc, status } = await buildExport(githubSource(token, desk), now);
+    if ("unknown" in doc) return { ...NO_KIT, status, unknown: String(doc["unknown"]) };
     const qs = doc["questions"] as Record<string, unknown>[];
     const views = new Map<number, KitView>(
-      qs.map((q, index) => [
-        q["number"] as number,
-        {
-          bucket: q["bucket"] as string,
-          category: q["category"] as string,
-          problem: q["problem"] as string,
-          priority: q["priority"] as KitView["priority"],
-          options: q["options"] as Option[],
-          default: q["default"] as string,
-          answerForm: q["answer_form"] as string,
-          index,
-        },
-      ]),
+      qs.map((q, index) => {
+        const comments = (q["comments"] as { created: string; reads_as: string }[]) ?? [];
+        const moves = comments.filter((c) => c.reads_as === "your move");
+        return [
+          q["number"] as number,
+          {
+            number: q["number"] as number,
+            bucket: q["bucket"] as string,
+            category: q["category"] as string,
+            default_at: q["default_at"] as string | null,
+            answer_day: q["answer_day"] as string | null,
+            move_done: q["move_done"],
+            problem: q["problem"] as string,
+            priority: q["priority"] as KitView["priority"],
+            options: q["options"] as KitView["options"],
+            default: q["default"] as string,
+            answerForm: q["answer_form"] as string,
+            due: q["due"] as string,
+            deadline: q["deadline"] as string | null,
+            answerBy: q["answer_by"] as string | null,
+            quiet: q["default_in_quiet_hours"] as boolean | null,
+            move: q["move"] as string | null,
+            moveSince: moves.length ? moves[moves.length - 1]!.created : null,
+            moveDone: q["move_done"] as KitView["moveDone"],
+            conflict: q["conflict"] as KitView["conflict"],
+            withSecretary: (q["with_secretary"] as KitView["withSecretary"]) ?? [],
+            index,
+          },
+        ];
+      }),
     );
     const facts = doc["desk"] as Record<string, unknown>;
-    return { views, formula: facts["formula"] as string, owner: (facts["owner"] as string) || null, status, unknown: null };
+    const tz = (facts["timezone"] as string) || (facts["tz"] as string) || null;
+    const epics = (doc["epics"] as Record<string, unknown>[]) ?? [];
+    return {
+      views,
+      formula: facts["formula"] as string,
+      owner: (facts["owner"] as string) || null,
+      tz,
+      today: (facts["waking_day"] as string) || (tz ? localDate(now, tz) : null),
+      blockingCount: doc["blocking_count"] as number | null,
+      blockingEpics: epics
+        .filter((e) => e["state"] === "open" && e["blocking"] === true)
+        .map((e) => ({
+          number: e["number"] as number,
+          url: e["url"] as string,
+          title: e["title"] as string,
+          kind: e["kind"] as string,
+          repo: (e["repo"] as string) || null,
+        })),
+      status,
+      unknown: null,
+    };
   } catch (e) {
-    return { views: new Map(), formula: "", owner: null, status: 3, unknown: (e as Error).message };
+    return { ...NO_KIT, status: 3, unknown: (e as Error).message };
   }
+}
+
+/**
+ * The owner's `**Done:**` on a move (7.5), posted only after the issue is read again as it stands: a question closed
+ * or withdrawn since, or a move ended, taken back or changed, posts nothing and says why; a read that fails posts
+ * nothing and says it is unknown whether the move still stands.
+ */
+async function markDone(src: { token: string; desk: string }, owner: string, issue: number, shown: string, remarks: string) {
+  let why: string | null;
+  try {
+    const [open, blueprints] = await Promise.all([
+      fetchIssues(githubGraphQL(src.token), src.desk, "OPEN"),
+      deskFile(src.token, src.desk, ".blueprints.toml"),
+    ]);
+    why = doneRefusal(open.find((i) => i.number === issue), owner, secretaryOf(blueprints), shown);
+  } catch (e) {
+    throw new Error(`Unknown whether the move still stands (${(e as Error).message}); nothing was posted.`);
+  }
+  if (why !== null) throw new Error(`Nothing was posted: ${why}.`);
+  await postComment(src.token, src.desk, issue, `**Done:**${remarks.trim() ? ` ${soften(remarks.trim())}` : ""}`);
 }
 
 /** The kit's order where it read a question; the interim order after it, for what it did not (it lists no epic). */
@@ -158,7 +253,7 @@ function ago(iso: string): string {
 }
 
 /** The reply box of an unfolded card: Answer posts in the form the kit reads as this person's answer (asAnswer), Comment as written; both with bold keys softened. */
-function Reply(props: { send: (text: string, answer: boolean) => Promise<void>; options: Option[]; perItem: boolean }) {
+function Reply(props: { send: (text: string, answer: boolean) => Promise<void>; options: (Option & { default?: string })[]; perItem: boolean }) {
   const [text, setText] = createSignal("");
   const [busy, setBusy] = createSignal(false);
   const [err, setErr] = createSignal<unknown>(null);
@@ -193,6 +288,9 @@ function Reply(props: { send: (text: string, answer: boolean) => Promise<void>; 
               >
                 {o.n}. {o.text.replace(/\*\*/g, "").slice(0, 60)}
                 {o.text.length > 60 ? "…" : ""}
+                <Show when={o.default}>
+                  <span class="optdefault"> · default {o.default}</span>
+                </Show>
               </button>
             )}
           </For>
@@ -232,8 +330,17 @@ function Card(props: {
   link: (patch: Partial<Route>) => string;
   fetchComments: (issue: number) => Promise<RawComment[]>;
   post: (issue: number, body: string) => Promise<void>;
+  /** the desk's time zone, for the times the kit gives in UTC */
+  tz: string | null;
+  /** a line above the card's title: on Deadlines, when its default takes effect */
+  lead?: JSX.Element;
+  /** unfolded at first: a conflict on its own tab */
+  startOpen?: boolean;
+  /** the owner's Mark as done, posting **Done:** with any remarks; why it is not offered, for anyone else */
+  done: (remarks: string) => Promise<void>;
+  doneBlocked: string | null;
 }) {
-  const [open, setOpen] = createSignal(false);
+  const [open, setOpen] = createSignal(props.startOpen ?? false);
   let el!: HTMLElement;
   // The focused card scrolls into view and takes the keys that act on one question (j/k walk, in the parent).
   createEffect(() => {
@@ -285,6 +392,9 @@ function Card(props: {
   };
   return (
     <article ref={el} class="card folds" data-sev={props.q.severity ?? "?"} classList={{ focus: props.focused }} onClick={onCard}>
+      <Show when={props.lead}>
+        <div class="lead">{props.lead}</div>
+      </Show>
       <header>
         <Show
           when={props.q.severity !== null}
@@ -353,6 +463,16 @@ function Card(props: {
           )}
         </For>
         <span title={props.q.created}>asked {ago(props.q.created)} ago</span>
+        <Show when={props.kit && props.kit.due && props.kit.due !== "no deadline"}>
+          <span class="chip due" classList={{ overdue: props.kit!.due.startsWith("OVERDUE") }} title={props.kit!.deadline ?? undefined}>
+            {props.kit!.due}
+          </span>
+        </Show>
+        <Show when={(props.kit?.withSecretary.length ?? 0) > 0}>
+          <span class="chip secretary" title={props.kit!.withSecretary.map((w) => `${w.kind}: ${w.file}`).join("\n")}>
+            with the secretary
+          </span>
+        </Show>
         <Show when={daysOld(props.q.created) >= props.staleDays}>
           <span class="chip stale" title={`waiting longer than ${props.staleDays} days`}>
             stale: {daysOld(props.q.created)}d
@@ -360,6 +480,16 @@ function Card(props: {
         </Show>
         <span>{props.q.comments} comments</span>
       </div>
+      <Show when={props.kit && (props.kit.move !== null || props.kit.moveDone !== null)}>
+        <Move kit={props.kit!} done={props.done} blocked={props.doneBlocked} />
+      </Show>
+      <For each={(props.kit?.withSecretary ?? []).filter((w) => w.stuck)}>
+        {(w) => (
+          <p class="stuck">
+            <strong>Stuck:</strong> {w.stuck} ({w.kind})
+          </p>
+        )}
+      </For>
       <button class="more" onClick={() => setOpen(!open())}>
         {open() ? "Fold" : hasBody() ? "Read the question" : "Comments and reply"}
       </button>
@@ -371,9 +501,14 @@ function Card(props: {
           {(d) => (
             <p class="default">
               <strong>Default:</strong> {d()}
+              <Show when={props.kit!.default_at && props.tz}>
+                {" "}
+                <span class="stands">(stands {whenLocal(props.kit!.default_at!, props.tz!)} if nobody answers)</span>
+              </Show>
             </p>
           )}
         </Show>
+        <Show when={props.kit?.conflict}>{(c) => <Conflict conflict={c()} />}</Show>
         <Show when={thread.loading}>
           <p class="loading">Reading the comments…</p>
         </Show>
@@ -390,7 +525,11 @@ function Card(props: {
             </div>
           )}
         </For>
-        <Reply send={send} options={props.kit?.options ?? []} perItem={props.kit?.answerForm === "items"} />
+        <Reply
+          send={send}
+          options={props.kit?.conflict?.options.length ? props.kit.conflict.options : (props.kit?.options ?? [])}
+          perItem={props.kit?.answerForm === "items"}
+        />
       </Show>
     </article>
   );
@@ -541,7 +680,8 @@ export default function Desk() {
   });
   /** The current route with a change: the address every filter chip links to. */
   const link = (patch: Partial<Route>) => toHash({ ...route(), ...patch });
-  const shown = createMemo(() => {
+  /** The questions the project and filters leave, before the tab picks its own. */
+  const base = createMemo(() => {
     const d = loaded();
     if (!d) return [];
     const p = project();
@@ -552,6 +692,136 @@ export default function Desk() {
     if (r.label !== null) list = list.filter((q) => q.labels.includes(r.label as string));
     return list;
   });
+  const filtered = () => route().project !== null || route().seat !== null || route().sev !== null || route().label !== null;
+  /** The kit's reading usable for the question pages, or null: unknown, never read as empty. */
+  const kit = () => {
+    const k = loaded()?.kit;
+    return k && k.unknown === null ? k : null;
+  };
+  /** Today and Tomorrow on the Deadlines page, as questions; null while unknown. */
+  const days = createMemo(() => {
+    const k = kit();
+    if (!k || !k.tz || !k.today) return null;
+    const views = base().flatMap((q) => {
+      const v = k.views.get(q.number);
+      return v ? [v] : [];
+    });
+    const d = deadlineDays(views, k.today, k.tz);
+    const byNumber = new Map(base().map((q) => [q.number, q]));
+    return {
+      today: d.today.map((v) => byNumber.get(v.number)!),
+      tomorrow: d.tomorrow.map((v) => byNumber.get(v.number)!),
+      overdue: d.overdue,
+      day: k.today,
+    };
+  });
+  /** The tab on show: the one the address names, else the home: Deadlines, or Blocking when both its days are empty. */
+  const tab = (): Tab => {
+    const t = route().tab;
+    if (t !== null) return t;
+    const d = days();
+    return d && d.today.length === 0 && d.tomorrow.length === 0 ? "blocking" : "deadlines";
+  };
+  const onTab = (t: "blocking" | "open" | "moves" | "conflicts") => {
+    const k = kit();
+    if (!k) return [];
+    return base().filter((q) => {
+      const v = k.views.get(q.number);
+      return v !== undefined && tabOf(v) === t;
+    });
+  };
+  const shown = createMemo(() => {
+    const t = tab();
+    if (t === "all") return base();
+    if (t === "deadlines") {
+      const d = days();
+      return d ? [...d.today, ...d.tomorrow] : [];
+    }
+    return onTab(t);
+  });
+  /** A tab's count in the menu: Blocking's is the kit's blocking_count (each blocking epic once) unless filtered. */
+  const count = (t: Tab): string => {
+    if (!loaded()) return "…";
+    if (t === "all") return String(base().length);
+    if (!kit()) return "?";
+    if (t === "deadlines") {
+      const d = days();
+      return d ? String(d.today.length) : "?";
+    }
+    if (t === "blocking" && !filtered()) return kit()!.blockingCount === null ? "?" : String(kit()!.blockingCount);
+    return String(onTab(t).length);
+  };
+  const TAB_NAMES: Record<Tab, string> = {
+    deadlines: "Deadlines",
+    blocking: "Blocking",
+    open: "Open",
+    moves: "Your moves",
+    conflicts: "Conflicts",
+    all: "All",
+  };
+  const epicsShown = () => {
+    const k = kit();
+    if (!k || tab() !== "blocking") return [];
+    const p = route().project;
+    return k.blockingEpics.filter((e) => p === null || e.repo === p);
+  };
+  /** One question's card, at index I of the page's list (j/k walk it). */
+  const card = (q: Question, i: number, extra: { lead?: JSX.Element; startOpen?: boolean } = {}) => (
+    <Card
+      q={q}
+      kit={loaded()?.kit.views.get(q.number)}
+      login={loaded()?.login ?? ""}
+      owner={loaded()?.kit.owner ?? null}
+      tz={loaded()?.kit.tz ?? null}
+      showRepo={project() === null}
+      isNew={isNew(q)}
+      staleDays={staleDays()}
+      focused={focus() === i}
+      link={link}
+      {...extra}
+      fetchComments={(issue) => {
+        const s = src();
+        return s === null ? Promise.resolve([]) : issueComments(s.token, s.desk, issue);
+      }}
+      post={(issue, body) => {
+        const s = src();
+        if (s === null) return Promise.reject(new Error("not signed in"));
+        return postComment(s.token, s.desk, issue, body);
+      }}
+      doneBlocked={doneBlocked()}
+      done={async (remarks) => {
+        const s = src();
+        const v = loaded()?.kit.views.get(q.number);
+        const owner = loaded()?.kit.owner;
+        if (s === null || !v?.move || !owner) throw new Error("Nothing was posted: no move stands here to mark done.");
+        await markDone(s, owner, q.number, v.move, remarks);
+        void refetch();
+      }}
+    />
+  );
+  /** A Deadlines row's lead: when its default takes effect, and by when to answer if that falls in the quiet hours. */
+  const when = (q: Question, overdue: boolean) => {
+    const k = loaded()!.kit;
+    const v = k.views.get(q.number)!;
+    return (
+      <>
+        <strong>{overdue ? "Past: " : ""}default {whenLocal(v.default_at!, k.tz!)}</strong>
+        <Show when={v.quiet === true && v.answerBy}>
+          <span class="quiet"> · in your quiet hours: answer by {whenLocal(v.answerBy!, k.tz!)}</span>
+        </Show>
+        <Show when={v.deadline}>
+          <span> · deadline {v.deadline}</span>
+        </Show>
+      </>
+    );
+  };
+  const doneBlocked = (): string | null => {
+    const d = loaded();
+    if (!d) return "the desk is not read yet";
+    if (d.kit.owner === null) return "the desk's owner is unknown (the kit's reading failed), so no Done is offered";
+    if (d.login.toLowerCase() !== d.kit.owner.toLowerCase()) return `only the desk's owner (${d.kit.owner}) marks a move done`;
+    return null;
+  };
   // After shown on purpose: a memo runs at creation, and before shown exists it would die in the dark (it did).
   const fresh = createMemo(() => shown().filter(isNew).length);
 
@@ -562,8 +832,8 @@ export default function Desk() {
     >
       <div class="desk">
         <aside class="projects">
-          <a class="proj" classList={{ on: route().view === "all" && route().project === null }} href="#/">
-            <span>All</span>
+          <a class="proj" classList={{ on: route().view === "all" && route().project === null }} href={toHash({ ...route(), view: "all", project: null, seat: null })}>
+            <span>All projects</span>
             <span class="count">{loaded()?.all.length ?? "…"}</span>
           </a>
           <a class="proj" classList={{ on: route().view === "seats" }} href="#/seats">
@@ -577,7 +847,7 @@ export default function Desk() {
               <a
                 class="proj"
                 classList={{ on: route().project === p.id, empty: p.questions.length === 0 }}
-                href={`#/p/${encodeURIComponent(p.id)}`}
+                href={toHash({ ...route(), view: "all", project: p.id, seat: null })}
                 title={p.note ?? ""}
               >
                 <span>
@@ -593,7 +863,10 @@ export default function Desk() {
         </aside>
         <main>
           <div class="bar">
-            <h1>{project()?.id ?? (route().view === "seats" ? "Seats" : route().view === "health" ? "Health" : "All projects")}</h1>
+            <h1>
+              {route().view === "seats" ? "Seats" : route().view === "health" ? "Health" : TAB_NAMES[tab()]}
+              <Show when={route().view === "all" && project()}>{(p) => <span class="of"> · {p().id}</span>}</Show>
+            </h1>
             <span class="keys" title="keyboard">j/k move · enter unfold · a answer · x GitHub</span>
             <span class="who">
               {src()?.desk} · as {loaded()?.login ?? "…"} ·{" "}
@@ -606,6 +879,21 @@ export default function Desk() {
               </button>
             </span>
           </div>
+          <nav class="tabs" aria-label="Questions">
+            <For each={["deadlines", "blocking", "open", "moves", "conflicts", "all"] as Tab[]}>
+              {(t) => (
+                <a
+                  classList={{
+                    on: route().view === "all" && tab() === t,
+                    grey: t === "deadlines" && days() !== null && days()!.today.length + days()!.tomorrow.length === 0,
+                  }}
+                  href={toHash({ ...route(), view: "all", tab: t })}
+                >
+                  {TAB_NAMES[t]} <span class="count">{count(t)}</span>
+                </a>
+              )}
+            </For>
+          </nav>
           <Show when={project()?.note}>{(note) => <p class="note">{note()}</p>}</Show>
           <Show when={route().view === "all" && seats().length > 0}>
             <nav class="seats">
@@ -656,7 +944,7 @@ export default function Desk() {
                         {(r) => (
                           <tr>
                             <td>
-                              <a class="chip seat" href={toHash({ ...HOME, seat: r.seat })}>
+                              <a class="chip seat" href={toHash({ ...HOME, tab: "all", seat: r.seat })}>
                                 {r.seat}
                               </a>
                             </td>
@@ -712,7 +1000,7 @@ export default function Desk() {
                         {(p) => (
                           <tr classList={{ empty: p.questions.length === 0 }}>
                             <td>
-                              <a href={toHash({ ...HOME, project: p.id })}>{p.id}</a>
+                              <a href={toHash({ ...HOME, tab: "all", project: p.id })}>{p.id}</a>
                             </td>
                             <For each={[1, 2, 3, 4] as const}>
                               {(sv) => {
@@ -720,7 +1008,7 @@ export default function Desk() {
                                 return (
                                   <td>
                                     <Show when={n() > 0} fallback={<span class="zero">·</span>}>
-                                      <a class="cell" data-sev={sv} href={toHash({ ...HOME, project: p.id, sev: sv })}>
+                                      <a class="cell" data-sev={sv} href={toHash({ ...HOME, tab: "all", project: p.id, sev: sv })}>
                                         {n()}
                                       </a>
                                     </Show>
@@ -817,32 +1105,56 @@ export default function Desk() {
           <Show when={route().project !== null && loaded() && project() === null}>
             <ErrorBox title="No such project" error={`This desk has no project ${route().project}.`} />
           </Show>
-          <section class="cards">
-            <For each={shown()} fallback={<Show when={loaded()}><p>Nothing open here.</p></Show>}>
-              {(q, i) => (
-                <Card
-                  q={q}
-                  kit={loaded()?.kit.views.get(q.number)}
-                  login={loaded()?.login ?? ""}
-                  owner={loaded()?.kit.owner ?? null}
-                  showRepo={project() === null}
-                  isNew={isNew(q)}
-                  staleDays={staleDays()}
-                  focused={focus() === i()}
-                  link={link}
-                  fetchComments={(issue) => {
-                    const s = src();
-                    return s === null ? Promise.resolve([]) : issueComments(s.token, s.desk, issue);
-                  }}
-                  post={(issue, body) => {
-                    const s = src();
-                    if (s === null) return Promise.reject(new Error("not signed in"));
-                    return postComment(s.token, s.desk, issue, body);
-                  }}
-                />
-              )}
-            </For>
-          </section>
+          <Show when={loaded() && !kit() && tab() !== "all"}>
+            <p class="kitunknown unknownpage">
+              Unknown: this page is read from the kit's reading of the desk, which could not be made (
+              {loaded()!.kit.unknown}). Nothing here is shown as empty; the <a href={link({ tab: "all" })}>All</a> page
+              lists every open question.
+            </p>
+          </Show>
+          <Show when={epicsShown().length > 0}>
+            <p class="epiclabels">
+              Blocking epics:{" "}
+              <For each={epicsShown()}>
+                {(e) => (
+                  <a class="chip epic" href={e.url} target="_blank" rel="noopener" title={e.title}>
+                    {e.kind} #{e.number}: {e.title}
+                  </a>
+                )}
+              </For>
+            </p>
+          </Show>
+          <Show
+            when={tab() === "deadlines" && days()}
+            fallback={
+              <section class="cards">
+                <For each={shown()} fallback={<Show when={loaded() && (kit() || tab() === "all")}><p>Nothing here.</p></Show>}>
+                  {(q, i) => card(q, i(), { startOpen: tab() === "conflicts" })}
+                </For>
+              </section>
+            }
+          >
+            {(d) => (
+              <>
+                <h2 class="day">
+                  Today <span class="date">{d().day}</span>
+                </h2>
+                <section class="cards">
+                  <For each={d().today} fallback={<p>Nothing needs you today.</p>}>
+                    {(q, i) => card(q, i(), { lead: when(q, d().overdue.has(q.number)) })}
+                  </For>
+                </section>
+                <h2 class="day">
+                  Tomorrow <span class="date">{nextDay(d().day)}</span>
+                </h2>
+                <section class="cards">
+                  <For each={d().tomorrow} fallback={<p>Nothing needs you tomorrow.</p>}>
+                    {(q, i) => card(q, d().today.length + i(), { lead: when(q, false) })}
+                  </For>
+                </section>
+              </>
+            )}
+          </Show>
           </Show>
         </main>
       </div>

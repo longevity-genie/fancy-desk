@@ -4,6 +4,20 @@ Newest first.
 
 ## Unreleased
 
+- The question pages, a first slice of the kit's desk front specification (desk #140's default): tabs for
+  **Deadlines** (the home: today and tomorrow in the desk's time zone by the kit's `answer_day`, else the local date
+  of `default_at`; a passed day is today's, marked past; the quiet hours' answer-by time shown; both days empty opens
+  Blocking and greys the tab), **Blocking** and **Open** (by the kit's `category`; Blocking's count is
+  `blocking_count`, "?" when unknown; open blocking epics as labels, never cards), **Your moves** (the move, how long
+  it waited, a finished move marked done while it settles; the owner's Mark as done reads the open issues again
+  through the port and posts `**Done:**` only if the move still stands as shown, refusing a read that fails as
+  unknown; anyone else sees it disabled, saying why), **Conflicts** (the analysis, each person's latest answer in a
+  stable colour, the conflict's options with the answer form) and **All**. The address carries the tab
+  (`#/t/<tab>`, `#/t/<tab>/p/<repo>`); old `#/p/<repo>` links open that project's home. Cards gain the kit's
+  due phrase, when the default stands, each item's declared default, "with the secretary" and any Stuck line. With the
+  kit's reading unknown, every tab but All says unknown and why. Logic in `src/lib/views.ts`, tested against the
+  conformance fixture's own expectation; not seen in a browser yet.
+
 - The kit's pin moves from v0.1.255 to v0.1.344, and the port of its desk reading (`src/lib/kit/`) with it. The
   export now carries when each question closes on its default (`default_at`), the person's quiet hours and the time to
   answer by (`answer_by`, `answer_day`, `default_in_quiet_hours`; the desk's `quiet_start`, `quiet_end`,
