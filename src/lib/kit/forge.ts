@@ -19,7 +19,8 @@ import {
   settleMajorities,
   type Event,
 } from "./deskfile";
-import { rstrip, splitlines, squash, strip } from "./py";
+import { PyValueError, rstrip, splitlines, squash, strip } from "./py";
+import { readConfig } from "./toml";
 
 /** An issue node as the kit's page query reads it (drivers/github/issues.py, NODE). */
 export interface IssueNode {
@@ -35,7 +36,8 @@ export interface IssueNode {
   stateReason?: string | null;
   parent?: { number: number; state?: string | undefined; labels?: { nodes: { name: string }[] } | null } | null;
   subIssuesSummary?: { total: number } | null;
-  labels: { nodes: { name: string }[] };
+  author?: { login: string } | null;
+  labels: { pageInfo?: PageInfo; nodes: { name: string }[] };
   comments: { pageInfo?: PageInfo; nodes: CommentNode[] };
   timelineItems: { pageInfo?: PageInfo; nodes: TimelineNode[] };
   reactions?: { nodes: ReactionNode[] };
@@ -46,6 +48,8 @@ export interface PageInfo {
 }
 export interface CommentNode {
   id?: string;
+  url?: string;
+  viewerDidAuthor?: boolean;
   author?: { login: string } | null;
   body?: string | null;
   createdAt: string;
@@ -73,6 +77,7 @@ const READS = [
   "withdrawal retracted",
   "reply",
   "your move",
+  "your move retracted",
   "done",
   "answered by",
   "asked back",
@@ -85,7 +90,77 @@ const TOOK = /<!-- took:(recommended|other) -->/;
 export const FROM = /<!-- from:([a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*) -->\s*(?:<!-- post:[0-9a-f]+ -->\s*)?$/i;
 const RELAYED_NOTE = /<!-- relayed:note -->\s*(?:<!-- from:[^>]*-->\s*)?(?:<!-- post:[0-9a-f]+ -->\s*)?$/i;
 const BOT = ["github-actions", "github-actions[bot]"];
-export const EPIC_KINDS = ["retro", "dream"];
+export const EPIC_KINDS = ["retro", "dream", "interview", "build"];
+const DONE_OPENS = /^\s*\*\*Done:\*\*/;
+export const INBOX_LABEL = "inbox:pending";
+/** An inbox receipt's marker line (drivers/github/issues.py INBOX_RECEIPT), matched against one line. */
+const INBOX_RECEIPT = /^<!-- inbox:relayed (issuecomment-[1-9]\d*|[1-9]\d*) -->\r?$/;
+
+/** The inbox kinds an issue's labels name, inbox:pending aside (forge.inbox_labels). */
+export function inboxLabels(issue: { labels: { nodes: { name: string }[] } }): string[] {
+  return issue.labels.nodes
+    .filter((l) => l.name.startsWith("inbox:") && l.name !== INBOX_LABEL)
+    .map((l) => l.name.slice(6));
+}
+
+/** Whether an issue carries a question's routing (forge.routed_issue). */
+export function routedIssue(issue: { labels: { nodes: { name: string }[] } }): boolean {
+  return issue.labels.nodes.some((l) => l.name.startsWith("repo:") || l.name.startsWith("seat:"));
+}
+
+/** A desk inbox header on a comment's first line, a malformed tag included (issues.inbox_comment). */
+export function inboxComment(body: string): boolean {
+  const nl = body.indexOf("\n");
+  const first = rstrip(nl === -1 ? body : body.slice(0, nl), "\r");
+  const close = first.indexOf("-->");
+  return /^<!--[ \t]*inbox\b/.test(first) && !(close === -1 ? "" : first.slice(close + 3)).trim();
+}
+
+/**
+ * A bot receipt's target and whether its sender is the desk's secretary (forge.relay_target): [target, true] verified,
+ * [target, null] when the secretary is unknown, null when the comment is no receipt.
+ */
+export function relayTarget(comment: CommentNode, secretary: string | null): [string, boolean | null] | null {
+  if (!BOT.includes((comment.author?.login ?? "").toLowerCase())) return null;
+  const body = comment.body ?? "";
+  const sender = FROM.exec(body);
+  if (!sender) return null;
+  const before = body.slice(0, sender.index);
+  if (!before.endsWith("\n")) return null;
+  const trimmed = rstrip(before, "\r\n");
+  const marker = INBOX_RECEIPT.exec(trimmed.slice(trimmed.lastIndexOf("\n") + 1));
+  if (!marker || !sender[1]!.endsWith("/secretary")) return null;
+  if (secretary === null) return [marker[1]!, null];
+  return sender[1] === secretary ? [marker[1]!, true] : null;
+}
+
+/** The desk's own secretary, `<its [repo] id>/secretary`, from the text of its .blueprints.toml (forge.secretary_of). */
+export function secretaryOf(blueprints: string | null): string | null {
+  if (!blueprints) return null;
+  try {
+    const rid = readConfig(blueprints)["repo"]?.["id"];
+    return typeof rid === "string" && /^[a-z0-9][a-z0-9-]*$/.test(rid) ? `${rid}/secretary` : null;
+  } catch (e) {
+    if (e instanceof PyValueError) return null;
+    throw e;
+  }
+}
+
+/** The questions among NODES: epics into EPICS, every issue with an inbox kind or comment into INBOX (forge.question_nodes). */
+export function questionNodes(nodes: IssueNode[], epics?: IssueNode[], inbox?: IssueNode[]): IssueNode[] {
+  const out: IssueNode[] = [];
+  for (const i of nodes) {
+    const kinds = inboxLabels(i);
+    if (inbox !== undefined && (kinds.length || i.comments.nodes.some((c) => inboxComment(c.body ?? "")))) inbox.push(i);
+    if (kinds.length && !routedIssue(i)) continue;
+    if (epicKind(i)) {
+      epics?.push(i);
+      continue;
+    }
+    out.push(i);
+  }
+  return out;
+}
 
 export function epicKind(issue: { labels?: { nodes: { name: string }[] } | null } | null | undefined): string {
   const names = new Set((issue?.labels?.nodes ?? []).map((l) => String(l.name ?? "")));
@@ -138,16 +213,37 @@ function short(text: string, width = 60): string {
 }
 
 /** One issue as a Question (forge.to_question). */
-export function toQuestion(issue: IssueNode, owner: string): Question {
+/** A question's repo and seat from its labels, the last of each standing (forge.question_route). */
+export function questionRoute(labels: Iterable<string>): { repo?: string; seat?: string } {
+  const route: { repo?: string; seat?: string } = {};
+  for (const label of labels) {
+    const i = label.indexOf(":");
+    const key = i === -1 ? label : label.slice(0, i);
+    const value = i === -1 ? "" : label.slice(i + 1);
+    if ((key === "repo" || key === "seat") && value) route[key] = value;
+  }
+  return route;
+}
+
+/**
+ * One issue as a Question (forge.to_question). SECRETARY is the desk's own secretary (secretaryOf), null when it cannot
+ * be read: a Done it relays is then no Done of the person's, and an inbox receipt stays unverified.
+ */
+export function toQuestion(issue: IssueNode, owner: string, secretary: string | null = null): Question {
   const n = issue.number;
-  const q = new Question(`#${n}`, { title: issue.title.trim(), handle: `#${n}`, raw: issue as never, owner });
   const labels = issue.labels.nodes.map((l) => l.name);
+  const q = new Question(`#${n}`, {
+    title: issue.title.trim(),
+    handle: `#${n}`,
+    raw: issue as never,
+    owner,
+    ...questionRoute(labels),
+  });
   for (const lab of labels) {
     const i = lab.indexOf(":");
     const key = i === -1 ? lab : lab.slice(0, i);
     const val = i === -1 ? "" : lab.slice(i + 1);
-    if ((key === "repo" || key === "seat") && val) q[key] = val;
-    else if (key === "tag" && val) q.fields["tag"] = val;
+    if (key === "tag" && val) q.fields["tag"] = val;
     else if (/^S[1-4]$/.test(lab)) q.fields["severity"] = lab;
   }
   for (const line of splitlines(issue.body ?? "")) {
@@ -162,6 +258,7 @@ export function toQuestion(issue: IssueNode, owner: string): Question {
 
   const lower = owner.toLowerCase();
   const asker = q.repo && q.seat ? `${q.repo}/${q.seat}` : "";
+  const filer = (issue.author?.login ?? "").toLowerCase(); // who filed it: the asker, from another side
   const timed: [number, string, string][] = [];
   const remarks: [number, string][] = [];
   let lastOther: number | null = null;
@@ -173,6 +270,10 @@ export function toQuestion(issue: IssueNode, owner: string): Question {
     const t = parseWhen(c.createdAt);
     const edited = parseWhen(c.updatedAt);
     const body = c.body ?? "";
+    if (inboxComment(body) || relayTarget(c, secretary)) {
+      q.comments.push([t, edited, author, body, "comment", ""]);
+      continue;
+    }
     let lines: Event[] = [];
     const m = OWNER_ANSWER.exec(body);
     const own = author.toLowerCase() === lower && m !== null && !body.includes("**Answer:**");
@@ -184,6 +285,27 @@ export function toQuestion(issue: IssueNode, owner: string): Question {
     }
     const relayed = /^\s*\*\*Asked back:\*\*/.test(body);
     if (relayed) lines = [];
+    const relay = FROM.exec(body);
+    const tag = relay ? relay[1]!.toLowerCase() : "";
+    if (!relayed && !own && DONE_OPENS.test(body)) {
+      // one Done, its words whole (L206): no line inside them
+      const words = body.replace(/\s*\*\*Done:\*\*/, "").replace(/<!--[\s\S]*?-->/g, "");
+      lines = [["done", strip(rstrip(squash(words), "."))]];
+    } else {
+      lines = lines.filter(([k]) => k !== "done"); // a Done is a comment that opens with it
+    }
+    let person = false; // whether this comment's Done is the person's own (L206)
+    if (lines.some(([k]) => k === "done")) {
+      const bot = BOT.includes(author.toLowerCase());
+      person =
+        DONE_OPENS.test(body) &&
+        (author.toLowerCase() === lower ||
+          (bot && Boolean(tag) && tag !== asker.toLowerCase() && tag.endsWith("/secretary") && tag === secretary));
+      const askers =
+        (bot && (!tag || tag === asker.toLowerCase())) ||
+        (Boolean(filer) && author.toLowerCase() === filer && !BOT.includes(filer) && filer !== lower);
+      if (!(person || askers)) lines = lines.filter(([k]) => k !== "done");
+    }
     const note = !lines.length && author.toLowerCase() !== lower && RELAYED_NOTE.test(body);
     if (relayed || note || (author.toLowerCase() === lower && !lines.length)) {
       const text = body.replace(/^\s*\*\*Asked back:\*\*/, "").replace(/<!--[\s\S]*?-->/g, "");
@@ -217,6 +339,7 @@ export function toQuestion(issue: IssueNode, owner: string): Question {
       q.voices.push([t, by, body]);
     }
     if (lines.some(([k]) => k === "conflict")) q.conflictPost = [t, body];
+    if (person) for (const [k, v] of lines) if (k === "done") q.personDone.add(`${t}\u0000${v}`);
     const keys: string[] = [];
     for (const line of lines) {
       let [k] = line;
@@ -239,7 +362,7 @@ export function toQuestion(issue: IssueNode, owner: string): Question {
       }
       keys.push(k);
       timed.push([t, k, v]);
-      if (["answer", "revised", "withdrawn", "withdrawal retracted", "answered by"].includes(k)) {
+      if (["answer", "revised", "withdrawn", "withdrawal retracted", "answered by", "done"].includes(k)) {
         q.changed = Math.max(q.changed ?? t, edited > t ? edited : t);
       }
     }
@@ -277,13 +400,13 @@ export function toQuestion(issue: IssueNode, owner: string): Question {
 
 const PAGE = 50;
 const COMMENTS = 100;
-const COMMENT = "id author { login } body createdAt updatedAt";
+const COMMENT = "id url author { login } viewerDidAuthor body createdAt updatedAt";
 const EVENT = `__typename
             ... on LabeledEvent { createdAt label { name } }
             ... on UnlabeledEvent { createdAt label { name } }`;
 const NODE = `id number title body url state createdAt updatedAt closedAt stateReason author { login }
         parent { number state } subIssuesSummary { total }
-        labels(first: 40) { nodes { name } }
+        labels(first: 40) { pageInfo { hasNextPage endCursor } nodes { name } }
         comments(first: ${COMMENTS}) { pageInfo { hasNextPage endCursor } nodes { ${COMMENT} } }
         timelineItems(first: ${COMMENTS}, itemTypes: [LABELED_EVENT, UNLABELED_EVENT]) {
           pageInfo { hasNextPage endCursor } nodes { ${EVENT} }
@@ -309,6 +432,7 @@ query($id: ID!, $after: String) {
   }
 }`;
 const MORE_QUERY = {
+  labels: MORE("labels", "", "name"),
   comments: MORE("comments", "", COMMENT),
   timelineItems: MORE("timelineItems", ", itemTypes: [LABELED_EVENT, UNLABELED_EVENT]", EVENT),
 };
@@ -364,7 +488,7 @@ export async function fetchIssues(gql: GraphQL, repo: string, state: "OPEN" | "C
     if (!got) throw new ForgeError(`unexpected answer from the forge for ${repo}`);
     for (const issue of got.nodes) {
       issue.state ??= state;
-      for (const field of ["comments", "timelineItems"] as const) await rest(gql, issue, field);
+      for (const field of ["labels", "comments", "timelineItems"] as const) await rest(gql, issue, field);
     }
     out.push(...got.nodes);
     if (!got.pageInfo.hasNextPage) return cut(out);
@@ -372,7 +496,7 @@ export async function fetchIssues(gql: GraphQL, repo: string, state: "OPEN" | "C
   }
 }
 
-async function rest(gql: GraphQL, issue: IssueNode, field: "comments" | "timelineItems"): Promise<void> {
+async function rest(gql: GraphQL, issue: IssueNode, field: "labels" | "comments" | "timelineItems"): Promise<void> {
   const conn = issue[field] as { pageInfo?: PageInfo; nodes: unknown[] };
   let info = conn.pageInfo;
   while (info?.hasNextPage) {

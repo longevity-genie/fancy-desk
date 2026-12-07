@@ -1,8 +1,9 @@
 /**
  * The desk source the page uses: the desk read from GitHub's API with the person's token, from the browser. Issues
- * and reactions by the kit's own GraphQL queries; the committed files and order.toml's history by REST. What only the
- * machine running the kit holds is said as unknown: the inbox (never committed), the mover's record. The read is
- * fresh, so its age is the time it was made.
+ * and reactions by the kit's own GraphQL queries (the inbox's forge submissions and their receipts among them); the
+ * committed files and order.toml's history by REST. What only the machine running the kit holds is said as unknown:
+ * the files of the clone's inbox/ (never committed), the mover's record. The read is fresh, so its age is the time it
+ * was made.
  */
 
 import type { DeskSource } from "./export";
@@ -59,7 +60,7 @@ export function githubSource(token: string, desk: string): DeskSource {
       return out;
     },
     async inbox() {
-      return "unknown: the desk's inbox is never committed; it is read on the machine whose clone holds it";
+      return "unknown: the files of the desk's inbox/ are never committed, so only its forge submissions are read here; the files are read on the machine whose clone holds them";
     },
     async mover() {
       return "unknown: the kit keeps its record of the mover's runs on the machine that runs it";

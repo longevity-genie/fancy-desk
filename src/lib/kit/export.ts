@@ -14,14 +14,18 @@ import {
   CATEGORIES,
   category,
   due,
-  FIELD_RE,
   follows,
   inboxHolds,
   loadDesk,
   loadOrder,
   localToday,
   NotADesk,
+  answerBy,
   overlays,
+  quietFromCard,
+  RECEIPT_UNKNOWN,
+  termAt,
+  wakingDay,
   parseWhen,
   pyStr,
   pyValue,
@@ -33,9 +37,21 @@ import {
   type Order,
   type Question,
 } from "./deskfile";
-import { epicKind, epicOf, ForgeError, toQuestion, withParents, type IssueNode, type ReactionNode } from "./forge";
+import {
+  epicKind,
+  epicOf,
+  ForgeError,
+  inboxLabels,
+  questionNodes,
+  secretaryOf,
+  toQuestion,
+  withParents,
+  type IssueNode,
+  type ReactionNode,
+} from "./forge";
+import { readInbox } from "./inbox";
 import { FORMULAS, level, orderQuestions, score, type Score } from "./priority";
-import { DAY_MS, iso, isoDate, PyValueError, repr, rstrip, sortedBy, splitlines, squash, strftime } from "./py";
+import { DAY_MS, iso, isoDate, PyValueError, repr, sortedBy, splitlines, squash, strftime } from "./py";
 import { readConfig } from "./toml";
 import { asVerdict, choose, HEADER, isMatch, OPTIONAL, parseShowing, readRows, rowCategory, SHOWING, type Row } from "./trial";
 
@@ -74,13 +90,12 @@ export interface ExportResult {
   warnings: string[];
 }
 
-const KINDS = ["answer", "context", "star", "order", "note"];
 const OPTION_RE = /^\s*(?:\*\*)?(\d+)[.)](?:\*\*)?\s+(.*\S)\s*$/;
 // Python's (?ims) with \Z: a line start, any character, the text's very end
 const DEFAULT_RE = () => /^[ \t]*(?:\*\*)?If nobody answers\b[\s\S]*?(?=\n[ \t]*\n|(?![\s\S]))/gim;
 const RELAYED_NOTE = "<!-- relayed:note -->";
 const OPTIONS_HEAD = /^\s*(?:\*\*|#+\s*)?Options?\b/i;
-const FORM_MARK = /<!--\s*form:\s*(items|one)(?:\s+\d+)?\s*-->/i;
+const FORM_MARK = /<!--\s*form:\s*(items|one)(?:\s+(\d+))?\s*-->/i;
 const PER_ITEM = /\b(?:for each item|per item|each item is a yes|answer (?:each|every) item|item by item)\b/i;
 const HIDDEN = /<!--[\s\S]*?-->/g;
 const EPICS_CLOSED_DAYS = 14;
@@ -94,6 +109,8 @@ function stripDefault(body: string): string {
 export interface Option {
   n: number;
   text: string;
+  /** on an items form, the explicit yes, no or change the item's own text declares */
+  default?: string;
 }
 
 function numberedRuns(body: string): [boolean, Option[]][] {
@@ -123,10 +140,52 @@ function numberedRuns(body: string): [boolean, Option[]][] {
   return runs;
 }
 
-export function options(body: string): Option[] {
+// an item's declared default (export.item_default): `default yes`, `default: no`, the one verdict of its clause
+const BOLD = /(?<!\w)(\*\*|__)(.+?)\1(?!\w)/g;
+const ITEM_LETTER = /\(\s*([a-z])\s*\)|(?<!\w)([a-z])[.)](?=\s|$)/g;
+const VERDICT_WORD = String.raw`\b(?:yes|no|change|maybe)\b`;
+const ITEM_DEFAULT = new RegExp(String.raw`(?<![\w-])default(?::\s*|\s+)(` + VERDICT_WORD + ")", "g");
+// Python's `$` in a match: the very end, or before a newline that ends the text
+const PY_END = String.raw`(?=\n?(?![\s\S]))`;
+const VERDICT_END = new RegExp(String.raw`(?:\)?[.,;]|\))(?=\s|${PY_END})|${PY_END}`, "y");
+const ANOTHER_VERDICT = new RegExp(String.raw`[^.;]*?` + VERDICT_WORD, "y");
+
+export function itemDefault(text: string): string | null {
+  text = text.replace(BOLD, "$2").toLowerCase();
+  const declarations = [...text.matchAll(ITEM_DEFAULT)];
+  if (declarations.length !== 1) return null;
+  const declaration = declarations[0]!;
+  const end = declaration.index + declaration[0].length;
+  VERDICT_END.lastIndex = end;
+  ANOTHER_VERDICT.lastIndex = end;
+  if (declaration[1] === "maybe" || !VERDICT_END.test(text) || ANOTHER_VERDICT.test(text)) return null;
+  const letters = [...text.matchAll(ITEM_LETTER)].map((m) => m[1] || m[2]!);
+  for (let i = 1; i < letters.length; i++) {
+    if (letters[i]!.charCodeAt(0) === letters[i - 1]!.charCodeAt(0) + 1) return null;
+  }
+  return declaration[1]!;
+}
+
+export function options(body: string, items = false): Option[] {
   const runs = numberedRuns(body);
   const headed = runs.filter(([h]) => h).map(([, r]) => r);
-  return headed.length ? headed[0]! : runs.length ? runs[runs.length - 1]![1] : [];
+  const opts = headed.length ? headed[0]! : runs.length ? runs[runs.length - 1]![1] : [];
+  if (!items || !opts.length) return opts;
+  const mark = FORM_MARK.exec(body);
+  if (mark && mark[2] && Number(mark[2]) !== opts.length) return opts;
+  const paragraph = DEFAULT_RE().exec(body);
+  if (
+    !headed.length &&
+    paragraph &&
+    splitlines(body.slice(paragraph.index + paragraph[0].length)).some((line) => OPTION_RE.test(line))
+  ) {
+    return opts;
+  }
+  for (const option of opts) {
+    const verdict = itemDefault(option.text);
+    if (verdict !== null) option.default = verdict;
+  }
+  return opts;
 }
 
 export function answerForm(body: string): string {
@@ -138,6 +197,17 @@ export function answerForm(body: string): string {
 export function defaultOf(body: string): string {
   const m = DEFAULT_RE().exec(body);
   return m ? squash(m[0]) : "";
+}
+
+/** The Done that ended a question's Your move: whose, its words, when (export.move_done, L206). */
+function moveDone(q: Question): Record<string, unknown> | null {
+  const i = q.moveDone();
+  if (i === null) return null;
+  return {
+    by: q.doneByPerson() !== null ? "person" : "asker",
+    text: q.events[i]![1],
+    at: i < q.times.length ? iso(q.times[i]!) : null,
+  };
 }
 
 function conflictOf(q: Question): Record<string, unknown> | null {
@@ -171,64 +241,6 @@ function conflictOf(q: Question): Record<string, unknown> | null {
       at: iso(at),
     })),
   };
-}
-
-/** Each file of inbox/ as it reads (export.read_inbox). */
-export function readInbox(files: { name: string; text: string | null }[]): InboxEntry[] {
-  const out: InboxEntry[] = [];
-  const sorted = sortedBy(
-    files.filter((f) => !f.name.startsWith(".")),
-    (f) => [f.name],
-  );
-  for (const p of sorted) {
-    const rec: InboxEntry = {
-      file: `inbox/${p.name}`,
-      kind: "",
-      issue: null,
-      from: null,
-      showing: "",
-      star: "",
-      written: "",
-      stuck: "",
-      problem: "",
-    };
-    if (p.text === null) {
-      rec.problem = "cannot be read: 'utf-8' codec can't decode the file";
-      out.push(rec);
-      continue;
-    }
-    const text = p.text;
-    const fields: Record<string, string> = {};
-    for (const line of splitlines(text)) {
-      if (!line.trim()) break;
-      for (const f of line.matchAll(FIELD_RE())) fields[f[1]!.trim().toLowerCase()] = f[2]!.trim();
-    }
-    const stuck = [...text.matchAll(/^\*\*Stuck:\*\*\s*(.*\S)\s*$/gm)].map((m) => m[1]!);
-    if (stuck.length) fields["stuck"] = stuck[stuck.length - 1]!;
-    const after = text.includes("\n\n") ? text.slice(text.indexOf("\n\n") + 2) : null;
-    const words = (after ?? "").replace(/^\*\*Stuck:\*\*.*$/gm, "").trim();
-    rec.kind = (fields["kind"] ?? "").toLowerCase();
-    rec.from = rstrip(fields["from"] ?? "", ".").trim() || null;
-    rec.showing = fields["showing"] ?? "";
-    rec.star = rstrip(fields["star"] ?? "", ".");
-    rec.written = rstrip(fields["written"] ?? "", ".");
-    rec.stuck = fields["stuck"] ?? "";
-    const m = /^#?(\d+)\.?$/.exec((fields["issue"] ?? "").trim());
-    rec.issue = m ? Number(m[1]) : null;
-    if (!KINDS.includes(rec.kind)) {
-      rec.problem = `**Kind:** is ${repr(fields["kind"] ?? "missing")}, not one of ${KINDS.join(", ")}`;
-    } else if ((rec.kind === "answer" || rec.kind === "context") && rec.issue === null) {
-      rec.problem = "**Issue:** missing or not #N";
-    } else if (rec.kind === "star" && !(rec.showing && rec.star)) {
-      rec.problem = "a star needs **Showing:** and **Star:**";
-    } else if (rec.kind === "order" && after === null) {
-      rec.problem = "an order needs the person's words after the header";
-    } else if (rec.kind === "note" && !words) {
-      rec.problem = "a note needs the person's words after the header";
-    }
-    out.push(rec);
-  }
-  return out;
 }
 
 function showingText(row: Row): string {
@@ -291,14 +303,34 @@ async function orders(src: DeskSource): Promise<[unknown[] | null, string]> {
   return [out, ""];
 }
 
-function epicList(openEpics: IssueNode[], closedEpics: IssueNode[], questions: Question[], now: number): unknown[] {
+interface Epic {
+  number: number;
+  state: string;
+  created: string | null;
+  blocking: boolean | null;
+  [key: string]: unknown;
+}
+
+function epicList(
+  openEpics: IssueNode[],
+  closedEpics: IssueNode[],
+  questions: Question[],
+  blockingQuestions: Set<number>,
+  now: number,
+): Epic[] {
+  // an issue can reopen between the closed and open reads: the later (open) read of its parent stands
+  const byHandle = new Map<string, Question>();
+  for (const q of questions) byHandle.set(q.handle, q);
   const under = new Map<number, Question[]>();
-  for (const q of questions) {
+  for (const q of byHandle.values()) {
     const n = epicOf((q.raw ?? {}) as unknown as IssueNode);
     if (n !== null) under.set(n, [...(under.get(n) ?? []), q]);
   }
   const since = now - EPICS_CLOSED_DAYS * DAY_MS;
-  const out = [...openEpics, ...closedEpics.filter((e) => e.closedAt && parseWhen(e.closedAt) >= since)].map((e) => {
+  const recent = closedEpics.filter((e) => e.closedAt && parseWhen(e.closedAt) >= since);
+  const byNumber = new Map<number, IssueNode>();
+  for (const e of [...recent, ...openEpics]) byNumber.set(e.number, e);
+  const out = [...byNumber.values()].map((e): Epic => {
     const n = Number(e.number);
     const kids = sortedBy(under.get(n) ?? [], (q) => [num(q)]);
     const total = e.subIssuesSummary?.total ?? null;
@@ -309,6 +341,10 @@ function epicList(openEpics: IssueNode[], closedEpics: IssueNode[], questions: Q
         : total === null
           ? "the forge did not say how many questions it has"
           : `${kids.length} of its ${total} questions were found among the desk's issues`;
+    const children = kids.map(num);
+    const blockingChildren = children.filter((c) => blockingQuestions.has(c));
+    const marked = labels.includes("blocking");
+    const blocking = marked || blockingChildren.length > 0;
     return {
       number: n,
       url: e.url || "",
@@ -320,7 +356,10 @@ function epicList(openEpics: IssueNode[], closedEpics: IssueNode[], questions: Q
       created: e.createdAt ?? null,
       state: e.closedAt ? "closed" : "open",
       closed_at: e.closedAt ?? null,
-      children: kids.map(num),
+      children,
+      blocking_children: blockingChildren,
+      blocking_mark: marked,
+      blocking: why && !blocking ? null : blocking,
       open: kids.filter((q) => !q.closed).length,
       closed: kids.filter((q) => q.closed).length,
       total,
@@ -385,6 +424,10 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
   let order: Order;
   let orderText: string | null;
   let reposText: string | null;
+  let secretary: string | null = null;
+  let files: { name: string; text: string | null }[] | null;
+  let filesWhy: string;
+  let inbox: InboxEntry[];
   const openEpics: IssueNode[] = [];
   const closedEpics: IssueNode[] = [];
   try {
@@ -394,18 +437,34 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
     }
     const [closedRaw, openRaw] = await Promise.all([src.issues(desk.issues, "CLOSED"), src.issues(desk.issues, "OPEN")]);
     const filled = withParents(openRaw, closedRaw);
-    const closedIssues: IssueNode[] = [];
-    for (const i of filled.closed) (epicKind(i) ? closedEpics : closedIssues).push(i);
-    const openIssues: IssueNode[] = [];
-    for (const i of filled.open) (epicKind(i) ? openEpics : openIssues).push(i);
+    let blueprints: string | null = null;
+    try {
+      blueprints = await src.file(".blueprints.toml");
+    } catch (e) {
+      if (!(e instanceof ForgeError)) throw e;
+    }
+    secretary = secretaryOf(blueprints);
+    if (secretary === null) {
+      warn(
+        "the desk's [repo] id could not be read: cannot verify the sender of a secretary's Done or inbox receipt",
+      );
+    }
+    // the closed first, then the open, as the kit reads them: an inbox submission's latest read stands
+    const inboxNodes: IssueNode[] = [];
+    const closedIssues = questionNodes(filled.closed, closedEpics, inboxNodes);
+    const openIssues = questionNodes(filled.open, openEpics, inboxNodes);
     const since = now - 14 * DAY_MS;
-    const openQs = openIssues.map((i) => toQuestion(i, desk.owner));
+    const openQs = openIssues.map((i) => toQuestion(i, desk.owner, secretary));
     recent = closedIssues
       .filter((i) => !i.updatedAt || parseWhen(i.updatedAt) >= since)
-      .map((i) => toQuestion(i, desk.owner));
-    lost = openQs.filter((q) => !(q.repo && q.seat)).map((q) => q.handle);
+      .map((i) => toQuestion(i, desk.owner, secretary));
+    lost = openQs.filter((q) => !(q.repo && q.seat) || inboxLabels(q.raw as never).length > 0).map((q) => q.handle);
     qs = openQs.filter((q) => q.repo && q.seat);
-    closed = closedIssues.map((i) => toQuestion(i, desk.owner));
+    const inboxFiles = await src.inbox();
+    files = typeof inboxFiles === "string" ? null : inboxFiles;
+    filesWhy = typeof inboxFiles === "string" ? inboxFiles : "";
+    inbox = readInbox(desk, secretary, files, inboxNodes);
+    closed = closedIssues.map((i) => toQuestion(i, desk.owner, secretary));
     reacts = await src.reactions(desk.issues, "CLOSED");
     [orderText, reposText] = await Promise.all([src.file("order.toml"), src.file("repos.toml")]);
     order = loadOrder(orderText, reposText);
@@ -439,9 +498,10 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
     Boolean(order.problem) ||
     (!order.chain && scored.length > 0) ||
     scored.some(([s, q]) => s !== null && order.rank.size > 0 && q.severity !== 1 && level(q, order) === null);
-  const inboxFiles = await src.inbox();
-  const inbox = typeof inboxFiles === "string" ? [] : readInbox(inboxFiles);
   const veto = desk.timers.veto_hours * 3_600_000;
+  const card = desk.person["person"] ?? {};
+  const [hours, quietUnknown] = quietFromCard(card);
+  const timezone = card["timezone"];
 
   const one = (q: Question, b: string): Record<string, unknown> => {
     const n = num(q);
@@ -449,14 +509,17 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
     const raw = (q.raw ?? {}) as unknown as IssueNode;
     const labels = (raw.labels?.nodes ?? []).map((l) => l.name);
     const body = raw.body || "";
-    const term = q.termDays || desk.timers.term_days;
+    const form = answerForm(body);
+    const term = q.termDays !== null ? q.termDays : desk.timers.term_days; // a Term of 0 days counts
+    const at = (b === "waiting" || b === "with its asker") && !q.problem ? termAt(q, desk.timers) : null;
+    const [by, asleep] = at !== null ? answerBy(at, hours) : [null, null];
     return {
       number: n,
       url: raw.url || `https://github.com/${desk.issues}/issues/${n}`,
       title: q.title,
       body,
-      options: options(body),
-      answer_form: answerForm(body),
+      options: options(body, form === "items"),
+      answer_form: form,
       default: defaultOf(body),
       fields: Object.fromEntries(
         ["from", "blocks", "deadline", "term", "asked", "severity", "tag"].map((k) => [k, q.fields[k] ?? ""]),
@@ -473,12 +536,17 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
       deadline: isoDate(q.deadline),
       blocked: q.blocked,
       term_ends: q.asked !== null ? iso(q.asked + term * DAY_MS) : null,
-      answers: q.answers().map(([t, by]) => ({ text: t, by: by || desk.owner })),
+      default_at: iso(at),
+      answer_day: hours !== null && at !== null ? isoDate(wakingDay(hours, at)) : null,
+      answer_by: by !== null ? iso(by) : null,
+      default_in_quiet_hours: asleep,
+      answers: q.answers().map(([t, who]) => ({ text: t, by: who || desk.owner })),
       remarks: q.remarks.map(([t, text]) => ({ at: iso(t), text })),
       notice:
         b === "notice" ? { by: q.answerer(desk.owner), accepted_at: q.changed !== null ? iso(q.changed + veto) : null } : null,
       changed: iso(q.changed),
       move: q.move(),
+      move_done: moveDone(q),
       comments: q.comments.map(([t, e, a, text, r, f]) => ({
         created: iso(t),
         edited: iso(e),
@@ -488,8 +556,16 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
         from: f,
       })),
       with_secretary: inbox
-        .filter((i) => inboxHolds(i).has(n) || (i.issue === n && !i.problem))
-        .map((i) => ({ file: i.file, kind: i.kind, from: i.from, written: i.written, stuck: i.stuck })),
+        .filter((i) => inboxHolds(i).has(n) || (i.issue === n && (i.problem === "" || i.problem === RECEIPT_UNKNOWN)))
+        .map((i) => ({
+          source: i.source,
+          url: i.url,
+          file: i.file,
+          kind: i.kind,
+          from: i.from,
+          written: i.written,
+          stuck: i.problem === RECEIPT_UNKNOWN ? RECEIPT_UNKNOWN : i.stuck,
+        })),
       epic: epicOf(raw),
       conflict: b === "conflict" ? conflictOf(q) : null,
     };
@@ -555,7 +631,13 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
   const trial = trials[0] ?? null;
   const trialWhy = trial ? "" : [...new Set(Object.values(whys))].join(" ");
 
-  const epics = epicList(openEpics, closedEpics, [...qs, ...closed], now);
+  const blockingQuestions = new Set(questions.filter((q) => q["category"] === "blocking").map((q) => q["number"] as number));
+  const epics = epicList(openEpics, closedEpics, [...closed, ...qs], blockingQuestions, now);
+  let blockingCount: number | null = null;
+  const live = epics.filter((e) => e.state === "open"); // a closed epic blocks nothing
+  if (live.every((e) => e.blocking !== null)) {
+    blockingCount = blockingQuestions.size + live.filter((e) => e.blocking).length;
+  }
 
   let did: string | null = null;
   try {
@@ -594,7 +676,12 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
       owner: desk.owner,
       issues: desk.issues,
       id: did,
-      tz: pyStr(desk.person["person"]?.["timezone"] ?? ""),
+      tz: pyStr(card["timezone"] ?? ""),
+      timezone: typeof timezone === "string" ? timezone : null,
+      quiet_start: hours ? card["quiet_start"] : null,
+      quiet_end: hours ? card["quiet_end"] : null,
+      waking_day: hours ? isoDate(wakingDay(hours, now)) : null,
+      quiet_unknown: quietUnknown,
       contract: desk.contract,
       template: desk.template,
       kit_template: TEMPLATE,
@@ -626,6 +713,7 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
       }),
     misfiled: [...lost],
     epics,
+    blocking_count: blockingCount,
     trial,
     trial_why: trialWhy,
     trials,
@@ -640,7 +728,7 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
     repos,
     repos_why: reposWhy,
   };
-  if (typeof inboxFiles === "string") doc["inbox_why"] = inboxFiles;
+  if (files === null) doc["inbox_why"] = filesWhy;
   const status = lost.length || unranked || (byBucket.get("unfinished") ?? []).length ? 1 : 0;
   return { doc, status, warnings };
 }

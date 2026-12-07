@@ -6,7 +6,10 @@ The state the seat's last holder left, for the next one.
 
 - **The roadmap is empty.** RM2, the port of the kit's desk reading (`src/lib/kit/`, docs/KIT_PORT.md), and RM3, the
   page in the kit's order, both landed. The next item comes from the maintainer.
-- **The conformance expectation** (`conformance/expected.json`) is from the kit at v0.1.255. When the pin moves:
+- **The kit is pinned at v0.1.344** (moved 2026-12-07 in the repository: `.claude/settings.json`, the port and
+  `conformance/expected.json` together). The seat itself still runs v0.1.255 until its holder runs the kit's
+  move-to-tag (`sh <kit copy>/bin/py.sh <kit copy>/bin/move-to-tag.py v0.1.344`), which restarts the seat.
+- **The conformance expectation** (`conformance/expected.json`) is from the kit at v0.1.344. When the pin moves:
   `KIT=<kit checkout at the new tag> bun conformance/kit.ts`, then `bun test`; port whatever fails. CI regenerates it
   only where a `KIT_TOKEN` secret can read the kit's private repository; none is set, and CI says so with a warning.
 - **Sign in with GitHub** waits only on the App's client secret. The maintainer's App "fancy-desk" exists (App ID and
@@ -17,11 +20,13 @@ The state the seat's last holder left, for the next one.
 
 ## To do (unattended unless the maintainer is present and asks)
 
-- **Asked of the maintainer 2026-12-07:** how far to take the page toward the kit's desk front specification
+- **Asked of the maintainer 2026-12-07, desk #140:** how far to take the page toward the kit's desk front specification
   (`docs/DESK_FRONT_SPEC.md` at kit commit a217fef3, relayed by the desk's secretary; not committed here, the kit is
   private): (a) move the pin and add the question pages (Deadlines, Blocking/Open, Your moves, Conflicts, Epics,
   Closed, Stats) and the inbox writes, (b) only the fixes, (c) all of it, the organisation pages too. Default (a).
   Its fixes landed in 58c0b0c (collaborator answers, softened keys); its no-Contents App does not fit D4's port.
+  Under its default, (a) is under way: the pin move and the port to v0.1.344 are done; the question pages and the
+  inbox writes are next.
 
 - Done 2026-12-04: the adoption retro (kit #908), the first-seating report to the seat-builder. The picture is set (a lyrebird), drawn by Codex here: the kit draws only through Cursor, which this host lacks, but `codex exec` with its image tool draws one, then `watchdog.py avatar SEAT IMAGE --says TEXT` (TEXT at most 50 characters).
 

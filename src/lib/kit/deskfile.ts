@@ -72,6 +72,7 @@ export const EVENT_KEYS = [
   "asked back",
   "update",
   "your move",
+  "your move retracted",
   "done",
   "reconciled",
   "conflict",
@@ -105,7 +106,7 @@ export type Timers = typeof TIMER_DEFAULTS;
 export const CONTRACT = 2;
 const READS = [1, 2];
 /** The desk template the kit at the pinned version ships with (deskfile.TEMPLATE). */
-export const TEMPLATE = "2.29";
+export const TEMPLATE = "2.38";
 
 export class NotADesk extends Error {}
 
@@ -184,11 +185,17 @@ export function pyStr(v: Value): string {
 
 export const INBOX_LABEL = "inbox:pending";
 
+export const RECEIPT_UNKNOWN = "pending unknown: cannot verify the inbox receipt without the desk's secretary id";
+
+/** One inbox entry as desk_inbox.parse records it: a file of the clone's inbox/, or a forge submission. */
 export interface InboxEntry {
   file: string;
+  source: "file" | "forge";
+  url: string | null;
   kind: string;
   issue: number | null;
   from: string | null;
+  to: string | null;
   showing: string;
   star: string;
   written: string;
@@ -199,6 +206,7 @@ export interface InboxEntry {
 /** The questions an inbox entry holds the person's word on (deskfile.inbox_holds). */
 export function inboxHolds(entry: InboxEntry): Set<number> {
   const out = new Set<number>();
+  if (entry.source === "forge" && !["", RECEIPT_UNKNOWN].includes(entry.problem ?? "")) return out;
   const m = /^(\d+)-(answer|note)-/.exec(entry.file.slice(entry.file.lastIndexOf("/") + 1));
   if (m) out.add(Number(m[1]));
   if ((entry.kind === "answer" || entry.kind === "note") && entry.issue) out.add(entry.issue);
@@ -378,6 +386,8 @@ export class Question {
   voices: [number, string, string][] = [];
   conflictPost: [number, string] | null = null;
   owner = "";
+  /** each Done line the person posted, as "time\u0000text" (L206) */
+  personDone = new Set<string>();
 
   constructor(rel: string, init: Partial<Question> = {}) {
     this.rel = rel;
@@ -414,10 +424,32 @@ export class Question {
     const moves = this.events.flatMap(([k], i) => (k === "your move" ? [i] : []));
     if (!moves.length) return null;
     const lastMove = moves[moves.length - 1]!;
-    if (this.events.slice(lastMove + 1).some(([k]) => k === "done")) return null;
+    if (this.events.slice(lastMove + 1).some(([k]) => k === "done" || k === "your move retracted")) return null;
     return this.events[lastMove]![1];
   }
 
+  /** The index of the Done that ended the last Your move, or null (deskfile.move_done, L206). */
+  moveDone(): number | null {
+    const moves = this.events.flatMap(([k], i) => (k === "your move" ? [i] : []));
+    if (!moves.length) return null;
+    const after: number[] = [];
+    for (let i = moves[moves.length - 1]! + 1; i < this.events.length; i++) after.push(i);
+    if (after.some((i) => this.events[i]![0] === "your move retracted")) return null;
+    return after.find((i) => this.events[i]![0] === "done") ?? null;
+  }
+
+  /** Items of a counted list left unanswered (deskfile.items_open). */
+  itemsOpen(): boolean {
+    return Boolean(this.items) && !this.answered();
+  }
+
+  /** The person's words on the move they ended, "" for none; null when no move was ended so (deskfile.done_by_person). */
+  doneByPerson(): string | null {
+    const i = this.moveDone();
+    if (i === null || i >= this.times.length) return null;
+    const v = this.events[i]![1];
+    return this.personDone.has(`${this.times[i]}\u0000${v}`) ? v : null;
+  }
   last(key: string): string | null {
     const vals = this.events.filter(([k]) => k === key).map(([, v]) => v);
     return vals.length ? vals[vals.length - 1]! : null;
@@ -644,6 +676,7 @@ export function bucket(q: Question, owner: string): string {
   if (q.withdrawn()) return "withdrawn";
   if (q.contested()) return q.conflict() ? "conflict" : "contested";
   if (q.move() !== null) return "your move";
+  if (q.moveDone() !== null && !q.itemsOpen()) return "settling";
   if (q.answered()) {
     const by = q.answerer(owner);
     return by && by.trim().toLowerCase() !== owner.toLowerCase() ? "notice" : "settling";
@@ -674,7 +707,7 @@ export function finish(q: Question): void {
     q.blocked = !blocksNothing(q.fields["blocks"]);
     const dl = q.fields["deadline"];
     if (dl === undefined) throw new PyValueError("deadline missing");
-    q.deadline = dl.toLowerCase() === "none" ? null : dateFromIso(dl);
+    q.deadline = readDeadline(dl);
     if (!("asked" in q.fields)) throw new PyValueError("asked missing");
     q.asked = parseWhen(q.fields["asked"]!);
     if ("term" in q.fields) {
@@ -723,3 +756,129 @@ export function ago(spanMs: number): string {
 }
 
 export { days };
+
+const DEADLINE_RE = /^(none|\d{4}-\d{2}-\d{2})\.?(?:\s*\(.*\))?$/i;
+
+/** A Deadline field's value: a day number, or null for the word none; either may carry a reason in parentheses (deskfile.read_deadline). */
+export function readDeadline(dl: string): number | null {
+  const m = DEADLINE_RE.exec(dl.trim());
+  try {
+    if (m) return m[1]!.toLowerCase() === "none" ? null : dateFromIso(m[1]!);
+  } catch (e) {
+    if (!(e instanceof PyValueError)) throw e;
+  }
+  throw new PyValueError(
+    `deadline ${repr(dl)}: it takes a date YYYY-MM-DD or the word none, either followed only by a reason in parentheses`,
+  );
+}
+
+/** When silence ends for a question nobody answered (deskfile.term_at): asked plus its term, or the deadline's end. */
+export function termAt(q: Question, timers: Timers): number {
+  const term = q.termDays !== null ? q.termDays : timers.term_days;
+  let at = q.asked! + term * DAY_MS;
+  if (q.deadline !== null) at = Math.min(at, (q.deadline + 1) * DAY_MS);
+  return at;
+}
+
+// --- the person's quiet hours (deskfile.QuietHours, answer_by) -----------------------------------------------------
+
+/** The wall clock of instant T in ZONE: its fields, and the wall time read as if it were UTC (ms). */
+export function wallClock(t: number, zone: string): { day: number; ms: number; wall: number } {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: zone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(new Date(t));
+  const get = (k: string) => Number(parts.find((p) => p.type === k)!.value);
+  const sub = ((t % 1000) + 1000) % 1000;
+  const wall = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second")) + sub;
+  const day = Math.floor(wall / DAY_MS);
+  return { day, ms: wall - day * DAY_MS, wall };
+}
+
+function offsetAt(t: number, zone: string): number {
+  return wallClock(t, zone).wall - t;
+}
+
+/**
+ * The instant of wall time WALL (ms, read as if UTC) in ZONE and its UTC offset, as zoneinfo resolves it with fold=0: in a gap or an
+ * overlap, the offset in force before the transition.
+ */
+export function fromWall(wall: number, zone: string): [number, number] {
+  const before = offsetAt(wall - DAY_MS, zone);
+  const after = offsetAt(wall + DAY_MS, zone);
+  if (before === after) return [wall - before, before];
+  let lo = wall - DAY_MS;
+  let hi = wall + DAY_MS;
+  while (hi - lo > 1000) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (offsetAt(mid, zone) === before) lo = mid;
+    else hi = mid;
+  }
+  // zoneinfo's fold 0 places the transition at its UTC instant plus the larger of the two offsets, in wall time
+  const off = wall >= hi + Math.max(before, after) ? after : before;
+  return [wall - off, off];
+}
+
+export interface QuietHours {
+  zone: string;
+  /** ms after local midnight */
+  start: number;
+  end: number;
+}
+
+const CLOCK = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
+
+export function quietContains(h: QuietHours, clock: number): boolean {
+  if (h.start < h.end) return h.start <= clock && clock < h.end;
+  return clock >= h.start || clock < h.end;
+}
+
+/** The local date (a day number) the person last came out of quiet hours. */
+export function wakingDay(h: QuietHours, at: number): number {
+  const { day, ms } = wallClock(at, h.zone);
+  return ms < h.end ? day - 1 : day;
+}
+
+/** The person's quiet hours from person.toml's [person], or null and why (QuietHours.from_card). */
+export function quietFromCard(person: Record<string, Value>): [QuietHours | null, string] {
+  const tz = person["timezone"];
+  try {
+    if (typeof tz !== "string" || !tz) throw new Error();
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+  } catch {
+    return [null, "The card's timezone is missing or unreadable."];
+  }
+  const bounds: number[] = [];
+  for (const key of ["quiet_start", "quiet_end"]) {
+    const value = person[key];
+    if (value === undefined) return [null, `The card is missing ${key}.`];
+    if (typeof value !== "string" || !CLOCK.test(value)) return [null, `The card's ${key} must be a time in HH:MM format.`];
+    bounds.push((Number(value.slice(0, 2)) * 60 + Number(value.slice(3))) * 60_000);
+  }
+  if (bounds[0] === bounds[1]) return [null, "The card's quiet_start and quiet_end are identical."];
+  return [{ zone: tz as string, start: bounds[0]!, end: bounds[1]! }, ""];
+}
+
+/** When the person should answer by (an instant), and whether the default falls in quiet hours (deskfile.answer_by). */
+export function answerBy(at: number, h: QuietHours | null): [number | null, boolean | null] {
+  if (h === null) return [null, null];
+  const local = wallClock(at, h.zone);
+  if (!quietContains(h, local.ms)) return [at, false];
+  let day = local.day;
+  if (local.ms < h.start) day -= 1;
+  let [start, offset] = fromWall(day * DAY_MS + h.start, h.zone);
+  if (offset !== local.wall - at) {
+    // a clock change skipped the start or crossed a boundary twice: walk real minutes back into the window
+    const minute = 60_000;
+    let t = Math.floor(at / minute) * minute;
+    while (quietContains(h, wallClock(t - minute, h.zone).ms)) t -= minute;
+    start = t;
+  }
+  return [start, true];
+}

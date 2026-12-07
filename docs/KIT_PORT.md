@@ -17,6 +17,7 @@ late answers, the epics, the trial's pairs, the stamps, the relayed context, the
 | `forge.ts` | `classes/desk/forge.py` (`to_question`, epics, `cut`) and `drivers/github/issues.py` (its GraphQL queries, run from the browser) |
 | `priority.ts` | `classes/desk/priority.py` |
 | `trial.ts` | `classes/desk/trial.py`, the part the export reads (`read_rows`, the knockout, `choose`, `parse_showing`, `as_verdict`) |
+| `inbox.ts` | `classes/desk/desk_inbox.py`: the inbox's file format, its files and its forge submissions with their receipts |
 | `export.ts` | `classes/desk/export.py` (`buildExport`, and the `DeskSource` it reads) |
 | `github-source.ts` | the desk source the page uses: GitHub's API with the person's token |
 
@@ -25,10 +26,15 @@ late answers, the epics, the trial's pairs, the stamps, the relayed context, the
 - **Two keys a browser cannot know.** `desk.mover` is the kit's record of its mover's last run, which the kit keeps
   on the machine that runs the mover. `desk.read` is the age of the kit's kept copy of the desk. The page reads fresh,
   so its `read` is the time of its own read, and its `mover` is said as unknown. The conformance test leaves both out.
-- **The inbox is unknown in the browser.** The kit never commits the desk's inbox; it lives in one clone. The page
-  prints `inbox: []` with an added key, `inbox_why`, saying so; a key added is allowed by the schema. Read through
-  the browser, `with_secretary` is empty for the same reason, and a pair the person starred in the inbox but the
-  secretary has not recorded yet is not seen by the trial.
+- **The inbox's files are unknown in the browser.** The kit never commits the files of the desk's inbox/; they live in
+  one clone. The page reads the inbox's forge submissions (an issue labelled with an inbox kind, or a comment tagged on
+  its first line) from the issues, as the kit does, and adds a key, `inbox_why`, saying the files are not read; a key
+  added is allowed by the schema. A file's word on a question is missing from its `with_secretary`, and a pair the
+  person starred in a file but the secretary has not recorded yet is not seen by the trial.
+- **The desk's secretary is read from its committed `.blueprints.toml`.** The kit reads it from its clone, else
+  through its kept copy; the page through GitHub's contents API. Unreadable, a receipt stays unverified and a Done
+  the secretary relays is no Done of the person's, as in the kit. The fixture always names its secretary, so that
+  unknown case is not compared.
 - **The order's history comes from GitHub's commit list.** The kit runs `git log` over its clone. The commits and
   their order are the same, but GitHub gives a committer's time in UTC (`…Z`), where git's `%cI` keeps the
   committer's own offset.
@@ -39,8 +45,12 @@ late answers, the epics, the trial's pairs, the stamps, the relayed context, the
 
 `conformance/fixture.ts` is a made-up desk, with no real question, person or repository. It has one question of each
 bucket, plus the cases the reading turns on: a majority of three, a reconciliation, a conflict, a partial answer, a
-relayed note, a late answer, an epic with children open and closed, the owner's stamps, inbox files good and bad,
-trial.tsv with a card that stays, and an order history with a repeated spelling.
+relayed note, a late answer, an epic with children open and closed, a blocking epic, the owner's stamps, inbox files
+good and bad, forge submissions pending, relayed and refused, the person's quiet hours across a clock change, a Your
+move ended by its asker, by the person and by the secretary relaying them, one retracted, deadlines with a reason and
+unreadable, a list with each item's default, trial.tsv with a card that stays, and an order history with a repeated
+spelling. `src/lib/kit/quiet.test.ts` holds a quiet window that starts inside the hour a clock change skips or
+repeats, which the fixture's window cannot reach, to what the kit's own `answer_by` printed.
 
 - `bun conformance/kit.ts`, with `KIT` set to a checkout of the kit at the pinned tag, runs the kit's own `export.py`
   on that fixture, using the kit's fake `gh` and Python from uv. It writes what the kit printed to
@@ -52,7 +62,9 @@ trial.tsv with a card that stays, and an order history with a repeated spelling.
 Each rule was checked by breaking it: a tag's severity shift, the seeded A/B draw and the majority rule each made the
 test fail when changed. A run against the live desk on 2026-12-04 agreed with the kit's `export.py` at the same
 `--now`: the same questions in the same order, every field equal, the same trial pairs. `with_secretary` was left
-out of that comparison because the clone's inbox was empty.
+out of that comparison because the clone's inbox was empty. At the move to v0.1.344 (2026-12-07), breaking the
+quiet window, the Done that settles a move, the receipt's secretary check, the Done of someone who may not end a move
+and the walk across a clock change each made a test fail.
 
 **When the pin moves:** check out the kit at the new tag, run `bun conformance/kit.ts`, and run `bun test`. Port
 every rule the diff shows changed until it passes, then commit the new expectation with the port.

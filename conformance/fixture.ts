@@ -1,9 +1,12 @@
 /**
  * A made-up desk for the conformance test (docs/DECISIONS.md D4): no real question, person or repository. It holds
  * one question of each bucket and the cases the kit's reading turns on (a majority, a reconciliation, a conflict, a
- * partial answer, a relayed note, a late answer, an epic and its children, the owner's stamps, the inbox, the trial,
- * the order's history), written in the forms the kit's fake `gh` serves (tests/fake-gh in the kit) and the desk's
- * folder holds. `writeFixture` writes it; the kit's export.py and the port both read what it wrote.
+ * partial answer, a relayed note, a late answer, epics and their children, a blocking epic, the owner's stamps, the
+ * inbox in files and on the forge with a receipt verified and one from the wrong secretary, the person's quiet hours
+ * across a clock change, a Your move ended by the asker, by the person, by the secretary relaying them and retracted,
+ * deadlines with a reason and unreadable, a list with each item's default, the trial, the order's history), written
+ * in the forms the kit's fake `gh` serves (tests/fake-gh in the kit) and the desk's folder holds. `writeFixture`
+ * writes it; the kit's export.py and the port both read what it wrote.
  */
 
 import { execFileSync } from "node:child_process";
@@ -15,6 +18,7 @@ const BOT = "github-actions";
 const CREATED = "2026-11-10T10:00:00Z";
 
 interface Comment {
+  url?: string;
   author: { login: string };
   body: string;
   createdAt: string;
@@ -25,6 +29,11 @@ const C = (login: string, body: string, created: string, updated = created): Com
   body,
   createdAt: created,
   updatedAt: updated,
+});
+/** A comment with its permalink, as an inbox submission or its receipt needs one. */
+const CU = (issue: number, id: number, login: string, body: string, created: string): Comment => ({
+  url: `https://forge.invalid/o/desk/issues/${issue}#issuecomment-${id}`,
+  ...C(login, body, created),
 });
 
 function body(o: { blocks?: string; deadline?: string; extra?: string; text?: string } = {}): string {
@@ -45,6 +54,7 @@ interface Opts {
   subs?: number | null;
   url?: boolean;
   reactions?: [string, string][];
+  author?: string;
 }
 
 function issue(number: number, title: string, labels: string, o: Opts = {}): Record<string, unknown> {
@@ -59,7 +69,7 @@ function issue(number: number, title: string, labels: string, o: Opts = {}): Rec
     updatedAt: o.updated ?? o.closedAt ?? created,
     closedAt: o.closedAt ?? null,
     stateReason: o.closedAt ? "COMPLETED" : null,
-    author: { login: BOT },
+    author: { login: o.author ?? BOT },
     parent: o.parent ?? null,
     subIssuesSummary: o.subs === undefined ? null : o.subs === null ? null : { total: o.subs },
     labels: { nodes: labels.split(",").filter(Boolean).map((name) => ({ name })) },
@@ -183,7 +193,82 @@ export const OPEN = [
     created: "2026-11-19T10:00:00Z",
   }),
   issue(40, "Retro: the cache week", "retro,repo:alpha,seat:lead", { body: "Findings.\n\n1. The cache.", subs: 3 }),
+  issue(43, "A default that falls in the quiet hours across a clock change", `${g},S3`, {
+    body: body({ extra: "**Asked:** 2026-10-15T03:00:00Z. **Term:** 10 days." }),
+  }),
+  issue(44, "Your move, ended by the person's own Done", `${a},S3`, {
+    comments: [
+      C("owner", "A: do it", "2026-11-16T10:00:00Z"),
+      C(BOT, "**Your move:** buy the disk.\n\n<!-- from:alpha/lead -->", "2026-11-16T11:00:00Z"),
+      C("owner", "**Done:** bought it, the **Answer:** words stay mine.", "2026-11-20T11:55:00Z"),
+    ],
+  }),
+  issue(45, "Your move, retracted", `${a},S3`, {
+    comments: [
+      C("owner", "A: do it", "2026-11-16T10:00:00Z"),
+      C(BOT, "**Your move:** restart it.\n\n<!-- from:alpha/lead -->", "2026-11-16T11:00:00Z"),
+      C(BOT, "**Your move retracted:** posted in error.\n\n<!-- from:alpha/lead -->", "2026-11-16T12:00:00Z"),
+      C(BOT, "**Done:** too late.\n\n<!-- from:alpha/lead -->", "2026-11-16T13:00:00Z"),
+    ],
+  }),
+  issue(46, "Your move, the person's Done relayed by the secretary", `${b},S3`, {
+    comments: [
+      C(BOT, "**Your move:** sign the form.\n\n<!-- from:beta/lead -->", "2026-11-17T11:00:00Z"),
+      C(BOT, "**Done:**\n\n<!-- from:desk-o/secretary -->", "2026-11-17T12:00:00Z"),
+    ],
+  }),
+  issue(47, "Your move, a Done from someone who may not end it", `${b},S3`, {
+    comments: [
+      C(BOT, "**Your move:** call them.\n\n<!-- from:beta/lead -->", "2026-11-17T11:00:00Z"),
+      C("carol", "**Done:** I called.", "2026-11-17T12:00:00Z"),
+      C("owner", "the asker posts **Done:** once it sees the call", "2026-11-17T13:00:00Z"),
+    ],
+  }),
+  issue(48, "A deadline with a reason, and one that does not read", `${a},S3`, {
+    body: body({ deadline: "none (the form's own date is the deadline)" }),
+  }),
+  issue(49, "A deadline that does not read", `${a},S3`, { body: body({ deadline: "soon" }) }),
+  issue(50, "A list with each item's default", `${b},S3`, {
+    body: body({
+      text:
+        "A word for each item.\n\n**Options:**\n1. Keep the cache. Default: yes.\n2. Drop the index (default no).\n" +
+        "3. Choose (a) one or (b) two, default change.\n4. Rename it, default yes, or maybe no.\n\n<!-- form:items 4 -->\n\n" +
+        "If nobody answers, the defaults stand.",
+    }),
+  }),
+  issue(51, "A desk-wide note through the forge", "inbox:note", {
+    author: "owner",
+    body: "**Kind:** note\n**From:** web, as owner\n\nThe desk is slow on Mondays.",
+  }),
+  issue(52, "A star from a collaborator", "inbox:star", {
+    author: "carol",
+    body: "**Kind:** star\n**Showing:** id=x a=sets b=hybrid\n**Star:** A\n\nThis one.",
+  }),
+  issue(53, "An order, relayed", "inbox:order", {
+    author: "owner",
+    body: "**Kind:** order\n\nalpha < beta",
+    comments: [C(BOT, "Relayed.\n<!-- inbox:relayed 53 -->\n<!-- from:desk-o/secretary -->", "2026-11-19T10:00:00Z")],
+  }),
+  issue(54, "A routed question that also carries an inbox kind", `${a},S3,inbox:note`),
+  issue(55, "Interview: the runner", "interview,repo:gamma,seat:runner,blocking", { body: "What the runner needs.", subs: 0 }),
+  issue(56, "The retro's third child, blocking", `${a},S2`, {
+    body: body({ blocks: "the lead's next release waits on it" }),
+    parent: { number: 40, state: "OPEN" },
+  }),
 ];
+
+// inbox submissions as comments on open questions: a context request, a note under a receipt from the wrong
+// secretary, a malformed tag
+(OPEN.find((i) => i["number"] === 28)!["comments"] as { nodes: Comment[] }).nodes.push(
+  CU(28, 901, "owner", "<!-- inbox:context -->\n**Kind:** context\n**Issue:** #28\n**From:** web, as owner\n\nWhat does it cost?", "2026-11-20T09:00:00Z"),
+);
+(OPEN.find((i) => i["number"] === 27)!["comments"] as { nodes: Comment[] }).nodes.push(
+  CU(27, 902, "carol", "<!-- inbox:note -->\n**Kind:** note\n**Issue:** #27\n\nLater, please.", "2026-11-20T09:10:00Z"),
+  C(BOT, "Noted.\n<!-- inbox:relayed issuecomment-902 -->\n<!-- from:desk-x/secretary -->", "2026-11-20T09:20:00Z"),
+);
+(OPEN.find((i) => i["number"] === 6)!["comments"] as { nodes: Comment[] }).nodes.push(
+  CU(6, 903, "owner", "<!-- inbox -->\n**Kind:** note\n**Issue:** #6\n\nHm.", "2026-11-20T09:30:00Z"),
+);
 
 export const CLOSED = [
   issue(30, "Closed, answered, stamped", `${a},S3,closed:answered`, {
@@ -221,6 +306,19 @@ export const CLOSED = [
   }),
   issue(41, "Dream: a faster desk", "dream,repo:beta,seat:lead", { closedAt: "2026-11-12T10:00:00Z", subs: null }),
   issue(42, "Retro: an old week", "retro,repo:alpha,seat:lead", { closedAt: "2026-10-01T10:00:00Z", subs: 0 }),
+  issue(57, "A note through the forge, closed", "inbox:note", {
+    author: "owner",
+    body: "**Kind:** note\n\nDone with it.",
+    closedAt: "2026-11-19T10:00:00Z",
+  }),
+  issue(58, "Closed, with a context request that came too late", `${a},S3,closed:answered`, {
+    comments: [
+      C("owner", "A: yes", "2026-11-14T10:00:00Z"),
+      CU(58, 904, "owner", "<!-- inbox:context -->\n**Kind:** context\n**Issue:** #58\n\nWhy?", "2026-11-15T10:00:00Z"),
+    ],
+    closedAt: "2026-11-14T10:30:00Z",
+    updated: "2026-11-15T10:00:00Z",
+  }),
 ];
 
 const PERSON = `[desk]
@@ -231,6 +329,8 @@ template = "2.20"
 [person]
 owner = "owner"
 timezone = "Europe/Berlin"
+quiet_start = "22:00"
+quiet_end = "07:00"
 
 [timers]
 settle_minutes = 15

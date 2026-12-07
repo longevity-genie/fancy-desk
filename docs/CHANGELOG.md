@@ -4,6 +4,17 @@ Newest first.
 
 ## Unreleased
 
+- The kit's pin moves from v0.1.255 to v0.1.344, and the port of its desk reading (`src/lib/kit/`) with it. The
+  export now carries when each question closes on its default (`default_at`), the person's quiet hours and the time to
+  answer by (`answer_by`, `answer_day`, `default_in_quiet_hours`; the desk's `quiet_start`, `quiet_end`,
+  `waking_day`), the Done that ended a Your move and whose it was (`move_done`, a Your move now also ends by the
+  person's own Done, or is retracted), each epic's blocking and `blocking_count`, the interview and build epics, each
+  item's declared default on a list, deadlines with a reason, and the inbox's forge submissions (an issue labelled
+  with an inbox kind, or a comment tagged on its first line), pending until the desk's secretary posts its receipt.
+  In the browser those forge submissions are now read; only the clone's inbox files stay unknown. The conformance
+  fixture covers each new rule, and `src/lib/kit/quiet.test.ts` holds the quiet hours across a clock change to the
+  kit's own `answer_by`. The seat itself still runs the old release until it is moved (the kit's move-to-tag).
+
 - Answers in the form the kit reads as the person's: the desk's owner answers with `A:`, a collaborator with
   `**Answer:**` and `**Answered by:** <login>`. A collaborator's `A:` was a plain comment to the kit, so their answers
   never counted. With the owner unknown (the kit's reading failed) an answer is refused, never guessed. Bold keys in the
