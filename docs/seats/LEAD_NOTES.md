@@ -17,6 +17,12 @@ The state the seat's last holder left, for the next one.
 
 ## To do (unattended unless the maintainer is present and asks)
 
+- **Asked of the maintainer 2026-12-07:** how far to take the page toward the kit's desk front specification
+  (`docs/DESK_FRONT_SPEC.md` at kit commit a217fef3, relayed by the desk's secretary; not committed here, the kit is
+  private): (a) move the pin and add the question pages (Deadlines, Blocking/Open, Your moves, Conflicts, Epics,
+  Closed, Stats) and the inbox writes, (b) only the fixes, (c) all of it, the organisation pages too. Default (a).
+  Its fixes landed in 58c0b0c (collaborator answers, softened keys); its no-Contents App does not fit D4's port.
+
 - Done 2026-12-04: the adoption retro (kit #908), the first-seating report to the seat-builder. The picture is set (a lyrebird), drawn by Codex here: the kit draws only through Cursor, which this host lacks, but `codex exec` with its image tool draws one, then `watchdog.py avatar SEAT IMAGE --says TEXT` (TEXT at most 50 characters).
 
 - The page reads the open issues twice (REST for the cards, the kit's GraphQL for the reading) and every closed issue
