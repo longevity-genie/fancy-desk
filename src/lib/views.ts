@@ -7,7 +7,7 @@
 import { EPIC_KINDS, INBOX_LABEL, type IssueNode, toQuestion } from "./kit/forge";
 
 /** The question pages, as the hash names them (`#/t/<tab>`). */
-export const TABS = ["deadlines", "blocking", "open", "moves", "conflicts", "epics", "closed", "all"] as const;
+export const TABS = ["deadlines", "blocking", "open", "moves", "conflicts", "epics", "closed", "stats", "all"] as const;
 export type Tab = (typeof TABS)[number];
 
 /** What these pages read of one question of the kit's export. */

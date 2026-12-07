@@ -1,3 +1,4 @@
+| `stats.ts` | `classes/desk/stats.py --json` (`buildStats`: the figures and one row per question, over the same `DeskSource`) |
 # The port of the kit's desk reading
 
 `src/lib/kit/` is a TypeScript port of the desk reading in the seats kit
@@ -54,17 +55,26 @@ repeats, which the fixture's window cannot reach, to what the kit's own `answer_
 
 - `bun conformance/kit.ts`, with `KIT` set to a checkout of the kit at the pinned tag, runs the kit's own `export.py`
   on that fixture, using the kit's fake `gh` and Python from uv. It writes what the kit printed to
-  `conformance/expected.json`, and the kit's version to `conformance/expected.kit`.
+  `conformance/expected.json`, and the kit's version to `conformance/expected.kit`. It runs the kit's `stats.py --json` on
+  the same fixture at the same `--now` too, into `conformance/expected-stats.json`.
 - `bun test` writes the fixture afresh, runs the port on it and requires the same document: question by question,
   key by key, the same exit status. It also checks that `expected.kit` names the pinned version, so moving the pin
   without regenerating fails.
+- `conformance/stats.test.ts` holds the port of the stats to `expected-stats.json` the same way: figure by figure, row
+  by row, in the same order. The fixture has a withdrawn question before the answered ones (the split sorts by count),
+  a sitting of three relayed answers marked with what they took and one of a single answer (the fatigue line), a Your
+  move past its deadline and one long standing with none, a question with its asker exactly a week, and a Term of 0
+  days, which the stats read as the desk's term where the export reads it as 0.
 
 Each rule was checked by breaking it: a tag's severity shift, the seeded A/B draw and the majority rule each made the
 test fail when changed. A run against the live desk on 2026-12-04 agreed with the kit's `export.py` at the same
 `--now`: the same questions in the same order, every field equal, the same trial pairs. `with_secretary` was left
 out of that comparison because the clone's inbox was empty. At the move to v0.1.344 (2026-12-07), breaking the
 quiet window, the Done that settles a move, the receipt's secretary check, the Done of someone who may not end a move
-and the walk across a clock change each made a test fail.
+and the walk across a clock change each made a test fail. For the stats (2026-12-07): breaking the decision after a
+withdrawal, the split's sort, the Term of 0, the week's boundary for a question with its asker, the fatigue count, a
+move's deadline end and the retracted withdrawal each made a test fail; and a run against the live desk agreed with the
+kit's `stats.py --json` at the same `--now`: every figure, and all 141 rows field by field.
 
 **When the pin moves:** check out the kit at the new tag, run `bun conformance/kit.ts`, and run `bun test`. Port
 every rule the diff shows changed until it passes, then commit the new expectation with the port.

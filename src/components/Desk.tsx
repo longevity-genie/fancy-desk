@@ -32,6 +32,8 @@ import { type InboxWrite, sendInbox } from "~/lib/inbox-write";
 import { CardInbox, DeskInbox, type Leave, Pair, type Standing, type Trial } from "./Inbox";
 import { renderMarkdown } from "~/lib/markdown";
 import { Conflict, Move } from "./Panels";
+import { StatsPage, type StatsFigures, type StatsRow } from "./Stats";
+import { buildStats } from "~/lib/kit/stats";
 import { buildExport, type Option } from "~/lib/kit/export";
 import { fetchIssues, githubGraphQL, secretaryOf } from "~/lib/kit/forge";
 import { githubSource } from "~/lib/kit/github-source";
@@ -47,6 +49,7 @@ import {
   type KitQuestion,
   localDate,
   nextDay,
+  TABS,
   type Tab,
   tabOf,
   whenLocal,
@@ -837,6 +840,11 @@ export default function Desk() {
       return { questions: out, more };
     },
   );
+  // The kit's stats (stats.py --json, ported), read only while the Stats page is open; refetched on a refresh.
+  const [stats, { refetch: rereadStats }] = createResource(
+    () => (route().view === "all" && tab() === "stats" && src() !== null ? src()! : false),
+    (s) => buildStats(githubSource(s.token, s.desk), Date.now()),
+  );
   /** The closed questions the project and filters leave: the filter holds through every page read. */
   const closedShown = createMemo(() => {
     const c = closed.error ? undefined : closed();
@@ -859,6 +867,7 @@ export default function Desk() {
     }
     if (t === "epics") return epicChildren();
     if (t === "closed") return closedShown();
+    if (t === "stats") return [];
     return onTab(t);
   });
   /** A tab's count in the menu: Blocking's is the kit's blocking_count (each blocking epic once) unless filtered. */
@@ -866,6 +875,7 @@ export default function Desk() {
     if (!loaded()) return "…";
     if (t === "all") return String(base().length);
     if (t === "closed") return closed() && !closed.error ? `${closedShown().length}${closed()!.more ? "+" : ""}` : "";
+    if (t === "stats") return "";
     if (!kit()) return "?";
     if (t === "deadlines") {
       const d = days();
@@ -883,6 +893,7 @@ export default function Desk() {
     conflicts: "Conflicts",
     epics: "Epics",
     closed: "Closed",
+    stats: "Stats",
     all: "All",
   };
   const blockingEpicsShown = () => {
@@ -1034,7 +1045,13 @@ export default function Desk() {
             <span class="keys" title="keyboard">j/k move · enter unfold · a answer · x GitHub</span>
             <span class="who">
               {src()?.desk} · as {loaded()?.login ?? "…"} ·{" "}
-              <button class="link" onClick={() => refetch()}>
+              <button
+                class="link"
+                onClick={() => {
+                  void refetch();
+                  if (tab() === "stats") void rereadStats();
+                }}
+              >
                 refresh
               </button>{" "}
               ·{" "}
@@ -1044,7 +1061,7 @@ export default function Desk() {
             </span>
           </div>
           <nav class="tabs" aria-label="Questions">
-            <For each={["deadlines", "blocking", "open", "moves", "conflicts", "epics", "closed", "all"] as Tab[]}>
+            <For each={[...TABS]}>
               {(t) => (
                 <a
                   classList={{
@@ -1358,6 +1375,27 @@ export default function Desk() {
               </div>
             )}
           </Show>
+          <Show when={tab() === "stats"}>
+            <Show when={stats.loading}>
+              <p class="loading">Counting the desk as the kit does…</p>
+            </Show>
+            <Show when={stats.error}>
+              <ErrorBox title="Could not count the desk" error={stats.error} />
+            </Show>
+            <Show when={!stats.loading && stats()}>
+              {(r) => (
+                <Show
+                  when={!("unknown" in r().doc)}
+                  fallback={<p class="kitunknown">Stats unknown: {String(r().doc["unknown"])}</p>}
+                >
+                  <StatsPage
+                    figures={r().doc["figures"] as StatsFigures}
+                    rows={r().doc["rows"] as StatsRow[]}
+                  />
+                </Show>
+              )}
+            </Show>
+          </Show>
           <Show when={tab() === "closed"}>
             <p class="caveat">
               Closed questions, the most recently changed first. A late answer here changes the decision: the kit hands
@@ -1378,7 +1416,7 @@ export default function Desk() {
                   each={shown()}
                   fallback={
                     <Show when={loaded() && (kit() || tab() === "all") && !(tab() === "closed" && closed.loading)}>
-                      <Show when={tab() !== "epics" || epicList().length > 0}>
+                      <Show when={tab() !== "stats" && (tab() !== "epics" || epicList().length > 0)}>
                         <p>{tab() === "epics" ? "No open question under this epic." : "Nothing here."}</p>
                       </Show>
                     </Show>

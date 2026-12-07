@@ -1,0 +1,1568 @@
+{
+  "status": 0,
+  "doc": {
+    "schema": 1,
+    "figures": {
+      "when": "2026-11-20 13:00",
+      "tz": "Europe/Berlin",
+      "filed": 56,
+      "open": 46,
+      "closed": 10,
+      "epics": {
+        "retro": 2,
+        "dream": 1,
+        "interview": 1,
+        "build": 0
+      },
+      "split": [
+        [
+          "answered by you",
+          5
+        ],
+        [
+          "withdrawn: moot",
+          1
+        ],
+        [
+          "on the default",
+          1
+        ],
+        [
+          "withdrawal retracted",
+          1
+        ],
+        [
+          "closed by hand",
+          1
+        ],
+        [
+          "other (superseded)",
+          1
+        ]
+      ],
+      "kinds": {
+        "waiting": 22,
+        "with its asker": 4,
+        "settling": 12,
+        "notice": 2,
+        "contested": 2,
+        "your move": 4
+      },
+      "stuck": [
+        [
+          6,
+          "alpha/lead",
+          9
+        ],
+        [
+          69,
+          "alpha/lead",
+          7
+        ]
+      ],
+      "moves": [
+        [
+          68,
+          "beta/lead",
+          19
+        ],
+        [
+          67,
+          "alpha/lead",
+          14
+        ]
+      ],
+      "unordered": "",
+      "next": [
+        [
+          "P?",
+          "age unknown",
+          "alpha/lead",
+          "https://github.com/o/desk/issues/4"
+        ],
+        [
+          "P?",
+          "age unknown",
+          "alpha/lead",
+          "https://github.com/o/desk/issues/49"
+        ],
+        [
+          "P?",
+          "age unknown",
+          "alpha/lead",
+          "https://github.com/o/desk/issues/5"
+        ]
+      ],
+      "days": [
+        [
+          "2026-11-14",
+          2,
+          2
+        ],
+        [
+          "2026-11-15",
+          0,
+          1
+        ],
+        [
+          "2026-11-16",
+          0,
+          2
+        ],
+        [
+          "2026-11-17",
+          0,
+          2
+        ],
+        [
+          "2026-11-18",
+          0,
+          1
+        ],
+        [
+          "2026-11-19",
+          1,
+          0
+        ],
+        [
+          "2026-11-20",
+          0,
+          0
+        ]
+      ],
+      "answers": 18,
+      "relayed": 5,
+      "hours": [
+        [
+          "00-03",
+          0
+        ],
+        [
+          "03-06",
+          0
+        ],
+        [
+          "06-09",
+          1
+        ],
+        [
+          "09-12",
+          10
+        ],
+        [
+          "12-15",
+          3
+        ],
+        [
+          "15-18",
+          0
+        ],
+        [
+          "18-21",
+          0
+        ],
+        [
+          "21-24",
+          4
+        ]
+      ],
+      "soon": [
+        [
+          "2026-10-01T10:00:00+00:00",
+          "#20"
+        ],
+        [
+          "2026-10-25T03:00:00+00:00",
+          "#43"
+        ],
+        [
+          "2026-11-11T00:00:00+00:00",
+          "#23"
+        ],
+        [
+          "2026-11-22T00:00:00+00:00",
+          "#2"
+        ],
+        [
+          "2026-11-26T00:00:00+00:00",
+          "#27"
+        ]
+      ],
+      "blocking": [
+        "#1",
+        "#3",
+        "#27",
+        "#56"
+      ],
+      "fatigue": [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        1,
+        1
+      ],
+      "within": [
+        3,
+        50
+      ]
+    },
+    "rows": [
+      {
+        "number": 1,
+        "url": "https://forge.invalid/o/desk/issues/1",
+        "title": "Waiting, blocked, with options",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 2,
+        "url": "https://forge.invalid/o/desk/issues/2",
+        "title": "Waiting, due soon, a development question",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S2",
+        "tag": "development",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-12T08:00:00Z",
+        "filed": "2026-11-12T08:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 3,
+        "url": "https://forge.invalid/o/desk/issues/3",
+        "title": "S1 in a project outside the order",
+        "repo": "gamma",
+        "seat": "runner",
+        "severity": "S1",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 4,
+        "url": "https://forge.invalid/o/desk/issues/4",
+        "title": "Unfinished: no deadline",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S4",
+        "tag": "",
+        "state": "open",
+        "bucket": "unfinished",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": null,
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 5,
+        "url": "https://forge.invalid/o/desk/issues/5",
+        "title": "Unfinished: no severity",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "",
+        "tag": "",
+        "state": "open",
+        "bucket": "unfinished",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": null,
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 6,
+        "url": "https://forge.invalid/o/desk/issues/6",
+        "title": "Asked back by the owner",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S4",
+        "tag": "",
+        "state": "open",
+        "bucket": "with its asker",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 7,
+        "url": "https://forge.invalid/o/desk/issues/7",
+        "title": "Settling: the owner answered",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S4",
+        "tag": "",
+        "state": "open",
+        "bucket": "settling",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-20T11:50:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-20T11:50:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 8,
+        "url": "https://forge.invalid/o/desk/issues/8",
+        "title": "Notice: a collaborator answered",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "notice",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-19T10:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-19T10:00:00+00:00",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "number": 9,
+        "url": "https://forge.invalid/o/desk/issues/9",
+        "title": "Contested: two answers",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "contested",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-18T10:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-18T10:00:00+00:00",
+            false,
+            false
+          ],
+          [
+            "2026-11-18T10:30:00+00:00",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "number": 10,
+        "url": "https://forge.invalid/o/desk/issues/10",
+        "title": "Conflict: the secretary could not reconcile",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S2",
+        "tag": "",
+        "state": "open",
+        "bucket": "conflict",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-17T08:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-17T08:00:00+00:00",
+            false,
+            false
+          ],
+          [
+            "2026-11-17T08:10:00+00:00",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "number": 11,
+        "url": "https://forge.invalid/o/desk/issues/11",
+        "title": "Withdrawn",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S4",
+        "tag": "",
+        "state": "open",
+        "bucket": "withdrawn",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": true,
+        "answers": []
+      },
+      {
+        "number": 12,
+        "url": "https://forge.invalid/o/desk/issues/12",
+        "title": "Withdrawn, then retracted",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 13,
+        "url": "https://forge.invalid/o/desk/issues/13",
+        "title": "Your move",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "your move",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-16T10:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-16T10:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 14,
+        "url": "https://forge.invalid/o/desk/issues/14",
+        "title": "Your move, then done",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "settling",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-16T10:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-16T10:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 15,
+        "url": "https://forge.invalid/o/desk/issues/15",
+        "title": "A majority of three",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "notice",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-18T09:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-18T09:00:00+00:00",
+            false,
+            false
+          ],
+          [
+            "2026-11-18T09:10:00+00:00",
+            false,
+            false
+          ],
+          [
+            "2026-11-18T09:20:00+00:00",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "number": 16,
+        "url": "https://forge.invalid/o/desk/issues/16",
+        "title": "Reconciled by the secretary",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "settling",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-18T09:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-18T09:00:00+00:00",
+            false,
+            false
+          ],
+          [
+            "2026-11-18T09:10:00+00:00",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "number": 17,
+        "url": "https://forge.invalid/o/desk/issues/17",
+        "title": "A list answered for one item",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-19T09:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-19T09:00:00+00:00",
+            false,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 19,
+        "url": "https://forge.invalid/o/desk/issues/19",
+        "title": "A process question, floored",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S4",
+        "tag": "process",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-01T10:00:00Z",
+        "filed": "2026-11-01T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 20,
+        "url": "https://github.com/o/desk/issues/20",
+        "title": "A habit question, old",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S4",
+        "tag": "habit",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-09-01T10:00:00Z",
+        "filed": "2026-09-01T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 21,
+        "url": "https://forge.invalid/o/desk/issues/21",
+        "title": "Context from a repository, and a relayed note",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "with its asker",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 22,
+        "url": "https://forge.invalid/o/desk/issues/22",
+        "title": "Answered and taken",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "settling",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-19T07:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-19T07:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 23,
+        "url": "https://forge.invalid/o/desk/issues/23",
+        "title": "A term and a carried ask",
+        "repo": "gamma",
+        "seat": "runner",
+        "severity": "S3",
+        "tag": "idea",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-01T00:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 24,
+        "url": "https://forge.invalid/o/desk/issues/24",
+        "title": "A child of the open retro",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S2",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-14T10:00:00Z",
+        "filed": "2026-11-14T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 25,
+        "url": "https://forge.invalid/o/desk/issues/25",
+        "title": "The asker replied, unmarked",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 26,
+        "url": "https://forge.invalid/o/desk/issues/26",
+        "title": "Asked back, relayed from the chat",
+        "repo": "gamma",
+        "seat": "runner",
+        "severity": "S2",
+        "tag": "",
+        "state": "open",
+        "bucket": "with its asker",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 27,
+        "url": "https://forge.invalid/o/desk/issues/27",
+        "title": "Waiting in beta",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 28,
+        "url": "https://forge.invalid/o/desk/issues/28",
+        "title": "Waiting in alpha, free",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-05T10:00:00Z",
+        "filed": "2026-11-05T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 29,
+        "url": "https://forge.invalid/o/desk/issues/29",
+        "title": "A fresh development question, where the tag moves its P",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S2",
+        "tag": "development",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-19T10:00:00Z",
+        "filed": "2026-11-19T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 43,
+        "url": "https://forge.invalid/o/desk/issues/43",
+        "title": "A default that falls in the quiet hours across a clock change",
+        "repo": "gamma",
+        "seat": "runner",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-10-15T03:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 44,
+        "url": "https://forge.invalid/o/desk/issues/44",
+        "title": "Your move, ended by the person's own Done",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "settling",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-16T10:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-16T10:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 45,
+        "url": "https://forge.invalid/o/desk/issues/45",
+        "title": "Your move, retracted",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "settling",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-16T10:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-16T10:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 46,
+        "url": "https://forge.invalid/o/desk/issues/46",
+        "title": "Your move, the person's Done relayed by the secretary",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "settling",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 47,
+        "url": "https://forge.invalid/o/desk/issues/47",
+        "title": "Your move, a Done from someone who may not end it",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "your move",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 48,
+        "url": "https://forge.invalid/o/desk/issues/48",
+        "title": "A deadline with a reason, and one that does not read",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 49,
+        "url": "https://forge.invalid/o/desk/issues/49",
+        "title": "A deadline that does not read",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "unfinished",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": null,
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 50,
+        "url": "https://forge.invalid/o/desk/issues/50",
+        "title": "A list with each item's default",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 54,
+        "url": "https://forge.invalid/o/desk/issues/54",
+        "title": "A routed question that also carries an inbox kind",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 63,
+        "url": "https://forge.invalid/o/desk/issues/63",
+        "title": "Relayed in a sitting, recommended",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "settling",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-19T20:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-19T20:00:00+00:00",
+            false,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 64,
+        "url": "https://forge.invalid/o/desk/issues/64",
+        "title": "Relayed in a sitting, other",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "settling",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-19T20:10:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-19T20:10:00+00:00",
+            false,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 65,
+        "url": "https://forge.invalid/o/desk/issues/65",
+        "title": "Relayed in a sitting, recommended again",
+        "repo": "gamma",
+        "seat": "runner",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "settling",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-19T20:20:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-19T20:20:00+00:00",
+            false,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 66,
+        "url": "https://forge.invalid/o/desk/issues/66",
+        "title": "Relayed alone, a sitting too short",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S4",
+        "tag": "",
+        "state": "open",
+        "bucket": "settling",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-19T22:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-19T22:00:00+00:00",
+            false,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 67,
+        "url": "https://forge.invalid/o/desk/issues/67",
+        "title": "Your move, past its deadline",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "your move",
+        "created": "2026-11-01T10:00:00Z",
+        "filed": "2026-11-01T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-02T10:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-02T10:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 68,
+        "url": "https://forge.invalid/o/desk/issues/68",
+        "title": "Your move, no deadline, long standing",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "your move",
+        "created": "2026-10-30T10:00:00Z",
+        "filed": "2026-10-30T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-10-31T10:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-10-31T10:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 69,
+        "url": "https://forge.invalid/o/desk/issues/69",
+        "title": "Asked back exactly a week ago",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S4",
+        "tag": "",
+        "state": "open",
+        "bucket": "with its asker",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 70,
+        "url": "https://forge.invalid/o/desk/issues/70",
+        "title": "A Term of 0 days",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-14T10:00:00Z",
+        "filed": "2026-11-14T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 56,
+        "url": "https://forge.invalid/o/desk/issues/56",
+        "title": "The retro's third child, blocking",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S2",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 59,
+        "url": "https://forge.invalid/o/desk/issues/59",
+        "title": "Withdrawn, moot",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S4",
+        "tag": "",
+        "state": "closed",
+        "bucket": null,
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": "2026-11-16T10:10:00+00:00",
+        "close_reason": "withdrawn: moot",
+        "close_kind": "moot",
+        "close_label": "closed:withdrawn",
+        "close_line": "**Withdrawn:** moot: done elsewhere",
+        "first_answer": null,
+        "withdrawn": true,
+        "answers": []
+      },
+      {
+        "number": 30,
+        "url": "https://forge.invalid/o/desk/issues/30",
+        "title": "Closed, answered, stamped",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "closed",
+        "bucket": null,
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": "2026-11-14T10:30:00+00:00",
+        "close_reason": "answered by you",
+        "close_kind": "you",
+        "close_label": "closed:answered",
+        "close_line": null,
+        "first_answer": "2026-11-14T10:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-14T10:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 31,
+        "url": "https://forge.invalid/o/desk/issues/31",
+        "title": "Closed child of the retro",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "closed",
+        "bucket": null,
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": "2026-11-13T10:30:00+00:00",
+        "close_reason": "answered by you",
+        "close_kind": "you",
+        "close_label": "closed:answered",
+        "close_line": null,
+        "first_answer": "2026-11-13T10:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-13T10:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 32,
+        "url": "https://forge.invalid/o/desk/issues/32",
+        "title": "Closed, then a late answer",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "closed",
+        "bucket": null,
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": "2026-11-18T10:00:00+00:00",
+        "close_reason": "on the default",
+        "close_kind": "default",
+        "close_label": "closed:default",
+        "close_line": null,
+        "first_answer": "2026-11-18T10:20:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-18T10:20:00+00:00",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "number": 33,
+        "url": "https://forge.invalid/o/desk/issues/33",
+        "title": "Closed long ago, stamped",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S4",
+        "tag": "",
+        "state": "closed",
+        "bucket": null,
+        "created": "2026-09-01T10:00:00Z",
+        "filed": "2026-09-01T10:00:00+00:00",
+        "closed_at": "2026-09-03T10:00:00+00:00",
+        "close_reason": "answered by you",
+        "close_kind": "you",
+        "close_label": "closed:answered",
+        "close_line": null,
+        "first_answer": "2026-09-02T10:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-09-02T10:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 34,
+        "url": "https://forge.invalid/o/desk/issues/34",
+        "title": "Withdrawn, then decided",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S4",
+        "tag": "",
+        "state": "closed",
+        "bucket": null,
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": "2026-11-15T11:00:00+00:00",
+        "close_reason": "answered by you",
+        "close_kind": "you",
+        "close_label": "closed:withdrawn",
+        "close_line": null,
+        "first_answer": "2026-11-15T12:00:00+00:00",
+        "withdrawn": true,
+        "answers": [
+          [
+            "2026-11-15T12:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 58,
+        "url": "https://forge.invalid/o/desk/issues/58",
+        "title": "Closed, with a context request that came too late",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "closed",
+        "bucket": null,
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": "2026-11-14T10:30:00+00:00",
+        "close_reason": "answered by you",
+        "close_kind": "you",
+        "close_label": "closed:answered",
+        "close_line": null,
+        "first_answer": "2026-11-14T10:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-14T10:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 60,
+        "url": "https://forge.invalid/o/desk/issues/60",
+        "title": "Withdrawn, then the withdrawal retracted",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "closed",
+        "bucket": null,
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": "2026-11-16T10:10:00+00:00",
+        "close_reason": "withdrawal retracted",
+        "close_kind": "retracted",
+        "close_label": "closed:withdrawn",
+        "close_line": "**Withdrawal retracted:** it still matters",
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 61,
+        "url": "https://forge.invalid/o/desk/issues/61",
+        "title": "Closed by hand",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S4",
+        "tag": "",
+        "state": "closed",
+        "bucket": null,
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": "2026-11-17T09:00:00+00:00",
+        "close_reason": "closed by hand",
+        "close_kind": "hand",
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 62,
+        "url": "https://forge.invalid/o/desk/issues/62",
+        "title": "Closed for a reason the kit does not name",
+        "repo": "gamma",
+        "seat": "runner",
+        "severity": "S4",
+        "tag": "",
+        "state": "closed",
+        "bucket": null,
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": "2026-11-17T10:00:00+00:00",
+        "close_reason": "other (superseded)",
+        "close_kind": "other",
+        "close_label": "closed:superseded",
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      }
+    ]
+  }
+}

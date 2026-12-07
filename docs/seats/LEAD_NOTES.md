@@ -4,11 +4,13 @@ The state the seat's last holder left, for the next one.
 
 ## State (2026-12-04)
 
-- **The roadmap holds RM4**, the rest of the question pages, under desk #140's default.
+- **The roadmap holds RM4**, the rest of the question pages, under desk #140's default. Landed so far: Deadlines,
+  Blocking, Open, Your moves, Conflicts; the inbox writes, the A/B pair, Epics, Closed; Stats (with a port of the kit's
+  `stats.py --json`, `conformance/expected-stats.json`, agreeing with the kit on the live desk 2026-12-07).
 - **The kit is pinned at v0.1.344** (moved 2026-12-07 in the repository: `.claude/settings.json`, the port and
-  `conformance/expected.json` together). The seat itself still runs v0.1.255 until its holder runs the kit's
+  `conformance/expected.json` and `expected-stats.json` together). The seat itself still runs v0.1.255 until its holder runs the kit's
   move-to-tag (`sh <kit copy>/bin/py.sh <kit copy>/bin/move-to-tag.py v0.1.344`), which restarts the seat.
-- **The conformance expectation** (`conformance/expected.json`) is from the kit at v0.1.344. When the pin moves:
+- **The conformance expectations** (`conformance/expected.json`, `expected-stats.json`) are from the kit at v0.1.344. When the pin moves:
   `KIT=<kit checkout at the new tag> bun conformance/kit.ts`, then `bun test`; port whatever fails. CI regenerates it
   only where a `KIT_TOKEN` secret can read the kit's private repository; none is set, and CI says so with a warning.
 - **Sign in with GitHub** waits only on the App's client secret. The maintainer's App "fancy-desk" exists (App ID and

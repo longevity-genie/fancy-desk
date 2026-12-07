@@ -251,6 +251,38 @@ export const OPEN = [
   }),
   issue(54, "A routed question that also carries an inbox kind", `${a},S3,inbox:note`),
   issue(55, "Interview: the runner", "interview,repo:gamma,seat:runner,blocking", { body: "What the runner needs.", subs: 0 }),
+  // for the stats (stats.py --json): a sitting of three relayed answers marked took, one of a single answer, a Your
+  // move past its deadline a week and more, one with no deadline posted long ago, one with its asker exactly a week,
+  // a Term of 0 days (which the stats read as the desk's term)
+  issue(63, "Relayed in a sitting, recommended", `${a},S3`, {
+    comments: [C(BOT, "**Answer:** 1\n<!-- took:recommended -->\n\n<!-- from:desk-o/secretary -->", "2026-11-19T20:00:00Z")],
+  }),
+  issue(64, "Relayed in a sitting, other", `${b},S3`, {
+    comments: [C(BOT, "**Answer:** 2\n<!-- took:other -->\n\n<!-- from:desk-o/secretary -->", "2026-11-19T20:10:00Z")],
+  }),
+  issue(65, "Relayed in a sitting, recommended again", `${g},S3`, {
+    comments: [C(BOT, "**Answer:** 1\n<!-- took:recommended -->\n\n<!-- from:desk-o/secretary -->", "2026-11-19T20:20:00Z")],
+  }),
+  issue(66, "Relayed alone, a sitting too short", `${a},S4`, {
+    comments: [C(BOT, "**Answer:** 1\n<!-- took:recommended -->\n\n<!-- from:desk-o/secretary -->", "2026-11-19T22:00:00Z")],
+  }),
+  issue(67, "Your move, past its deadline", `${a},S3`, {
+    body: body({ deadline: "2026-11-05" }),
+    created: "2026-11-01T10:00:00Z",
+    comments: [
+      C("owner", "A: yes", "2026-11-02T10:00:00Z"),
+      C(BOT, "**Your move:** renew the domain.\n\n<!-- from:alpha/lead -->", "2026-11-02T11:00:00Z"),
+    ],
+  }),
+  issue(68, "Your move, no deadline, long standing", `${b},S3`, {
+    created: "2026-10-30T10:00:00Z",
+    comments: [
+      C("owner", "A: ok", "2026-10-31T10:00:00Z"),
+      C(BOT, "**Your move:** sign it.\n\n<!-- from:beta/lead -->", "2026-11-01T11:00:00Z"),
+    ],
+  }),
+  issue(69, "Asked back exactly a week ago", `${a},S4`, { comments: [C("owner", "which?", "2026-11-13T12:00:00Z")] }),
+  issue(70, "A Term of 0 days", `${b},S3`, { created: "2026-11-14T10:00:00Z", body: body({ extra: "**Term:** 0 days." }) }),
   issue(56, "The retro's third child, blocking", `${a},S2`, {
     body: body({ blocks: "the lead's next release waits on it" }),
     parent: { number: 40, state: "OPEN" },
@@ -271,6 +303,11 @@ export const OPEN = [
 );
 
 export const CLOSED = [
+  // first, so the stats' split must sort by count: one withdrawn moot before the answered ones
+  issue(59, "Withdrawn, moot", `${a},S4,closed:withdrawn`, {
+    comments: [C(BOT, "**Withdrawn:** moot: done elsewhere.\n\n<!-- from:alpha/lead -->", "2026-11-16T10:00:00Z")],
+    closedAt: "2026-11-16T10:10:00Z",
+  }),
   issue(30, "Closed, answered, stamped", `${a},S3,closed:answered`, {
     comments: [C("owner", "A: yes", "2026-11-14T10:00:00Z")],
     closedAt: "2026-11-14T10:30:00Z",
@@ -319,6 +356,16 @@ export const CLOSED = [
     closedAt: "2026-11-14T10:30:00Z",
     updated: "2026-11-15T10:00:00Z",
   }),
+  issue(60, "Withdrawn, then the withdrawal retracted", `${b},S3,closed:withdrawn`, {
+    comments: [
+      C(BOT, "**Withdrawn:** moot: wrong premise.\n\n<!-- from:beta/lead -->", "2026-11-16T10:00:00Z"),
+      C(BOT, "**Withdrawal retracted:** it still matters.\n\n<!-- from:beta/lead -->", "2026-11-16T12:00:00Z"),
+    ],
+    closedAt: "2026-11-16T10:10:00Z",
+    updated: "2026-11-16T12:00:00Z",
+  }),
+  issue(61, "Closed by hand", `${a},S4`, { closedAt: "2026-11-17T09:00:00Z" }),
+  issue(62, "Closed for a reason the kit does not name", `${g},S4,closed:superseded`, { closedAt: "2026-11-17T10:00:00Z" }),
 ];
 
 const PERSON = `[desk]

@@ -46,4 +46,4 @@ jobs:
         run: |
           uv python install 3.12
           KIT="$PWD/kit" bun conformance/kit.ts
-          git diff --exit-code -- conformance/expected.json conformance/expected.kit
+          git diff --exit-code -- conformance/expected.json conformance/expected-stats.json conformance/expected.kit

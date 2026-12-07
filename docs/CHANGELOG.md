@@ -4,6 +4,14 @@ Newest first.
 
 ## Unreleased
 
+- **Stats** (the question pages, a third slice): a port of the kit's `stats.py --json` (`src/lib/kit/stats.ts`), held
+  to the kit by the conformance test like the export (`conformance/expected-stats.json`, from the kit's own run on the
+  fixture, which grew the cases the stats turn on), and a Stats tab: how every question closed, each close reason the
+  kit names in its own colour and each other close listed with the line or label that closed it; what stands open,
+  the week's defaults and blocking questions, the next three, the last seven days, answers by hour, answered within a
+  day and the fatigue line. Unknown is said as unknown. Seen headless on the live desk, where the port agreed with the
+  kit's own stats field for field. The tab bar now lists the tabs from the one list the routes read.
+
 - Seen in a browser for the first time (headless, on the live desk, read only): every tab renders. Fixed from what it
   showed: a closed question no longer carries the stale chip, the epic kinds' counts are spaced from their names, an
   empty Epics tab no longer shows an empty epic's panel, and "1 comment" is singular.

@@ -17,7 +17,11 @@ person's answer in a colour of their own, and the answer box. **Epics** offers e
 plans and interviews even at none), a list of the open epics with how many of their questions are open of how many,
 the chosen epic's findings, and its open questions as cards; a blocking epic's label on Blocking opens it here
 (`#/t/epics/<n>`). **Closed** lists closed questions, the most recently changed first, 100 at a time, each with the
-answer box for a late answer; the project and seat filters hold across the pages read. **All** is every open question. Every tab works per
+answer box for a late answer; the project and seat filters hold across the pages read. **Stats** is the desk counted as
+the kit counts it (a port of its `stats.py --json`): how every question closed, each close reason in its own colour and
+each close the kit does not name listed with the line or label that closed it, what stands open, the week's defaults
+and blocking questions, the last seven days, your answers by hour, answered within a day, and the fatigue line.
+**All** is every open question. Every tab works per
 project too (`#/t/<tab>/p/<repo>`). Where the kit's reading could not be made, these pages say unknown and why, never
 empty.
 

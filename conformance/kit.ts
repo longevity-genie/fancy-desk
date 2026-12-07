@@ -46,6 +46,22 @@ try {
   writeFileSync(join(here, "expected.kit"), `v${version}\n`);
   console.log(`expected.json written from the kit v${version} (export.py exited ${run.status})`);
   if (run.stderr.trim()) console.log(`its stderr:\n${run.stderr.trim()}`);
+
+  // the desk's stats as JSON, on the same fixture at the same --now (classes/desk/stats.py --json)
+  const stats = spawnSync(python, [join(kit, "classes", "desk", "stats.py"), desk, "--now", NOW, "--json"], {
+    encoding: "utf8",
+    env: { ...process.env, FAKE_GH: gh, FORGE_GH: fake, XDG_STATE_HOME: join(tmp, "state-stats"), TZ: "UTC" },
+  });
+  if (stats.status !== 0 && stats.status !== 3) {
+    console.error(`stats.py exited ${stats.status}:\n${stats.stdout}\n${stats.stderr}`);
+    process.exit(1);
+  }
+  writeFileSync(
+    join(here, "expected-stats.json"),
+    JSON.stringify({ status: stats.status, doc: JSON.parse(stats.stdout) }, null, 2) + "\n",
+  );
+  console.log(`expected-stats.json written (stats.py exited ${stats.status})`);
+  if (stats.stderr.trim()) console.log(`its stderr:\n${stats.stderr.trim()}`);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

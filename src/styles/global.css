@@ -463,3 +463,26 @@
     .keys { display: none; }
   }
 }
+
+/* Stats (the kit's stats.py --json): each close reason in a colour of its own, the same on every page (D198) */
+@layer components {
+  .stats section { margin-block: var(--space-5); }
+  .stats h2 { font-size: 1.15rem; margin-block-end: var(--space-2); }
+  .stats h3 { font-size: 1rem; margin-block: var(--space-3) var(--space-1); }
+  .stats table.bars { border-collapse: collapse; width: 100%; max-width: 56rem; }
+  .stats table.bars th { text-align: start; font-weight: normal; padding: 2px var(--space-2) 2px 0; white-space: nowrap; width: 1%; }
+  .stats table.bars td.n { text-align: end; font-variant-numeric: tabular-nums; padding-inline-end: var(--space-2); width: 3rem; }
+  .stats table.bars td.track { width: auto; }
+  .stats .fill { display: block; height: 0.9rem; min-width: 2px; border-radius: 3px; background: var(--sev3-bar); }
+  .stats .fill[data-kind="you"] { background: var(--indigo-500); }
+  .stats .fill[data-kind="someone"] { background: var(--indigo-300); }
+  .stats .fill[data-kind="default"] { background: var(--grey-500); }
+  .stats .fill[data-kind="moot"] { background: var(--slate-600); }
+  .stats .fill[data-kind="elsewhere"] { background: var(--blue-500); }
+  .stats .fill[data-kind="withdrawn"] { background: var(--grey-700); }
+  .stats .fill[data-kind="retracted"] { background: var(--orange-500); }
+  .stats .fill[data-kind="hand"] { background: var(--pink-500); }
+  .stats table.days { border-collapse: collapse; }
+  .stats table.days th, .stats table.days td { padding: 2px var(--space-3) 2px 0; text-align: start; font-variant-numeric: tabular-nums; }
+  .stats ul.others { padding-inline-start: 1.2rem; }
+}

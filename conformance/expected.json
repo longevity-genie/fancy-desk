@@ -674,6 +674,62 @@
         "conflict": null
       },
       {
+        "number": 70,
+        "url": "https://forge.invalid/o/desk/issues/70",
+        "title": "A Term of 0 days",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing. **Deadline:** none.\n**Term:** 0 days.",
+        "options": [],
+        "answer_form": "one",
+        "default": "If nobody answers, nothing.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "nothing",
+          "deadline": "none",
+          "term": "0 days",
+          "asked": "2026-11-14T10:00:00Z",
+          "severity": "S3",
+          "tag": ""
+        },
+        "repo": "beta",
+        "seat": "lead",
+        "labels": [
+          "repo:beta",
+          "seat:lead",
+          "S3"
+        ],
+        "bucket": "waiting",
+        "category": "free",
+        "problem": "",
+        "priority": {
+          "p": 5,
+          "urgency": 3,
+          "set": "beta",
+          "position": 11
+        },
+        "asked": {
+          "at": "2026-11-14T10:00:00+00:00",
+          "ago": "6 days"
+        },
+        "due": "no deadline",
+        "deadline": null,
+        "blocked": false,
+        "term_ends": "2026-11-14T10:00:00+00:00",
+        "default_at": "2026-11-14T10:00:00+00:00",
+        "answer_day": "2026-11-14",
+        "answer_by": "2026-11-14T10:00:00+00:00",
+        "default_in_quiet_hours": false,
+        "answers": [],
+        "remarks": [],
+        "notice": null,
+        "changed": null,
+        "move": null,
+        "move_done": null,
+        "comments": [],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
         "number": 29,
         "url": "https://forge.invalid/o/desk/issues/29",
         "title": "A fresh development question, where the tag moves its P",
@@ -705,7 +761,7 @@
           "p": 5,
           "urgency": 3,
           "set": "beta",
-          "position": 11
+          "position": 12
         },
         "asked": {
           "at": "2026-11-19T10:00:00+00:00",
@@ -774,7 +830,7 @@
           "p": 2,
           "urgency": 1,
           "set": "alpha",
-          "position": 12
+          "position": 13
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -830,7 +886,7 @@
           "p": 2,
           "urgency": 1,
           "set": "alpha",
-          "position": 13
+          "position": 14
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -887,7 +943,7 @@
           "p": 3,
           "urgency": 3,
           "set": "alpha",
-          "position": 14
+          "position": 15
         },
         "asked": {
           "at": "2026-11-01T10:00:00+00:00",
@@ -953,7 +1009,7 @@
           "p": 3,
           "urgency": 3,
           "set": "alpha",
-          "position": 15
+          "position": 16
         },
         "asked": {
           "at": "2026-11-05T10:00:00+00:00",
@@ -1028,7 +1084,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 16
+          "position": 17
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1101,7 +1157,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 17
+          "position": 18
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1158,7 +1214,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 18
+          "position": 19
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1214,7 +1270,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 19
+          "position": 20
         },
         "asked": {
           "at": "2026-11-14T10:00:00+00:00",
@@ -1270,7 +1326,7 @@
           "p": 2,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 20
+          "position": 21
         },
         "asked": {
           "at": "2026-10-15T03:00:00+00:00",
@@ -1327,7 +1383,7 @@
           "p": 3,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 21
+          "position": 22
         },
         "asked": {
           "at": "2026-11-01T00:00:00+00:00",
@@ -1925,6 +1981,71 @@
         "conflict": null
       },
       {
+        "number": 69,
+        "url": "https://forge.invalid/o/desk/issues/69",
+        "title": "Asked back exactly a week ago",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing. **Deadline:** none.",
+        "options": [],
+        "answer_form": "one",
+        "default": "If nobody answers, nothing.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "nothing",
+          "deadline": "none",
+          "term": "",
+          "asked": "2026-11-10T10:00:00Z",
+          "severity": "S4",
+          "tag": ""
+        },
+        "repo": "alpha",
+        "seat": "lead",
+        "labels": [
+          "repo:alpha",
+          "seat:lead",
+          "S4"
+        ],
+        "bucket": "with its asker",
+        "category": "free",
+        "problem": "",
+        "priority": null,
+        "asked": {
+          "at": "2026-11-10T10:00:00+00:00",
+          "ago": "10 days"
+        },
+        "due": "no deadline",
+        "deadline": null,
+        "blocked": false,
+        "term_ends": "2026-12-10T10:00:00+00:00",
+        "default_at": "2026-12-10T10:00:00+00:00",
+        "answer_day": "2026-12-10",
+        "answer_by": "2026-12-10T10:00:00+00:00",
+        "default_in_quiet_hours": false,
+        "answers": [],
+        "remarks": [
+          {
+            "at": "2026-11-13T12:00:00+00:00",
+            "text": "which?"
+          }
+        ],
+        "notice": null,
+        "changed": null,
+        "move": null,
+        "move_done": null,
+        "comments": [
+          {
+            "created": "2026-11-13T12:00:00+00:00",
+            "edited": "2026-11-13T12:00:00+00:00",
+            "author": "owner",
+            "body": "which?",
+            "reads_as": "remark",
+            "from": ""
+          }
+        ],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
         "number": 13,
         "url": "https://forge.invalid/o/desk/issues/13",
         "title": "Your move",
@@ -2072,6 +2193,152 @@
             "body": "the asker posts **Done:** once it sees the call",
             "reads_as": "remark",
             "from": ""
+          }
+        ],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
+        "number": 67,
+        "url": "https://forge.invalid/o/desk/issues/67",
+        "title": "Your move, past its deadline",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing. **Deadline:** 2026-11-05.",
+        "options": [],
+        "answer_form": "one",
+        "default": "If nobody answers, nothing.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "nothing",
+          "deadline": "2026-11-05",
+          "term": "",
+          "asked": "2026-11-01T10:00:00Z",
+          "severity": "S3",
+          "tag": ""
+        },
+        "repo": "alpha",
+        "seat": "lead",
+        "labels": [
+          "repo:alpha",
+          "seat:lead",
+          "S3"
+        ],
+        "bucket": "your move",
+        "category": "free",
+        "problem": "",
+        "priority": null,
+        "asked": {
+          "at": "2026-11-01T10:00:00+00:00",
+          "ago": "2 weeks"
+        },
+        "due": "OVERDUE by 2 weeks",
+        "deadline": "2026-11-05",
+        "blocked": false,
+        "term_ends": "2026-12-01T10:00:00+00:00",
+        "default_at": null,
+        "answer_day": null,
+        "answer_by": null,
+        "default_in_quiet_hours": null,
+        "answers": [
+          {
+            "text": "yes",
+            "by": "owner"
+          }
+        ],
+        "remarks": [],
+        "notice": null,
+        "changed": "2026-11-02T10:00:00+00:00",
+        "move": "renew the domain",
+        "move_done": null,
+        "comments": [
+          {
+            "created": "2026-11-02T10:00:00+00:00",
+            "edited": "2026-11-02T10:00:00+00:00",
+            "author": "owner",
+            "body": "A: yes",
+            "reads_as": "answer",
+            "from": ""
+          },
+          {
+            "created": "2026-11-02T11:00:00+00:00",
+            "edited": "2026-11-02T11:00:00+00:00",
+            "author": "github-actions",
+            "body": "**Your move:** renew the domain.\n\n<!-- from:alpha/lead -->",
+            "reads_as": "your move",
+            "from": "alpha/lead"
+          }
+        ],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
+        "number": 68,
+        "url": "https://forge.invalid/o/desk/issues/68",
+        "title": "Your move, no deadline, long standing",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing. **Deadline:** none.",
+        "options": [],
+        "answer_form": "one",
+        "default": "If nobody answers, nothing.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "nothing",
+          "deadline": "none",
+          "term": "",
+          "asked": "2026-10-30T10:00:00Z",
+          "severity": "S3",
+          "tag": ""
+        },
+        "repo": "beta",
+        "seat": "lead",
+        "labels": [
+          "repo:beta",
+          "seat:lead",
+          "S3"
+        ],
+        "bucket": "your move",
+        "category": "free",
+        "problem": "",
+        "priority": null,
+        "asked": {
+          "at": "2026-10-30T10:00:00+00:00",
+          "ago": "3 weeks"
+        },
+        "due": "no deadline",
+        "deadline": null,
+        "blocked": false,
+        "term_ends": "2026-11-29T10:00:00+00:00",
+        "default_at": null,
+        "answer_day": null,
+        "answer_by": null,
+        "default_in_quiet_hours": null,
+        "answers": [
+          {
+            "text": "ok",
+            "by": "owner"
+          }
+        ],
+        "remarks": [],
+        "notice": null,
+        "changed": "2026-10-31T10:00:00+00:00",
+        "move": "sign it",
+        "move_done": null,
+        "comments": [
+          {
+            "created": "2026-10-31T10:00:00+00:00",
+            "edited": "2026-10-31T10:00:00+00:00",
+            "author": "owner",
+            "body": "A: ok",
+            "reads_as": "answer",
+            "from": ""
+          },
+          {
+            "created": "2026-11-01T11:00:00+00:00",
+            "edited": "2026-11-01T11:00:00+00:00",
+            "author": "github-actions",
+            "body": "**Your move:** sign it.\n\n<!-- from:beta/lead -->",
+            "reads_as": "your move",
+            "from": "beta/lead"
           }
         ],
         "with_secretary": [],
@@ -2636,6 +2903,266 @@
         "conflict": null
       },
       {
+        "number": 63,
+        "url": "https://forge.invalid/o/desk/issues/63",
+        "title": "Relayed in a sitting, recommended",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing. **Deadline:** none.",
+        "options": [],
+        "answer_form": "one",
+        "default": "If nobody answers, nothing.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "nothing",
+          "deadline": "none",
+          "term": "",
+          "asked": "2026-11-10T10:00:00Z",
+          "severity": "S3",
+          "tag": ""
+        },
+        "repo": "alpha",
+        "seat": "lead",
+        "labels": [
+          "repo:alpha",
+          "seat:lead",
+          "S3"
+        ],
+        "bucket": "settling",
+        "category": "free",
+        "problem": "",
+        "priority": null,
+        "asked": {
+          "at": "2026-11-10T10:00:00+00:00",
+          "ago": "10 days"
+        },
+        "due": "no deadline",
+        "deadline": null,
+        "blocked": false,
+        "term_ends": "2026-12-10T10:00:00+00:00",
+        "default_at": null,
+        "answer_day": null,
+        "answer_by": null,
+        "default_in_quiet_hours": null,
+        "answers": [
+          {
+            "text": "1",
+            "by": "owner"
+          }
+        ],
+        "remarks": [],
+        "notice": null,
+        "changed": "2026-11-19T20:00:00+00:00",
+        "move": null,
+        "move_done": null,
+        "comments": [
+          {
+            "created": "2026-11-19T20:00:00+00:00",
+            "edited": "2026-11-19T20:00:00+00:00",
+            "author": "github-actions",
+            "body": "**Answer:** 1\n<!-- took:recommended -->\n\n<!-- from:desk-o/secretary -->",
+            "reads_as": "answer",
+            "from": "desk-o/secretary"
+          }
+        ],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
+        "number": 64,
+        "url": "https://forge.invalid/o/desk/issues/64",
+        "title": "Relayed in a sitting, other",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing. **Deadline:** none.",
+        "options": [],
+        "answer_form": "one",
+        "default": "If nobody answers, nothing.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "nothing",
+          "deadline": "none",
+          "term": "",
+          "asked": "2026-11-10T10:00:00Z",
+          "severity": "S3",
+          "tag": ""
+        },
+        "repo": "beta",
+        "seat": "lead",
+        "labels": [
+          "repo:beta",
+          "seat:lead",
+          "S3"
+        ],
+        "bucket": "settling",
+        "category": "free",
+        "problem": "",
+        "priority": null,
+        "asked": {
+          "at": "2026-11-10T10:00:00+00:00",
+          "ago": "10 days"
+        },
+        "due": "no deadline",
+        "deadline": null,
+        "blocked": false,
+        "term_ends": "2026-12-10T10:00:00+00:00",
+        "default_at": null,
+        "answer_day": null,
+        "answer_by": null,
+        "default_in_quiet_hours": null,
+        "answers": [
+          {
+            "text": "2",
+            "by": "owner"
+          }
+        ],
+        "remarks": [],
+        "notice": null,
+        "changed": "2026-11-19T20:10:00+00:00",
+        "move": null,
+        "move_done": null,
+        "comments": [
+          {
+            "created": "2026-11-19T20:10:00+00:00",
+            "edited": "2026-11-19T20:10:00+00:00",
+            "author": "github-actions",
+            "body": "**Answer:** 2\n<!-- took:other -->\n\n<!-- from:desk-o/secretary -->",
+            "reads_as": "answer",
+            "from": "desk-o/secretary"
+          }
+        ],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
+        "number": 65,
+        "url": "https://forge.invalid/o/desk/issues/65",
+        "title": "Relayed in a sitting, recommended again",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing. **Deadline:** none.",
+        "options": [],
+        "answer_form": "one",
+        "default": "If nobody answers, nothing.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "nothing",
+          "deadline": "none",
+          "term": "",
+          "asked": "2026-11-10T10:00:00Z",
+          "severity": "S3",
+          "tag": ""
+        },
+        "repo": "gamma",
+        "seat": "runner",
+        "labels": [
+          "repo:gamma",
+          "seat:runner",
+          "S3"
+        ],
+        "bucket": "settling",
+        "category": "free",
+        "problem": "",
+        "priority": null,
+        "asked": {
+          "at": "2026-11-10T10:00:00+00:00",
+          "ago": "10 days"
+        },
+        "due": "no deadline",
+        "deadline": null,
+        "blocked": false,
+        "term_ends": "2026-12-10T10:00:00+00:00",
+        "default_at": null,
+        "answer_day": null,
+        "answer_by": null,
+        "default_in_quiet_hours": null,
+        "answers": [
+          {
+            "text": "1",
+            "by": "owner"
+          }
+        ],
+        "remarks": [],
+        "notice": null,
+        "changed": "2026-11-19T20:20:00+00:00",
+        "move": null,
+        "move_done": null,
+        "comments": [
+          {
+            "created": "2026-11-19T20:20:00+00:00",
+            "edited": "2026-11-19T20:20:00+00:00",
+            "author": "github-actions",
+            "body": "**Answer:** 1\n<!-- took:recommended -->\n\n<!-- from:desk-o/secretary -->",
+            "reads_as": "answer",
+            "from": "desk-o/secretary"
+          }
+        ],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
+        "number": 66,
+        "url": "https://forge.invalid/o/desk/issues/66",
+        "title": "Relayed alone, a sitting too short",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing. **Deadline:** none.",
+        "options": [],
+        "answer_form": "one",
+        "default": "If nobody answers, nothing.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "nothing",
+          "deadline": "none",
+          "term": "",
+          "asked": "2026-11-10T10:00:00Z",
+          "severity": "S4",
+          "tag": ""
+        },
+        "repo": "alpha",
+        "seat": "lead",
+        "labels": [
+          "repo:alpha",
+          "seat:lead",
+          "S4"
+        ],
+        "bucket": "settling",
+        "category": "free",
+        "problem": "",
+        "priority": null,
+        "asked": {
+          "at": "2026-11-10T10:00:00+00:00",
+          "ago": "10 days"
+        },
+        "due": "no deadline",
+        "deadline": null,
+        "blocked": false,
+        "term_ends": "2026-12-10T10:00:00+00:00",
+        "default_at": null,
+        "answer_day": null,
+        "answer_by": null,
+        "default_in_quiet_hours": null,
+        "answers": [
+          {
+            "text": "1",
+            "by": "owner"
+          }
+        ],
+        "remarks": [],
+        "notice": null,
+        "changed": "2026-11-19T22:00:00+00:00",
+        "move": null,
+        "move_done": null,
+        "comments": [
+          {
+            "created": "2026-11-19T22:00:00+00:00",
+            "edited": "2026-11-19T22:00:00+00:00",
+            "author": "github-actions",
+            "body": "**Answer:** 1\n<!-- took:recommended -->\n\n<!-- from:desk-o/secretary -->",
+            "reads_as": "answer",
+            "from": "desk-o/secretary"
+          }
+        ],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
         "number": 11,
         "url": "https://forge.invalid/o/desk/issues/11",
         "title": "Withdrawn",
@@ -3069,11 +3596,11 @@
       }
     ],
     "counts": {
-      "waiting": 18,
+      "waiting": 19,
       "unfinished": 3,
-      "with its asker": 3,
-      "your move": 2,
-      "settling": 7,
+      "with its asker": 4,
+      "your move": 4,
+      "settling": 11,
       "notice": 2,
       "contested": 1,
       "conflict": 1,
