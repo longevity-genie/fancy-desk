@@ -4,10 +4,10 @@
  * "Mark as done" may still be posted. The desk front specification's sections 7.1 to 7.5.
  */
 
-import { type IssueNode, toQuestion } from "./kit/forge";
+import { EPIC_KINDS, INBOX_LABEL, type IssueNode, toQuestion } from "./kit/forge";
 
 /** The question pages, as the hash names them (`#/t/<tab>`). */
-export const TABS = ["deadlines", "blocking", "open", "moves", "conflicts", "all"] as const;
+export const TABS = ["deadlines", "blocking", "open", "moves", "conflicts", "epics", "closed", "all"] as const;
 export type Tab = (typeof TABS)[number];
 
 /** What these pages read of one question of the kit's export. */
@@ -115,4 +115,46 @@ export function hueOf(name: string): number {
   let h = 0;
   for (const c of name.toLowerCase()) h = (h * 31 + c.codePointAt(0)!) % 360;
   return h;
+}
+
+/** What the Epics page reads of one epic of the kit's export (`epics[]`). */
+export interface KitEpic {
+  number: number;
+  kind: string;
+  state: string;
+  repo: string | null;
+  open: number;
+  total: number | null;
+  children: number[];
+  children_why: string;
+}
+
+/**
+ * The kinds the Epics page offers (7.3): each kind the desk's epics carry, read from the data, never a fixed list;
+ * and build plans and interviews even at zero, as the specification asks. Sorted, so the menu never reorders.
+ */
+export function epicKinds(epics: Pick<KitEpic, "kind">[]): string[] {
+  return [...new Set([...epics.map((e) => e.kind), "build", "interview"])].sort();
+}
+
+/** The open epics a kind (null: all) and a project (null: all) leave, oldest first as the export lists them. */
+export function epicsShown<E extends Pick<KitEpic, "kind" | "state" | "repo">>(epics: E[], kind: string | null, project: string | null): E[] {
+  return epics.filter((e) => e.state === "open" && (kind === null || e.kind === kind) && (project === null || e.repo === project));
+}
+
+/** How many of an epic's questions are open of how many: unknown, said so, where the forge did not count them. */
+export function epicCount(e: Pick<KitEpic, "open" | "total">): string {
+  return `${e.open} open of ${e.total === null ? "an unknown number" : e.total}`;
+}
+
+/**
+ * Whether a closed issue of the desk is a question for the Closed page (7.6): never an epic (any kind the kit reads,
+ * build plans and interviews too) and never an inbox submission (an issue labelled with an inbox kind and no
+ * question routing), as the kit's own reading keeps both apart.
+ */
+export function isClosedQuestion(labels: string[]): boolean {
+  if (labels.some((l) => EPIC_KINDS.includes(l))) return false;
+  const routed = labels.some((l) => l.startsWith("repo:") || l.startsWith("seat:"));
+  const inbox = labels.some((l) => l.startsWith("inbox:") && l !== INBOX_LABEL);
+  return routed || !inbox;
 }

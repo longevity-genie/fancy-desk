@@ -25,7 +25,10 @@ The state the seat's last holder left, for the next one.
   Closed, Stats) and the inbox writes, (b) only the fixes, (c) all of it, the organisation pages too. Default (a).
   Its fixes landed in 58c0b0c (collaborator answers, softened keys); its no-Contents App does not fit D4's port.
   Under its default, (a) is under way: the pin move and the port to v0.1.344 are done, and the first slice of the
-  question pages (Deadlines, Blocking, Open, Your moves, Conflicts) landed 2026-12-07; the rest is RM4 on the roadmap.
+  question pages (Deadlines, Blocking, Open, Your moves, Conflicts) landed 2026-12-07; the second (the inbox writes, the A/B pair, Epics, Closed) landed the same day; the rest is RM4 on the roadmap.
+  The inbox writes need the desk to carry the labels `inbox:pending`, `inbox:note`, `inbox:order` and `inbox:star`:
+  the page adds labels but cannot create them (a refused add is said on the card, and the entry still goes; an issue
+  opened with a label the desk lacks fails, and says so).
 
 - Done 2026-12-04: the adoption retro (kit #908), the first-seating report to the seat-builder. The picture is set (a lyrebird), drawn by Codex here: the kit draws only through Cursor, which this host lacks, but `codex exec` with its image tool draws one, then `watchdog.py avatar SEAT IMAGE --says TEXT` (TEXT at most 50 characters).
 

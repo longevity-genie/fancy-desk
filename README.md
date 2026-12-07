@@ -13,9 +13,21 @@ each blocks (Blocking's count is the kit's `blocking_count`, each blocking epic 
 cards). **Your moves** lists the steps you owe outside the desk, how long each has waited, and a **Mark as done**
 for the desk's owner, which reads the question again first and posts nothing if it was closed, withdrawn, or its move
 ended or changed meanwhile. **Conflicts** shows each conflict the secretary could not reconcile: its analysis, each
-person's answer in a colour of their own, and the answer box. **All** is every open question. Every tab works per
+person's answer in a colour of their own, and the answer box. **Epics** offers each kind the desk's epics carry (build
+plans and interviews even at none), a list of the open epics with how many of their questions are open of how many,
+the chosen epic's findings, and its open questions as cards; a blocking epic's label on Blocking opens it here
+(`#/t/epics/<n>`). **Closed** lists closed questions, the most recently changed first, 100 at a time, each with the
+answer box for a late answer; the project and seat filters hold across the pages read. **All** is every open question. Every tab works per
 project too (`#/t/<tab>/p/<repo>`). Where the kit's reading could not be made, these pages say unknown and why, never
 empty.
+
+What goes through the desk's secretary, over GitHub (the kit's inbox forms, under your own login): on an unfolded
+card, **ask for context** (the owner's), **a note** and **message the asker** (sent on verbatim to the seat that
+asked); on the bar, a **note to the secretary** about the desk and the **project order** (the owner's, checked against
+the desk's repositories first; an earlier order of yours still waiting is closed once the new one is open); above
+Blocking's and Open's cards while no filter is on, the kit's **A/B pair**, whose star (the owner's) says which matters
+more. A note or a star puts `inbox:pending` on the questions it holds first, as the kit asks; when that label cannot
+be added, the entry still goes and the page says so. Your bold `**Key:**` lines are softened in every one.
 
 What it shows besides: an **All** view, and a page per project (`#/p/<repo>`), each filterable by seat, severity and
 any label (`?seat=<seat>&sev=<1-4>&label=<label>`): a card's seat, severity and label chips are those filters, one

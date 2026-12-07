@@ -9,13 +9,29 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { writeFixture } from "../../conformance/fixture";
 import type { IssueNode } from "./kit/forge";
-import { deadlineDays, doneRefusal, dueDay, hueOf, localDate, nextDay, tabOf, type KitQuestion, whenLocal } from "./views";
+import {
+  deadlineDays,
+  doneRefusal,
+  dueDay,
+  epicCount,
+  epicKinds,
+  epicsShown,
+  hueOf,
+  isClosedQuestion,
+  type KitEpic,
+  localDate,
+  nextDay,
+  tabOf,
+  type KitQuestion,
+  whenLocal,
+} from "./views";
 
 const here = new URL(".", import.meta.url).pathname;
 const doc = (JSON.parse(readFileSync(join(here, "..", "..", "conformance", "expected.json"), "utf8")) as {
   doc: {
     desk: { owner: string; timezone: string; waking_day: string };
     questions: (KitQuestion & { move: string | null; due: string })[];
+    epics: KitEpic[];
   };
 }).doc;
 const tz = doc.desk.timezone;
@@ -152,5 +168,51 @@ describe("hueOf", () => {
     expect(hueOf("alice")).not.toBe(hueOf("bob"));
     expect(hueOf("x")).toBeGreaterThanOrEqual(0);
     expect(hueOf("x")).toBeLessThan(360);
+  });
+});
+
+describe("the Epics page", () => {
+  const epics = doc.epics;
+
+  test("every kind the data carries is offered, build and interview even at zero, never a kind that is not there besides", () => {
+    const kinds = epicKinds(epics);
+    for (const e of epics) expect(kinds).toContain(e.kind);
+    expect(kinds).toContain("build");
+    expect(kinds).toContain("interview");
+    expect(new Set(kinds)).toEqual(new Set([...epics.map((e) => e.kind), "build", "interview"]));
+    expect(epicKinds([])).toEqual(["build", "interview"]);
+  });
+
+  test("only open epics, of the kind and project chosen; All is every open one", () => {
+    const open = epics.filter((e) => e.state === "open");
+    expect(epicsShown(epics, null, null)).toEqual(open);
+    for (const k of epicKinds(epics)) {
+      expect(epicsShown(epics, k, null)).toEqual(open.filter((e) => e.kind === k));
+    }
+    for (const r of new Set(epics.map((e) => e.repo))) {
+      expect(epicsShown(epics, null, r)).toEqual(open.filter((e) => e.repo === r));
+    }
+    expect(epicsShown(epics, null, null).some((e) => e.state === "closed")).toBe(false);
+  });
+
+  test("a count the forge did not give is unknown, never zero", () => {
+    for (const e of epics) {
+      const said = epicCount(e);
+      expect(said.startsWith(`${e.open} open of `)).toBe(true);
+      expect(said.endsWith(e.total === null ? "an unknown number" : String(e.total))).toBe(true);
+    }
+    expect(epicCount({ open: 0, total: null })).not.toContain("0 open of 0");
+  });
+});
+
+describe("the Closed page", () => {
+  test("a question stays; an epic of any kind the kit reads, and an inbox submission, never do", () => {
+    expect(isClosedQuestion(["repo:alpha", "seat:lead", "S2"])).toBe(true);
+    expect(isClosedQuestion(["repo:alpha", "seat:lead", "inbox:pending"])).toBe(true);
+    expect(isClosedQuestion([])).toBe(true);
+    for (const kind of ["retro", "dream", "interview", "build"]) expect(isClosedQuestion(["repo:alpha", kind])).toBe(false);
+    for (const kind of ["inbox:star", "inbox:order", "inbox:note"]) expect(isClosedQuestion([kind])).toBe(false);
+    // a routed question carrying an inbox kind is misfiled, still a question (the kit lists it so)
+    expect(isClosedQuestion(["repo:alpha", "seat:lead", "inbox:note"])).toBe(true);
   });
 });

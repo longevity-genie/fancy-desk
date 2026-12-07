@@ -4,6 +4,20 @@ Newest first.
 
 ## Unreleased
 
+- The rest of the question pages, a second slice (desk #140's default, RM4): the **inbox writes** over GitHub, as the
+  kit's forge forms (a context request, a note and a message to the asking seat as tagged comments on the question; a
+  note on the desk, the project order and the A/B star as issues labelled `inbox:note`, `inbox:order`,
+  `inbox:star`), each held by its test to read back through the port's own inbox reader as a well-formed entry of its
+  kind (`src/lib/inbox-write.ts`). `inbox:pending` goes on each question an entry holds before it is posted, by the
+  port's own matcher; a label that fails is said and the entry still goes; an entry that fails takes its labels off
+  again. The owner's own instruments (context, order, star) are offered to anyone else disabled, with why. The A/B
+  pair shows above Blocking and Open, each its own category's, only while no filter is on. **Epics**: the kinds from
+  the data (build and interview even at zero), a left nav of open epics with open of total (unknown where the forge
+  did not count), the findings rendered above, the open children as cards; Blocking's epic labels open it.
+  **Closed**: closed questions from GitHub, 100 a page, with the late-answer box; the filters hold across pages.
+  Interview and build epics are no longer listed as questions on All (the page's own raw reading now takes every
+  kind the kit reads as an epic). Not seen in a browser.
+
 - The question pages, a first slice of the kit's desk front specification (desk #140's default): tabs for
   **Deadlines** (the home: today and tomorrow in the desk's time zone by the kit's `answer_day`, else the local date
   of `default_at`; a passed day is today's, marked past; the quiet hours' answer-by time shown; both days empty opens

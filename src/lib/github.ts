@@ -110,3 +110,51 @@ export async function whoAmI(token: string): Promise<string> {
   const user = (await res.json()) as { login: string };
   return user.login;
 }
+
+async function send(token: string, method: string, path: string, body: unknown): Promise<Response> {
+  const res = await fetch(`${API}${path}`, {
+    method,
+    headers: { ...headers(token), "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const why =
+      res.status === 403 || res.status === 404
+        ? "refused: this sign-in may not write issues (the App or token needs Issues: Read and write on the desk)"
+        : res.status === 422
+          ? "refused by GitHub as malformed (a label the desk lacks cannot be added by a sign-in that may not create labels)"
+          : `HTTP ${res.status}`;
+    throw new GitHubError(why, res.status, path);
+  }
+  return res;
+}
+
+/** Adds labels to an issue, as the signed-in person. */
+export async function addLabels(token: string, desk: string, issue: number, labels: string[]): Promise<void> {
+  await send(token, "POST", `/repos/${desk}/issues/${issue}/labels`, { labels });
+}
+
+/** Takes one label off an issue; one already gone is no failure. */
+export async function removeLabel(token: string, desk: string, issue: number, label: string): Promise<void> {
+  const path = `/repos/${desk}/issues/${issue}/labels/${encodeURIComponent(label)}`;
+  const res = await fetch(`${API}${path}`, { method: "DELETE", headers: headers(token) });
+  if (!res.ok && res.status !== 404) throw new GitHubError(`HTTP ${res.status}`, res.status, path);
+}
+
+/** Opens an issue on the desk as the signed-in person, with its labels; its number. */
+export async function createIssue(token: string, desk: string, title: string, body: string, labels: string[]): Promise<number> {
+  const res = await send(token, "POST", `/repos/${desk}/issues`, { title, body, labels });
+  return ((await res.json()) as { number: number }).number;
+}
+
+/** Closes an issue the person opened, as not planned, after a comment saying why. */
+export async function closeIssue(token: string, desk: string, issue: number, why: string): Promise<void> {
+  await postComment(token, desk, issue, why);
+  await send(token, "PATCH", `/repos/${desk}/issues/${issue}`, { state: "closed", state_reason: "not_planned" });
+}
+
+/** One page of the desk's closed issues, the most recently updated first (100 a page), pull requests included. */
+export async function closedIssues(token: string, desk: string, page: number): Promise<RawIssue[]> {
+  const res = await get(token, `/repos/${desk}/issues?state=closed&sort=updated&direction=desc&per_page=100&page=${page}`);
+  return (await res.json()) as RawIssue[];
+}

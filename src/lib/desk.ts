@@ -5,6 +5,8 @@
  * their severity label and then by age, and every view says that this is not the kit's order.
  */
 
+import { EPIC_KINDS } from "./kit/forge";
+
 /** An issue as GitHub's REST API returns it, reduced to what the front reads. */
 export interface RawIssue {
   number: number;
@@ -53,7 +55,8 @@ export interface RepoEntry {
   desk: boolean;
 }
 
-const EPIC_LABELS = new Set(["retro", "dream", "epic"]);
+/** The kinds the kit reads as an epic (forge.EPIC_KINDS: retro, dream, interview, build), and the older plain mark. */
+const EPIC_LABELS = new Set([...EPIC_KINDS, "epic"]);
 
 function labelNames(labels: RawIssue["labels"]): string[] {
   return labels

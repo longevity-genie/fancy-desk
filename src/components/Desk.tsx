@@ -14,14 +14,43 @@ import {
   type Question,
 } from "~/lib/desk";
 import { currentToken, finishLogin, forgetSession, loginOffered, startLogin } from "~/lib/auth";
-import { deskFile, GitHubError, issueComments, openIssues, postComment, type RawComment, whoAmI } from "~/lib/github";
+import {
+  addLabels,
+  closedIssues,
+  closeIssue,
+  createIssue,
+  deskFile,
+  GitHubError,
+  issueComments,
+  openIssues,
+  postComment,
+  type RawComment,
+  removeLabel,
+  whoAmI,
+} from "~/lib/github";
+import { type InboxWrite, sendInbox } from "~/lib/inbox-write";
+import { CardInbox, DeskInbox, type Leave, Pair, type Standing, type Trial } from "./Inbox";
 import { renderMarkdown } from "~/lib/markdown";
 import { Conflict, Move } from "./Panels";
 import { buildExport, type Option } from "~/lib/kit/export";
 import { fetchIssues, githubGraphQL, secretaryOf } from "~/lib/kit/forge";
 import { githubSource } from "~/lib/kit/github-source";
 import { HOME, parseHash, type Route, toHash } from "~/lib/route";
-import { deadlineDays, doneRefusal, type KitQuestion, localDate, nextDay, type Tab, tabOf, whenLocal } from "~/lib/views";
+import {
+  deadlineDays,
+  doneRefusal,
+  epicCount,
+  epicKinds,
+  epicsShown,
+  isClosedQuestion,
+  type KitEpic,
+  type KitQuestion,
+  localDate,
+  nextDay,
+  type Tab,
+  tabOf,
+  whenLocal,
+} from "~/lib/views";
 
 const KEY_TOKEN = "fancy-desk:token";
 const KEY_DESK = "fancy-desk:desk";
@@ -81,12 +110,31 @@ interface KitReading {
   /** every open blocking question plus each open blocking epic once; null when unknown */
   blockingCount: number | null;
   blockingEpics: BlockingEpic[];
+  /** every epic the export lists (open, and closed in the last 14 days), for the Epics page */
+  epics: (KitEpic & { url: string; title: string; body: string; seat: string | null })[];
+  /** the A/B pairs, one per category at most */
+  trials: Trial[];
+  /** the project order as the desk has it, and the person's orders still waiting with the secretary, by issue */
+  chain: string;
+  pendingOrders: { issue: number; from: string | null }[];
   /** the kit's exit status: 1 when a question is unfinished, misfiled or unranked */
   status: number;
   unknown: string | null;
 }
 
-const NO_KIT = { views: new Map(), formula: "", owner: null, tz: null, today: null, blockingCount: null, blockingEpics: [] };
+const NO_KIT = {
+  views: new Map(),
+  formula: "",
+  owner: null,
+  tz: null,
+  today: null,
+  blockingCount: null,
+  blockingEpics: [],
+  epics: [],
+  trials: [],
+  chain: "",
+  pendingOrders: [],
+};
 
 async function readKit(token: string, desk: string): Promise<KitReading> {
   try {
@@ -145,6 +193,15 @@ async function readKit(token: string, desk: string): Promise<KitReading> {
           kind: e["kind"] as string,
           repo: (e["repo"] as string) || null,
         })),
+      epics: epics as unknown as KitReading["epics"],
+      trials: (doc["trials"] as Trial[]) ?? [],
+      chain: (facts["order"] as { chain?: string } | undefined)?.chain ?? "",
+      pendingOrders: ((doc["inbox"] as { source: string; kind: string; url: string | null; from: string | null }[]) ?? [])
+        .filter((e) => e.source === "forge" && e.kind === "order" && e.url !== null)
+        .flatMap((e) => {
+          const m = /\/issues\/(\d+)$/.exec(e.url!);
+          return m ? [{ issue: Number(m[1]), from: e.from }] : [];
+        }),
       status,
       unknown: null,
     };
@@ -206,6 +263,8 @@ interface Loaded {
   reposKnown: boolean;
   /** The repo ids repos.toml registers; null when the desk has no readable repos.toml (unknown, not empty). */
   registered: Set<string> | null;
+  /** Every [repo.<id>] of repos.toml, the names a project order may use; null when it cannot be read. */
+  repoIds: Set<string> | null;
   at: Date;
 }
 
@@ -230,6 +289,7 @@ async function load(src: { token: string; desk: string }): Promise<Loaded> {
     login,
     kit,
     registered,
+    repoIds: reposText === null ? null : new Set(repos.map((r) => r.id)),
     projects,
     all,
     epics: projects.reduce((n, p) => n + p.epics, 0),
@@ -339,6 +399,10 @@ function Card(props: {
   /** the owner's Mark as done, posting **Done:** with any remarks; why it is not offered, for anyone else */
   done: (remarks: string) => Promise<void>;
   doneBlocked: string | null;
+  /** the requests that go through the secretary (src/components/Inbox.tsx), and whether the question is closed */
+  standing: Standing;
+  leave: Leave;
+  closed?: boolean;
 }) {
   const [open, setOpen] = createSignal(props.startOpen ?? false);
   let el!: HTMLElement;
@@ -529,6 +593,13 @@ function Card(props: {
           send={send}
           options={props.kit?.conflict?.options.length ? props.kit.conflict.options : (props.kit?.options ?? [])}
           perItem={props.kit?.answerForm === "items"}
+        />
+        <CardInbox
+          issue={props.q.number}
+          to={props.q.repo && props.q.seat ? `${props.q.repo}/${props.q.seat}` : null}
+          standing={props.standing}
+          leave={props.leave}
+          closed={props.closed ?? false}
         />
       </Show>
     </article>
@@ -730,6 +801,55 @@ export default function Desk() {
       return v !== undefined && tabOf(v) === t;
     });
   };
+  /** The open epics on the Epics page: the kind and the project chosen. */
+  const epicList = createMemo(() => {
+    const k = kit();
+    return k ? epicsShown(k.epics, route().kind, route().project) : [];
+  });
+  /** The epic open on the Epics page: the one the address names, else the first of the list. */
+  const epicOpen = createMemo(() => {
+    const list = epicList();
+    const n = route().epic;
+    return (n === null ? list[0] : (kit()?.epics.find((e) => e.number === n) ?? list[0])) ?? null;
+  });
+  /** The open epic's open questions, as cards, in the kit's order. */
+  const epicChildren = createMemo(() => {
+    const e = epicOpen();
+    if (!e) return [];
+    const kids = new Set(e.children);
+    return (loaded()?.all ?? []).filter((q) => kids.has(q.number));
+  });
+  // Closed questions, read from GitHub only while the Closed page is open, a page of 100 at a time.
+  const [closedPages, setClosedPages] = createSignal(1);
+  const [closed] = createResource(
+    () => (route().view === "all" && tab() === "closed" && src() !== null ? { s: src()!, pages: closedPages() } : false),
+    async ({ s, pages }) => {
+      const out: Question[] = [];
+      let more = true;
+      for (let page = 1; page <= pages && more; page++) {
+        const batch = await closedIssues(s.token, s.desk, page);
+        more = batch.length === 100;
+        for (const raw of batch) {
+          const q = toQuestion(raw);
+          if (q !== null && isClosedQuestion(q.labels)) out.push(q);
+        }
+      }
+      return { questions: out, more };
+    },
+  );
+  /** The closed questions the project and filters leave: the filter holds through every page read. */
+  const closedShown = createMemo(() => {
+    const c = closed.error ? undefined : closed();
+    if (!c) return [];
+    const r = route();
+    return c.questions.filter(
+      (q) =>
+        (r.project === null || (q.repo ?? MISFILED) === r.project) &&
+        (r.seat === null || q.seat === r.seat) &&
+        (r.sev === null || q.severity === r.sev) &&
+        (r.label === null || q.labels.includes(r.label)),
+    );
+  });
   const shown = createMemo(() => {
     const t = tab();
     if (t === "all") return base();
@@ -737,17 +857,21 @@ export default function Desk() {
       const d = days();
       return d ? [...d.today, ...d.tomorrow] : [];
     }
+    if (t === "epics") return epicChildren();
+    if (t === "closed") return closedShown();
     return onTab(t);
   });
   /** A tab's count in the menu: Blocking's is the kit's blocking_count (each blocking epic once) unless filtered. */
   const count = (t: Tab): string => {
     if (!loaded()) return "…";
     if (t === "all") return String(base().length);
+    if (t === "closed") return closed() && !closed.error ? `${closedShown().length}${closed()!.more ? "+" : ""}` : "";
     if (!kit()) return "?";
     if (t === "deadlines") {
       const d = days();
       return d ? String(d.today.length) : "?";
     }
+    if (t === "epics") return String(epicsShown(kit()!.epics, null, route().project).length);
     if (t === "blocking" && !filtered()) return kit()!.blockingCount === null ? "?" : String(kit()!.blockingCount);
     return String(onTab(t).length);
   };
@@ -757,16 +881,54 @@ export default function Desk() {
     open: "Open",
     moves: "Your moves",
     conflicts: "Conflicts",
+    epics: "Epics",
+    closed: "Closed",
     all: "All",
   };
-  const epicsShown = () => {
+  const blockingEpicsShown = () => {
     const k = kit();
     if (!k || tab() !== "blocking") return [];
     const p = route().project;
     return k.blockingEpics.filter((e) => p === null || e.repo === p);
   };
+  /** The tab's A/B pair (7.2): Blocking's or Open's own category, only while no filter is on. */
+  const pair = (): Trial | null => {
+    const k = kit();
+    const t = tab();
+    if (!k || filtered() || (t !== "blocking" && t !== "open")) return null;
+    return k.trials.find((p) => p.category === (t === "blocking" ? "blocking" : "free")) ?? null;
+  };
+  const standing = (): Standing => {
+    const d = loaded();
+    const owner = d?.kit.owner ?? null;
+    return { owner, isOwner: d && owner ? d.login.toLowerCase() === owner.toLowerCase() : null };
+  };
+  /** Leaves an entry for the secretary as the signed-in person (src/lib/inbox-write.ts), then reads the desk again. */
+  const leave: Leave = async (w: InboxWrite, replaces: number[] = []) => {
+    const s = src();
+    if (s === null) throw new Error("not signed in");
+    const sent = await sendInbox(
+      {
+        addLabel: (n) => addLabels(s.token, s.desk, n, ["inbox:pending"]),
+        removeLabel: (n) => removeLabel(s.token, s.desk, n, "inbox:pending"),
+        comment: (n, body) => postComment(s.token, s.desk, n, body),
+        open: (title, body, label) => createIssue(s.token, s.desk, title, body, [label]),
+        close: (n, why) => closeIssue(s.token, s.desk, n, why),
+      },
+      w,
+      replaces,
+    );
+    void refetch();
+    return sent;
+  };
+  /** The person's own orders still waiting with the secretary: a new one replaces them. */
+  const pendingOrders = () => {
+    const d = loaded();
+    if (!d) return [];
+    return d.kit.pendingOrders.filter((o) => o.from !== null && o.from.toLowerCase() === d.login.toLowerCase()).map((o) => o.issue);
+  };
   /** One question's card, at index I of the page's list (j/k walk it). */
-  const card = (q: Question, i: number, extra: { lead?: JSX.Element; startOpen?: boolean } = {}) => (
+  const card = (q: Question, i: number, extra: { lead?: JSX.Element; startOpen?: boolean; closed?: boolean } = {}) => (
     <Card
       q={q}
       kit={loaded()?.kit.views.get(q.number)}
@@ -789,6 +951,8 @@ export default function Desk() {
         return postComment(s.token, s.desk, issue, body);
       }}
       doneBlocked={doneBlocked()}
+      standing={standing()}
+      leave={leave}
       done={async (remarks) => {
         const s = src();
         const v = loaded()?.kit.views.get(q.number);
@@ -880,7 +1044,7 @@ export default function Desk() {
             </span>
           </div>
           <nav class="tabs" aria-label="Questions">
-            <For each={["deadlines", "blocking", "open", "moves", "conflicts", "all"] as Tab[]}>
+            <For each={["deadlines", "blocking", "open", "moves", "conflicts", "epics", "closed", "all"] as Tab[]}>
               {(t) => (
                 <a
                   classList={{
@@ -894,6 +1058,17 @@ export default function Desk() {
               )}
             </For>
           </nav>
+          <Show when={route().view === "all" && loaded()}>
+            {(d) => (
+              <DeskInbox
+                standing={standing()}
+                leave={leave}
+                chain={d().kit.chain}
+                known={d().repoIds}
+                pendingOrders={pendingOrders}
+              />
+            )}
+          </Show>
           <Show when={project()?.note}>{(note) => <p class="note">{note()}</p>}</Show>
           <Show when={route().view === "all" && seats().length > 0}>
             <nav class="seats">
@@ -1105,32 +1280,115 @@ export default function Desk() {
           <Show when={route().project !== null && loaded() && project() === null}>
             <ErrorBox title="No such project" error={`This desk has no project ${route().project}.`} />
           </Show>
-          <Show when={loaded() && !kit() && tab() !== "all"}>
+          <Show when={loaded() && !kit() && tab() !== "all" && tab() !== "closed"}>
             <p class="kitunknown unknownpage">
               Unknown: this page is read from the kit's reading of the desk, which could not be made (
               {loaded()!.kit.unknown}). Nothing here is shown as empty; the <a href={link({ tab: "all" })}>All</a> page
               lists every open question.
             </p>
           </Show>
-          <Show when={epicsShown().length > 0}>
+          <Show when={blockingEpicsShown().length > 0}>
             <p class="epiclabels">
               Blocking epics:{" "}
-              <For each={epicsShown()}>
+              <For each={blockingEpicsShown()}>
                 {(e) => (
-                  <a class="chip epic" href={e.url} target="_blank" rel="noopener" title={e.title}>
+                  <a class="chip epic" href={toHash({ ...route(), tab: "epics", epic: e.number, kind: null })} title={e.title}>
                     {e.kind} #{e.number}: {e.title}
                   </a>
                 )}
               </For>
             </p>
           </Show>
+          <Show when={pair()}>
+            {(p) => (
+              <Pair
+                trial={p()}
+                title={(n) => loaded()?.all.find((q) => q.number === n)?.title ?? ""}
+                standing={standing()}
+                leave={leave}
+              />
+            )}
+          </Show>
+          <Show when={tab() === "epics" && kit()}>
+            {(k) => (
+              <div class="epics">
+                <nav class="seats kinds">
+                  <a classList={{ on: route().kind === null }} href={link({ kind: null, epic: null })}>
+                    all kinds
+                  </a>
+                  <For each={epicKinds(k().epics)}>
+                    {(kind) => (
+                      <a classList={{ on: route().kind === kind }} href={link({ kind, epic: null })}>
+                        {kind} <span class="count">{epicsShown(k().epics, kind, route().project).length}</span>
+                      </a>
+                    )}
+                  </For>
+                </nav>
+                <div class="epicpage">
+                  <nav class="epicnav" aria-label="Open epics">
+                    <For each={epicList()} fallback={<p>No open epic here.</p>}>
+                      {(e) => (
+                        <a classList={{ on: epicOpen()?.number === e.number }} href={link({ epic: e.number })} title={e.children_why || undefined}>
+                          <span class="ekind">{e.kind}</span> #{e.number} {e.title}
+                          <span class="ecount">{epicCount(e)}</span>
+                        </a>
+                      )}
+                    </For>
+                  </nav>
+                  <Show when={epicOpen()}>
+                    {(e) => (
+                      <article class="findings">
+                        <h2>
+                          {e().kind} #{e().number}: {e().title}{" "}
+                          <a class="gh" href={e().url} target="_blank" rel="noopener">
+                            on GitHub
+                          </a>
+                        </h2>
+                        <p class="caveat">
+                          {e().repo ?? MISFILED}
+                          {e().seat ? ` · ${e().seat}` : ""} · {epicCount(e())}
+                          <Show when={e().state === "closed"}> · closed</Show>
+                          <Show when={e().children_why}> · {e().children_why}</Show>
+                        </p>
+                        <div class="body md" innerHTML={renderMarkdown(e().body)} />
+                      </article>
+                    )}
+                  </Show>
+                </div>
+              </div>
+            )}
+          </Show>
+          <Show when={tab() === "closed"}>
+            <p class="caveat">
+              Closed questions, the most recently changed first. A late answer here changes the decision: the kit hands
+              it to the asker (the owner's at once, anyone else's after the owner's objection window).
+            </p>
+            <Show when={closed.loading}>
+              <p class="loading">Reading the closed questions…</p>
+            </Show>
+            <Show when={closed.error}>
+              <ErrorBox title="Could not read the closed questions" error={closed.error} />
+            </Show>
+          </Show>
           <Show
             when={tab() === "deadlines" && days()}
             fallback={
               <section class="cards">
-                <For each={shown()} fallback={<Show when={loaded() && (kit() || tab() === "all")}><p>Nothing here.</p></Show>}>
-                  {(q, i) => card(q, i(), { startOpen: tab() === "conflicts" })}
+                <For
+                  each={shown()}
+                  fallback={
+                    <Show when={loaded() && (kit() || tab() === "all") && !(tab() === "closed" && closed.loading)}>
+                      <p>{tab() === "epics" ? "No open question under this epic." : "Nothing here."}</p>
+                    </Show>
+                  }
+                >
+                  {(q, i) => card(q, i(), { startOpen: tab() === "conflicts", closed: tab() === "closed" })}
                 </For>
+                <Show when={tab() === "closed" && closed() && !closed.error && closed()!.more}>
+                  <button class="secondary" disabled={closed.loading} onClick={() => setClosedPages(closedPages() + 1)}>
+                    Read 100 more
+                  </button>
+                </Show>
               </section>
             }
           >

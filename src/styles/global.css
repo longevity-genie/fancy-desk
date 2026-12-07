@@ -360,6 +360,42 @@
   .default .stands { font-size: var(--fs-xs); }
   .optdefault { color: var(--color-text-muted); font-weight: var(--fw-semibold); }
 
+  /* What the page leaves for the secretary: the card's and the bar's forms, the A/B pair (src/components/Inbox.tsx). */
+  .cardinbox, .deskinbox { margin-top: var(--space-3); font-size: var(--fs-xs); color: var(--color-text-muted); cursor: auto; }
+  .cardinbox > span { margin-right: var(--space-2); font-weight: var(--fw-heavy); }
+  .cardinbox .link, .deskinbox .link { margin-right: var(--space-2); }
+  .deskinbox { margin: 0 0 var(--space-3); }
+  .inboxform { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+  .inboxform textarea {
+    flex: 1 1 16rem; min-height: 2.5rem; padding: var(--space-2) var(--space-3);
+    border: 2px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface);
+    font: inherit; color: var(--color-text);
+  }
+  .inboxform p, .pair p { flex-basis: 100%; margin: 0; }
+  .sent { color: var(--color-link); font-weight: var(--fw-bold); }
+  .refused, .blocked { color: var(--sev1-ink); font-weight: var(--fw-bold); }
+  .blocked { color: var(--color-text-muted); }
+  .pair {
+    margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm); background: var(--color-surface-sunken); font-size: var(--fs-sm);
+  }
+  .pairrow { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+  .pairrow button.secondary { flex: 1 1 14rem; text-align: left; }
+
+  /* Epics: the kinds, a left nav of open epics, the open epic's findings above its questions (7.3). */
+  .epicpage { display: grid; grid-template-columns: minmax(12rem, 18rem) 1fr; gap: var(--space-4); margin-bottom: var(--space-4); }
+  .epicnav { display: flex; flex-direction: column; gap: var(--space-1); }
+  .epicnav a {
+    display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm);
+    color: var(--color-text); text-decoration: none; font-size: var(--fs-sm); font-weight: var(--fw-bold);
+  }
+  .epicnav a.on { background: var(--color-selection); }
+  .epicnav .ekind { color: var(--color-text-muted); font-size: var(--fs-xs); text-transform: uppercase; }
+  .epicnav .ecount { display: block; color: var(--color-text-muted); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+  .findings { padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--color-surface); box-shadow: var(--shadow-xs); }
+  .findings h2 .gh { font-size: var(--fs-xs); margin-left: var(--space-2); }
+  @media (max-width: 720px) { .epicpage { grid-template-columns: 1fr; } }
+
   .move {
     margin-top: var(--space-3); padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-sm); background: color-mix(in srgb, var(--sev3-bar) 14%, var(--color-surface));

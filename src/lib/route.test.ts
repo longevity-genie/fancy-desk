@@ -58,3 +58,20 @@ describe("the question pages", () => {
     expect(parseHash("#/p/mitoage")).toEqual({ ...HOME, project: "mitoage", tab: null });
   });
 });
+
+describe("Epics and Closed", () => {
+  test("an epic and a kind round-trip on Epics, and only there", () => {
+    const routes: Route[] = [
+      { ...HOME, tab: "epics" },
+      { ...HOME, tab: "epics", epic: 40 },
+      { ...HOME, tab: "epics", epic: 40, kind: "retro", project: "alpha" },
+      { ...HOME, tab: "epics", kind: "build" },
+      { ...HOME, tab: "closed", project: "alpha" },
+    ];
+    for (const r of routes) expect(parseHash(toHash(r))).toEqual(r);
+    expect(parseHash("#/t/epics/40")).toEqual({ ...HOME, tab: "epics", epic: 40 });
+    expect(parseHash("#/t/blocking/40")).toEqual(HOME);
+    expect(parseHash("#/t/open?kind=retro")).toEqual({ ...HOME, tab: "open" });
+    expect(toHash({ ...HOME, tab: "open", epic: 3, kind: "x" })).toBe("#/t/open");
+  });
+});

@@ -206,3 +206,12 @@ describe("hygiene", () => {
     expect(kinds.map((k) => k.kind)).not.toContain("a repo: label repos.toml does not register");
   });
 });
+
+describe("epics", () => {
+  test("every kind the kit reads as an epic is no question, an interview and a build plan too", () => {
+    for (const kind of ["retro", "dream", "interview", "build", "epic"]) {
+      expect(toQuestion(issue(1, ["repo:a", kind], "2026-01-01T00:00:00Z"))!.epic).toBe(true);
+    }
+    expect(toQuestion(issue(1, ["repo:a", "seat:lead"], "2026-01-01T00:00:00Z"))!.epic).toBe(false);
+  });
+});

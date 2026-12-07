@@ -1,8 +1,9 @@
 /**
  * The page's one address. Views: `#/` (the home: Deadlines, or Blocking when both its days are empty), `#/t/<tab>` (a
- * question page: deadlines, blocking, open, moves, conflicts, all), `#/t/<tab>/p/<project>`, `#/p/<project>` (the
+ * question page: deadlines, blocking, open, moves, conflicts, epics, closed, all), `#/t/<tab>/p/<project>`, `#/p/<project>` (the
  * home, of one project), `#/seats`, `#/health`; the question views take an ordinary query string for the filters
- * (`?seat=<seat>&sev=<1-4>&label=<label>`). Older links (`#/p/x?seat=y`) parse unchanged.
+ * (`?seat=<seat>&sev=<1-4>&label=<label>`); Epics also takes an epic, `#/t/epics/<n>`, and a kind,
+ * `?kind=retro`. Older links (`#/p/x?seat=y`) parse unchanged.
  */
 
 import { type Tab, TABS } from "./views";
@@ -17,27 +18,35 @@ export interface Route {
   sev: number | null;
   /** A label name, matched whole (`seat:lead`, `tag:production`, or a plain one). */
   label: string | null;
+  /** On Epics: the epic open in the page (`#/t/epics/<n>`), and the kind chosen (`?kind=`), null for All. */
+  epic: number | null;
+  kind: string | null;
 }
 
-export const HOME: Route = { view: "all", tab: null, project: null, seat: null, sev: null, label: null };
+export const HOME: Route = { view: "all", tab: null, project: null, seat: null, sev: null, label: null, epic: null, kind: null };
 
 const TAB_RE = TABS.join("|");
-const HASH = new RegExp(`^#\\/(?:(seats|health)|t\\/(${TAB_RE})(?:\\/p\\/([^?/][^?]*))?|p\\/([^?]+))?(?:\\?(.*))?$`);
+const HASH = new RegExp(`^#\\/(?:(seats|health)|t\\/(${TAB_RE})(?:\\/([1-9]\\d*))?(?:\\/p\\/([^?/][^?]*))?|p\\/([^?]+))?(?:\\?(.*))?$`);
 
 export function parseHash(hash: string): Route {
   const m = HASH.exec(hash);
   if (!m) return HOME;
   if (m[1]) return { ...HOME, view: m[1] as "seats" | "health" };
-  const q = new URLSearchParams(m[5] ?? "");
+  const q = new URLSearchParams(m[6] ?? "");
   const sev = q.get("sev");
-  const project = m[3] ?? m[4];
+  const project = m[4] ?? m[5];
+  const tab = (m[2] as Tab | undefined) ?? null;
+  // an epic number belongs to Epics alone; on any other tab the address is malformed, so home
+  if (m[3] && tab !== "epics") return HOME;
   return {
     view: "all",
-    tab: (m[2] as Tab | undefined) ?? null,
+    tab,
     project: project ? decodeURIComponent(project) : null,
     seat: q.get("seat"),
     sev: sev !== null && /^[1-4]$/.test(sev) ? Number(sev) : null,
     label: q.get("label"),
+    epic: m[3] ? Number(m[3]) : null,
+    kind: tab === "epics" ? q.get("kind") : null,
   };
 }
 
@@ -47,8 +56,10 @@ export function toHash(r: Route): string {
   if (r.seat !== null) q.set("seat", r.seat);
   if (r.sev !== null) q.set("sev", String(r.sev));
   if (r.label !== null) q.set("label", r.label);
+  if (r.tab === "epics" && r.kind !== null) q.set("kind", r.kind);
   const qs = q.toString();
   const p = r.project === null ? "" : `p/${encodeURIComponent(r.project)}`;
-  const path = r.tab === null ? `#/${p}` : `#/t/${r.tab}${p ? `/${p}` : ""}`;
+  const epic = r.tab === "epics" && r.epic !== null ? `/${r.epic}` : "";
+  const path = r.tab === null ? `#/${p}` : `#/t/${r.tab}${epic}${p ? `/${p}` : ""}`;
   return path + (qs === "" ? "" : `?${qs}`);
 }
