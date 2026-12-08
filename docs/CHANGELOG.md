@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- The kit's pin moves from v0.1.344 to v0.1.346. Its desk reading did not change: the export and stats it prints for the
+  conformance fixture are the same bytes, so only `conformance/expected.kit` moves. The spec's changes (what a member
+  of another access group sees, an unrecorded relation left off the graph) touch the organisation pages, which this
+  front does not build.
 - **The question pages, a fourth slice** (RM4's rest, but the live write test): **Conflicts** laid out as an epic's
   page, the conflicts on a left nav and the open one beside them (`#/t/conflicts/<n>`); **Closed**'s chips, hiding a
   kind of close as the kit's stats read it (the stats port, read for Closed too) or the stamped ones, remembered per
