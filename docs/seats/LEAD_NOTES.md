@@ -23,6 +23,10 @@ The state the seat's last holder left, for the next one.
 
 ## To do (unattended unless the maintainer is present and asks)
 
+- **Decisions backfill (kit D267, v0.1.351):** once this seat runs v0.1.351 or later, run the kit's
+  `rules/DECISIONS_BACKFILL.md` over this seat's past sessions, one week a night, oldest first, as night work. Until then,
+  each decision the maintainer makes goes into `docs/DECISIONS.md` as it is made (D1 to D7 are there).
+
 - **Asked of the maintainer 2026-12-07, desk #140:** how far to take the page toward the kit's desk front specification
   (`docs/DESK_FRONT_SPEC.md` at kit commit a217fef3, relayed by the desk's secretary; not committed here, the kit is
   private): (a) move the pin and add the question pages (Deadlines, Blocking/Open, Your moves, Conflicts, Epics,
