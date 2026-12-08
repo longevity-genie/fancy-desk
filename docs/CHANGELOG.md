@@ -4,7 +4,8 @@ Newest first.
 
 ## Unreleased
 
-- The kit's pin moves from v0.1.344 to v0.1.346. Its desk reading did not change: the export and stats it prints for the
+- The kit's pin moves from v0.1.344 to v0.1.347 (v0.1.346, then v0.1.347, whose one desk change is to `items.py`, which the
+  front does not port). Its desk reading did not change: the export and stats it prints for the
   conformance fixture are the same bytes, so only `conformance/expected.kit` moves. The spec's changes (what a member
   of another access group sees, an unrecorded relation left off the graph) touch the organisation pages, which this
   front does not build.
