@@ -181,7 +181,7 @@ bunx wrangler secret put GITHUB_CLIENT_SECRET --name fancy-desk-auth
 | --- | --- |
 | `bun install` | install dependencies |
 | `bun run dev` | dev server, http://localhost:4321, in the background; again replaces it (`bunx astro dev stop` stops it) |
-| `bun run build` | build the static site into `dist/` |
+| `bun run build` | build the static site into `dist/`, under Bun's runtime whatever the host's Node |
 | `bun run preview` | serve `dist/` locally |
 | `bun run check` | type-check |
 | `bun test` | unit tests |

@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `bun run dev`, `build` and `preview` run Astro under Bun's runtime (`bunx --bun astro ...`), so a host whose Node is
+  older than Astro accepts builds all the same.
 - Closed has a search box (the kit's desk front spec, 7.6): every word must match, case ignored; a number, with or
   without `#`, matches the question's number or a title word; it narrows together with the chips and the filters.
   Checked by its tests and the build only, not yet on the live desk.

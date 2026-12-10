@@ -133,7 +133,7 @@ Runs on Bun (`pixi global install bun` where it is missing).
 | --- | --- |
 | `bun install` | install dependencies |
 | `bun run dev` | dev server, http://localhost:4321, in the background; again replaces it (`bunx astro dev stop` stops it) |
-| `bun run build` | build the static site into `dist/` (`SITE_URL`, `BASE_PATH` from the environment) |
+| `bun run build` | build the static site into `dist/` (`SITE_URL`, `BASE_PATH` from the environment), under Bun's runtime whatever the host's Node |
 | `bun run preview` | serve `dist/` locally |
 | `bun run check` | type-check `.ts` and `.tsx` |
 | `bun test` | unit tests |

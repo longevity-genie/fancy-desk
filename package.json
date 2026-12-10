@@ -16,9 +16,9 @@
     "solid-js": "^1.9.19"
   },
   "scripts": {
-    "dev": "astro dev --force",
-    "build": "astro build",
-    "preview": "astro preview",
+    "dev": "bunx --bun astro dev --force",
+    "build": "bunx --bun astro build",
+    "preview": "bunx --bun astro preview",
     "check": "tsc --noEmit",
     "auth": "bun auth/exchange.ts"
   }
