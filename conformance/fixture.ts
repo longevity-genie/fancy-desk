@@ -447,12 +447,13 @@ desk = true
 path = "../org-desk"
 `;
 
-/** order.toml's history, oldest first: (chain, revisited, committer date). */
+/** order.toml's history, oldest first: (chain, revisited, committer date). No date in UTC: git from 2.4x writes a UTC
+ * committer date as `Z` in `%cI`, older git as `+00:00`, and the kit passes it on as written; an offset reads alike on both. */
 const ORDERS: [string, string, string][] = [
-  ["alpha < beta", "2026-11-01", "2026-11-01T12:00:00+00:00"],
+  ["alpha < beta", "2026-11-01", "2026-11-01T13:00:00+01:00"],
   ["beta > alpha", "2026-11-02", "2026-11-02T12:00:00+01:00"],
-  ["alpha = gamma < beta", "2026-11-09", "2026-11-09T12:00:00+00:00"],
-  ["alpha < beta", "2026-11-16", "2026-11-16T12:00:00+00:00"],
+  ["alpha = gamma < beta", "2026-11-09", "2026-11-09T14:00:00+02:00"],
+  ["alpha < beta", "2026-11-16", "2026-11-16T07:00:00-05:00"],
 ];
 
 const TRIAL = [

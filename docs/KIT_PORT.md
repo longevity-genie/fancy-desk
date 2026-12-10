@@ -39,6 +39,9 @@ late answers, the epics, the trial's pairs, the stamps, the relayed context, the
 - **The order's history comes from GitHub's commit list.** The kit runs `git log` over its clone. The commits and
   their order are the same, but GitHub gives a committer's time in UTC (`…Z`), where git's `%cI` keeps the
   committer's own offset.
+  Git itself differs: from about 2.47 it writes a UTC committer date as `Z` in `%cI`, before that as `+00:00`, and the
+  kit passes the string on. The fixture's history therefore carries no UTC date, so the expectation does not depend on
+  the git that made it.
 - **Text handling.** JavaScript's `\w`, `\d` and `\b` are ASCII where Python's are Unicode. A field name or option
   number written with non-ASCII digits or letters could read differently. Nothing the kit writes uses them.
 - **A sum of floats follows Python 3.12.** From 3.12, Python's `sum()` of floats is compensated (Neumaier), and the

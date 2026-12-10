@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- The conformance fixture's order history no longer dates a commit in UTC: newer git writes such a date as `Z`, older
+  git as `+00:00`, and the kit passes it on, so the test failed on a machine with an older git than the one that wrote
+  the expectation. Same instants, other offsets.
 - The kit's pin moves from v0.1.347 to v0.1.356, and the port with it. The desk protocol gained `**Answer retracted:**`
   (kit #1051): the desk's secretary, or the seat that relayed the standing answer, takes the person's answer back, and
   the question is open again; a retraction from anyone else is not read. The port reads it the kit's way: the answers
