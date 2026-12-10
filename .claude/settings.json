@@ -1,4 +1,10 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(journalctl -u *)",
+      "Bash(systemctl --user list-units *)"
+    ]
+  },
   "enabledPlugins": {
     "seats@agent-seat-blueprints": true
   },
