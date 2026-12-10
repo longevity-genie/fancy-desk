@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- Closed has a search box (the kit's desk front spec, 7.6): every word must match, case ignored; a number, with or
+  without `#`, matches the question's number or a title word; it narrows together with the chips and the filters.
+  Checked by its tests and the build only, not yet on the live desk.
 - The conformance fixture's order history no longer dates a commit in UTC: newer git writes such a date as `Z`, older
   git as `+00:00`, and the kit passes it on, so the test failed on a machine with an older git than the one that wrote
   the expectation. Same instants, other offsets.

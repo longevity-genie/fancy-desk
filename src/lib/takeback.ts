@@ -86,3 +86,21 @@ export function chipsLeave<Q extends { number: number }>(
     return k === null || !hidden.has(k);
   });
 }
+
+/**
+ * The closed questions a search leaves (7.6's search box): every word of TEXT must match, case ignored. A word of
+ * digits, with or without a leading `#`, matches the question's number exactly or a word of its title; any other word
+ * matches inside the title. Blank text leaves all. Applied after the chips, so the two narrow together.
+ */
+export function searchLeaves<Q extends { number: number; title: string }>(qs: Q[], text: string): Q[] {
+  const words = text.toLowerCase().split(/\s+/).filter((w) => w !== "" && w !== "#");
+  if (words.length === 0) return qs;
+  return qs.filter((q) => {
+    const title = q.title.toLowerCase();
+    return words.every((w) => {
+      const n = /^#?(\d+)$/.exec(w);
+      if (n) return q.number === Number(n[1]) || title.includes(n[1]!);
+      return title.includes(w);
+    });
+  });
+}

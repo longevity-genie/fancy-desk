@@ -31,7 +31,7 @@ import {
   whoAmI,
 } from "~/lib/github";
 import { type InboxWrite, sendInbox, star } from "~/lib/inbox-write";
-import { chipsLeave, pause, stampOffered, undoNote, undoTarget } from "~/lib/takeback";
+import { chipsLeave, pause, searchLeaves, stampOffered, undoNote, undoTarget } from "~/lib/takeback";
 import { CLOSE_REASONS } from "~/lib/kit/stats";
 import { CardInbox, DeskInbox, type Leave, Pair, type Standing, type Trial } from "./Inbox";
 import { renderMarkdown } from "~/lib/markdown";
@@ -912,12 +912,14 @@ export default function Desk() {
   });
   const kindOf = (n: number) => closeKinds()?.get(n) ?? null;
   const stamped = (n: number) => loaded()?.kit.stamps.has(n) ?? false;
-  /** The closed questions the project, the filters and the chips leave: each holds through every page read. */
+  /** Closed's search box (7.6): over the title and the number, kept for this page view only. */
+  const [closedSearch, setClosedSearch] = createSignal("");
+  /** The closed questions the project, the filters, the chips and the search leave: each holds through every page read. */
   const closedShown = createMemo(() => {
     const c = closed.error ? undefined : closed();
     if (!c) return [];
     const r = route();
-    return chipsLeave(c.questions, kindOf, stamped, hidden()).filter(
+    return searchLeaves(chipsLeave(c.questions, kindOf, stamped, hidden()), closedSearch()).filter(
       (q) =>
         (r.project === null || (q.repo ?? MISFILED) === r.project) &&
         (r.seat === null || q.seat === r.seat) &&
@@ -1589,6 +1591,16 @@ export default function Desk() {
               Closed questions, the most recently changed first. A late answer here changes the decision: the kit hands
               it to the asker (the owner's at once, anyone else's after the owner's objection window).
             </p>
+            <label class="closedsearch">
+              search{" "}
+              <input
+                type="search"
+                placeholder="title words or #number"
+                aria-label="Search the closed questions by title or number"
+                value={closedSearch()}
+                onInput={(e) => setClosedSearch(e.currentTarget.value)}
+              />
+            </label>
             <nav class="seats chips" aria-label="Hide a kind of close">
               <span>hide</span>
               <For each={[...new Set([...Object.values(CLOSE_REASONS), "other"])]}>

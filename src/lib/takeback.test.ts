@@ -11,7 +11,7 @@ import { writeFixture } from "../../conformance/fixture";
 import { asEntry } from "./inbox-write";
 import { bucket } from "./kit/deskfile";
 import { type IssueNode, toQuestion } from "./kit/forge";
-import { chipsLeave, PAUSE_WORDS, pause, stampOffered, undoNote, undoTarget } from "./takeback";
+import { chipsLeave, PAUSE_WORDS, pause, searchLeaves, stampOffered, undoNote, undoTarget } from "./takeback";
 
 const here = new URL(".", import.meta.url).pathname;
 const doc = (JSON.parse(readFileSync(join(here, "..", "..", "conformance", "expected.json"), "utf8")) as {
@@ -133,5 +133,25 @@ describe("the stamp and Closed's chips", () => {
     expect(chipsLeave(qs, kindOf, stamped, new Set(["default"])).map((q) => q.number)).toEqual([2, 3]);
     expect(chipsLeave(qs, kindOf, stamped, new Set(["stamped"])).map((q) => q.number)).toEqual([1, 2, 3]);
     expect(chipsLeave(qs, kindOf, stamped, new Set(["you", "default", "stamped"])).map((q) => q.number)).toEqual([3]);
+  });
+
+  test("the search leaves by number or by title words, every word, case ignored; blank leaves all", () => {
+    const qs = [
+      { number: 7, title: "Move the pin to v0.1.356" },
+      { number: 70, title: "Which chart for Stats?" },
+      { number: 356, title: "Retire the old pool" },
+    ];
+    const nums = (t: string) => searchLeaves(qs, t).map((q) => q.number);
+    expect(searchLeaves(qs, "")).toEqual(qs);
+    expect(nums("   ")).toEqual([7, 70, 356]);
+    expect(nums("#")).toEqual([7, 70, 356]);
+    expect(nums("7")).toEqual([7]);
+    expect(nums("#70")).toEqual([70]);
+    expect(nums("356")).toEqual([7, 356]);
+    expect(nums("PIN")).toEqual([7]);
+    expect(nums("the pool")).toEqual([356]);
+    expect(nums("stats chart")).toEqual([70]);
+    expect(nums("nothing")).toEqual([]);
+    expect(nums("#7 pool")).toEqual([]);
   });
 });
