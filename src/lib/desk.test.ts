@@ -16,7 +16,7 @@ import {
   parseOrderToml,
   parseReposToml,
   restQuestion,
-  sharedOpen,
+  sharedReads,
   toQuestion,
   type Question,
   type RawIssue,
@@ -274,7 +274,7 @@ describe("toQuestion, from the kit's issue nodes", () => {
   });
 });
 
-describe("sharedOpen", () => {
+describe("sharedReads", () => {
   const counting = () => {
     const calls: string[] = [];
     const base = {
@@ -288,24 +288,30 @@ describe("sharedOpen", () => {
   };
   test("the desk's open issues are read once, whoever asks first, and both get the same nodes", async () => {
     const { calls, base } = counting();
-    const { source, open } = sharedOpen(base, DESK);
+    const { source, open } = sharedReads(base, DESK);
     const [a, b, c] = await Promise.all([open(), source.issues(DESK, "OPEN"), source.issues(DESK, "OPEN")]);
     expect(calls).toEqual([`${DESK} OPEN`]);
     expect(a).toBe(b);
     expect(b).toBe(c);
   });
-  test("closed issues and another repository's pass through, each read as asked", async () => {
+  test("the closed issues are read once too, apart from the open; another repository's pass through each time", async () => {
     const { calls, base } = counting();
-    const { source } = sharedOpen(base, DESK);
-    await source.issues(DESK, "CLOSED");
-    await source.issues(DESK, "CLOSED");
+    const { source, open } = sharedReads(base, DESK);
+    await Promise.all([source.issues(DESK, "CLOSED"), source.issues(DESK, "OPEN"), source.issues(DESK, "CLOSED"), open()]);
     await source.issues("o/other", "OPEN");
-    expect(calls).toEqual([`${DESK} CLOSED`, `${DESK} CLOSED`, "o/other OPEN"]);
+    await source.issues("o/other", "OPEN");
+    expect(calls.sort()).toEqual([`${DESK} CLOSED`, `${DESK} OPEN`, "o/other OPEN", "o/other OPEN"]);
+  });
+  test("each load is its own: a second sharedReads reads again", async () => {
+    const { calls, base } = counting();
+    await sharedReads(base, DESK).open();
+    await sharedReads(base, DESK).open();
+    expect(calls).toEqual([`${DESK} OPEN`, `${DESK} OPEN`]);
   });
   test("a failed read fails both sides, and is not read again behind their backs", async () => {
     let n = 0;
     const base = { issues: () => (n++, Promise.reject(new Error("the forge said 502"))) } as unknown as DeskSource;
-    const { source, open } = sharedOpen(base, DESK);
+    const { source, open } = sharedReads(base, DESK);
     await expect(open()).rejects.toThrow("502");
     await expect(source.issues(DESK, "OPEN")).rejects.toThrow("502");
     expect(n).toBe(1);

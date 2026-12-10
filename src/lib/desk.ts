@@ -301,14 +301,20 @@ export function hygiene(questions: Question[], registered: ReadonlySet<string> |
 }
 
 /**
- * The desk's source with its open issues read once: the kit's reading and the cards share the one GraphQL read
- * (fetchIssues), whichever asks first; any other read passes through. `open()` is the cards' side of it.
+ * The desk's source with each state of its issues read once per load: the kit's reading (export.ts), the stats port
+ * (stats.ts) and the cards share one GraphQL read (fetchIssues) of the open issues and one of the closed, whichever
+ * asks first; any other repository, and every other read, passes through. A failed read stays the answer for everyone
+ * who asks in that load, never read again behind their backs. `open()` is the cards' side of it.
  */
-export function sharedOpen(base: DeskSource, desk: string): { source: DeskSource; open: () => Promise<IssueNode[]> } {
-  let read: Promise<IssueNode[]> | null = null;
-  const open = () => (read ??= base.issues(desk, "OPEN"));
+export function sharedReads(base: DeskSource, desk: string): { source: DeskSource; open: () => Promise<IssueNode[]> } {
+  const reads = new Map<"OPEN" | "CLOSED", Promise<IssueNode[]>>();
+  const once = (state: "OPEN" | "CLOSED") => {
+    let r = reads.get(state);
+    if (r === undefined) reads.set(state, (r = base.issues(desk, state)));
+    return r;
+  };
   return {
-    source: { ...base, issues: (repo, state) => (state === "OPEN" && repo === desk ? open() : base.issues(repo, state)) },
-    open,
+    source: { ...base, issues: (repo, state) => (repo === desk ? once(state) : base.issues(repo, state)) },
+    open: () => once("OPEN"),
   };
 }

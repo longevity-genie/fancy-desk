@@ -10,7 +10,7 @@ import {
   parseOrderToml,
   parseReposToml,
   restQuestion,
-  sharedOpen,
+  sharedReads,
   toQuestion,
   type Project,
   type Question,
@@ -272,6 +272,8 @@ const STATE_NAMES: Record<string, string> = {
 
 interface Loaded {
   login: string;
+  /** The load's desk source, its issues read once per state (sharedReads); the stats read through it too. */
+  source: DeskSource;
   kit: KitReading;
   projects: Project[];
   all: Question[];
@@ -286,7 +288,7 @@ interface Loaded {
 }
 
 async function load(src: { token: string; desk: string }): Promise<Loaded> {
-  const { source, open } = sharedOpen(githubSource(src.token, src.desk), src.desk);
+  const { source, open } = sharedReads(githubSource(src.token, src.desk), src.desk);
   const [login, issues, reposText, orderText, kit] = await Promise.all([
     whoAmI(src.token),
     open(),
@@ -305,6 +307,7 @@ async function load(src: { token: string; desk: string }): Promise<Loaded> {
   all.sort(kitOrder);
   return {
     login,
+    source,
     kit,
     registered,
     repoIds: reposText === null ? null : new Set(repos.map((r) => r.id)),
@@ -891,10 +894,11 @@ export default function Desk() {
       return { questions: out, more };
     },
   );
-  // The kit's stats (stats.py --json, ported), read only while the Stats page is open; refetched on a refresh.
-  const [stats, { refetch: rereadStats }] = createResource(
-    () => (route().view === "all" && (tab() === "stats" || tab() === "closed") && src() !== null ? src()! : false),
-    (s) => buildStats(githubSource(s.token, s.desk), Date.now()),
+  // The kit's stats (stats.py --json, ported), read only while the Stats page or Closed is open, through the load's
+  // source: the issues the kit's reading already read are not read again, and a refresh's new load reads it anew.
+  const [stats] = createResource(
+    () => (route().view === "all" && (tab() === "stats" || tab() === "closed") ? (loaded()?.source ?? false) : false),
+    (source) => buildStats(source, Date.now()),
   );
   // Closed's chips (7.6): the close kinds and the stamped ones hidden, this browser's memory; nothing hidden at first.
   const [hidden, setHidden] = createSignal<Set<string>>(new Set(JSON.parse(localStorage.getItem(KEY_HIDDEN) ?? "[]") as string[]));
@@ -1217,7 +1221,6 @@ export default function Desk() {
                 class="link"
                 onClick={() => {
                   void refetch();
-                  if (tab() === "stats") void rereadStats();
                 }}
               >
                 refresh

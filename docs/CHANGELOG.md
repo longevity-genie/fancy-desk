@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- One load reads each state of the desk's issues once: `sharedReads` (was `sharedOpen`, `src/lib/desk.ts`) shares the
+  closed read as it did the open, and the Stats tab and Closed's chips read the stats port through the load's source.
+  On the live desk, read only, the kit's reading with the stats went from the issues read twice per state (10 GraphQL
+  requests, 11.4 s) to once (6, 6.5 s). A refresh is a new load and reads anew.
 - The page reads the desk's open issues once: the cards take the kit's GraphQL issue nodes, the same read the kit's
   reading uses (`sharedOpen` in `src/lib/desk.ts`), and the REST read of the open issues is gone. A card from a node
   equals the card the REST read gave, for every open issue of the conformance fixture. Closed still reads by REST, a
