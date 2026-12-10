@@ -9,6 +9,8 @@ import {
   MISFILED,
   parseOrderToml,
   parseReposToml,
+  restQuestion,
+  sharedOpen,
   toQuestion,
   type Project,
   type Question,
@@ -23,7 +25,6 @@ import {
   deskFile,
   GitHubError,
   issueComments,
-  openIssues,
   postComment,
   type RawComment,
   removeLabel,
@@ -38,7 +39,7 @@ import { renderMarkdown } from "~/lib/markdown";
 import { Actions, type CardAction, Conflict, Move } from "./Panels";
 import { StatsPage, type StatsFigures, type StatsRow } from "./Stats";
 import { buildStats } from "~/lib/kit/stats";
-import { buildExport, type Option } from "~/lib/kit/export";
+import { buildExport, type DeskSource, type Option } from "~/lib/kit/export";
 import { fetchIssues, githubGraphQL, secretaryOf } from "~/lib/kit/forge";
 import { githubSource } from "~/lib/kit/github-source";
 import { HOME, parseHash, type Route, toHash } from "~/lib/route";
@@ -150,10 +151,10 @@ const NO_KIT = {
   stamps: new Set<number>(),
 };
 
-async function readKit(token: string, desk: string): Promise<KitReading> {
+async function readKit(source: DeskSource): Promise<KitReading> {
   try {
     const now = Date.now();
-    const { doc, status } = await buildExport(githubSource(token, desk), now);
+    const { doc, status } = await buildExport(source, now);
     if ("unknown" in doc) return { ...NO_KIT, status, unknown: String(doc["unknown"]) };
     const qs = doc["questions"] as Record<string, unknown>[];
     const views = new Map<number, KitView>(
@@ -285,14 +286,15 @@ interface Loaded {
 }
 
 async function load(src: { token: string; desk: string }): Promise<Loaded> {
+  const { source, open } = sharedOpen(githubSource(src.token, src.desk), src.desk);
   const [login, issues, reposText, orderText, kit] = await Promise.all([
     whoAmI(src.token),
-    openIssues(src.token, src.desk),
+    open(),
     deskFile(src.token, src.desk, "repos.toml"),
     deskFile(src.token, src.desk, "order.toml"),
-    readKit(src.token, src.desk),
+    readKit(source),
   ]);
-  const questions = issues.map(toQuestion).filter((q): q is Question => q !== null);
+  const questions = issues.map((n) => toQuestion(n, src.desk));
   const repos = reposText === null ? [] : parseReposToml(reposText);
   const order = orderText === null ? [] : parseOrderToml(orderText, new Set(repos.map((r) => r.id)));
   const registered = reposText === null ? null : new Set(repos.filter((r) => !r.desk).map((r) => r.id));
@@ -882,7 +884,7 @@ export default function Desk() {
         const batch = await closedIssues(s.token, s.desk, page);
         more = batch.length === 100;
         for (const raw of batch) {
-          const q = toQuestion(raw);
+          const q = restQuestion(raw);
           if (q !== null && isClosedQuestion(q.labels)) out.push(q);
         }
       }

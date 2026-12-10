@@ -41,18 +41,6 @@ async function get(token: string, path: string): Promise<Response> {
   return res;
 }
 
-/** Every open issue of the desk, page by page (100 a page), pull requests included: the caller drops them. */
-export async function openIssues(token: string, desk: string): Promise<RawIssue[]> {
-  const out: RawIssue[] = [];
-  for (let page = 1; page < 100; page++) {
-    const res = await get(token, `/repos/${desk}/issues?state=open&per_page=100&page=${page}`);
-    const batch = (await res.json()) as RawIssue[];
-    out.push(...batch);
-    if (batch.length < 100) break;
-  }
-  return out;
-}
-
 /** A file of the desk's default branch as text, or null when the desk has none at that path. */
 export async function deskFile(token: string, desk: string, path: string): Promise<string | null> {
   try {

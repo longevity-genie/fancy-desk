@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- The page reads the desk's open issues once: the cards take the kit's GraphQL issue nodes, the same read the kit's
+  reading uses (`sharedOpen` in `src/lib/desk.ts`), and the REST read of the open issues is gone. A card from a node
+  equals the card the REST read gave, for every open issue of the conformance fixture. Closed still reads by REST, a
+  page at a time. Checked by the tests and the build, not yet on the live desk.
 - `bun run dev`, `build` and `preview` run Astro under Bun's runtime (`bunx --bun astro ...`), so a host whose Node is
   older than Astro accepts builds all the same.
 - Closed has a search box (the kit's desk front spec, 7.6): every word must match, case ignored; a number, with or

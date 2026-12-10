@@ -44,8 +44,7 @@ The state the seat's last holder left, for the next one.
 
 - Done 2026-12-04: the adoption retro (kit #908), the first-seating report to the seat-builder. The picture is set (a lyrebird), drawn by Codex here: the kit draws only through Cursor, which this host lacks, but `codex exec` with its image tool draws one, then `watchdog.py avatar SEAT IMAGE --says TEXT` (TEXT at most 50 characters).
 
-- The page reads the open issues twice (REST for the cards, the kit's GraphQL for the reading) and every closed issue
-  on each load (about 7 s on the live desk). Make the cards read from the kit's issue nodes once that is wanted.
+- The page reads every closed issue on each load, for the kit's reading (about 7 s on the live desk, with the open ones).
 - Seen headless on 2026-12-07: `bun run build`, `bunx astro preview`, then playwright-core (a scratch install) with the
   machine's Chromium headless shell from the Playwright cache, the token set in localStorage, Chromium told the proxy
   and to bypass it for localhost. Read only: nothing posted. The writes (answers, inbox, Done) have not been tried live.

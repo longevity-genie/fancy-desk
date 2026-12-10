@@ -5,7 +5,8 @@
  * their severity label and then by age, and every view says that this is not the kit's order.
  */
 
-import { EPIC_KINDS } from "./kit/forge";
+import type { DeskSource } from "./kit/export";
+import { EPIC_KINDS, type IssueNode } from "./kit/forge";
 
 /** An issue as GitHub's REST API returns it, reduced to what the front reads. */
 export interface RawIssue {
@@ -70,25 +71,52 @@ function prefixed(labels: string[], prefix: string): string | null {
   return hit === undefined ? null : hit.slice(prefix.length);
 }
 
-export function toQuestion(issue: RawIssue): Question | null {
-  if (issue.pull_request !== undefined) return null;
-  const labels = labelNames(issue.labels);
+/** A question from what both of GitHub's answers carry: the labels, and the rest as the card shows it. */
+function question(
+  labels: string[],
+  q: Pick<Question, "number" | "title" | "url" | "body" | "created" | "updated" | "comments">,
+): Question {
   const sev = labels.map((l) => /^S([1-4])$/.exec(l)).find((m) => m !== null);
   return {
-    number: issue.number,
-    title: issue.title,
-    url: issue.html_url,
-    body: issue.body ?? "",
+    ...q,
     repo: prefixed(labels, "repo:"),
     seat: prefixed(labels, "seat:"),
     severity: sev ? Number(sev[1]) : null,
     tag: prefixed(labels, "tag:"),
     labels,
+    epic: labels.some((l) => EPIC_LABELS.has(l)),
+  };
+}
+
+/**
+ * A question from an issue node as the kit's GraphQL query reads it (src/lib/kit/forge.ts, fetchIssues), the one read
+ * of the open issues the kit's reading and the cards share. The query reads issues only, never a pull request; its
+ * comments and labels come whole (fetchIssues reads every page). DESK names the issue's page where the node lacks one.
+ */
+export function toQuestion(node: IssueNode, desk: string): Question {
+  return question(labelNames(node.labels.nodes), {
+    number: node.number,
+    title: node.title,
+    url: node.url ?? `https://github.com/${desk}/issues/${node.number}`,
+    body: node.body ?? "",
+    created: node.createdAt,
+    updated: node.updatedAt ?? node.createdAt,
+    comments: node.comments.nodes.length,
+  });
+}
+
+/** A question from an issue of GitHub's REST answer (the Closed page's read), or null for a pull request. */
+export function restQuestion(issue: RawIssue): Question | null {
+  if (issue.pull_request !== undefined) return null;
+  return question(labelNames(issue.labels), {
+    number: issue.number,
+    title: issue.title,
+    url: issue.html_url,
+    body: issue.body ?? "",
     created: issue.created_at,
     updated: issue.updated_at,
     comments: issue.comments,
-    epic: labels.some((l) => EPIC_LABELS.has(l)),
-  };
+  });
 }
 
 /**
@@ -270,4 +298,17 @@ export function hygiene(questions: Question[], registered: ReadonlySet<string> |
     kinds.push(["a repo: label repos.toml does not register", (q) => q.repo !== null && !registered.has(q.repo)]);
   }
   return kinds.map(([kind, test]) => ({ kind, questions: questions.filter(test) })).filter((k) => k.questions.length > 0);
+}
+
+/**
+ * The desk's source with its open issues read once: the kit's reading and the cards share the one GraphQL read
+ * (fetchIssues), whichever asks first; any other read passes through. `open()` is the cards' side of it.
+ */
+export function sharedOpen(base: DeskSource, desk: string): { source: DeskSource; open: () => Promise<IssueNode[]> } {
+  let read: Promise<IssueNode[]> | null = null;
+  const open = () => (read ??= base.issues(desk, "OPEN"));
+  return {
+    source: { ...base, issues: (repo, state) => (state === "OPEN" && repo === desk ? open() : base.issues(repo, state)) },
+    open,
+  };
 }

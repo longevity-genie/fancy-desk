@@ -1,4 +1,10 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { writeFixture } from "../../conformance/fixture";
+import type { DeskSource } from "./kit/export";
+import type { IssueNode } from "./kit/forge";
 import {
   hygiene,
   seatSummary,
@@ -9,6 +15,8 @@ import {
   MISFILED,
   parseOrderToml,
   parseReposToml,
+  restQuestion,
+  sharedOpen,
   toQuestion,
   type Question,
   type RawIssue,
@@ -30,19 +38,19 @@ function issue(n: number, labels: string[], created: string, extra: Partial<RawI
 }
 
 const q = (i: RawIssue): Question => {
-  const r = toQuestion(i);
+  const r = restQuestion(i);
   if (r === null) throw new Error("not a question");
   return r;
 };
 
-describe("toQuestion", () => {
+describe("restQuestion", () => {
   test("reads repo, seat, severity and tag from the labels, whatever their order", () => {
     const r = q(issue(1, ["tag:production", "seat:lead", "S2", "repo:alpha"], "2026-11-01T00:00:00Z"));
     expect([r.repo, r.seat, r.severity, r.tag]).toEqual(["alpha", "lead", 2, "production"]);
     expect(r.body).toBe("");
   });
   test("a pull request is no question", () => {
-    expect(toQuestion(issue(2, [], "2026-11-01T00:00:00Z", { pull_request: {} }))).toBeNull();
+    expect(restQuestion(issue(2, [], "2026-11-01T00:00:00Z", { pull_request: {} }))).toBeNull();
   });
   test("labels missing are null, never guessed", () => {
     const r = q(issue(3, [], "2026-11-01T00:00:00Z"));
@@ -184,7 +192,7 @@ describe("seatSummary", () => {
 
 describe("hygiene", () => {
   const q = (n: number, labels: string[]): Question => {
-    const made = toQuestion({
+    const made = restQuestion({
       number: n, title: `t${n}`, html_url: "", body: "", created_at: "2026-01-01T00:00:00Z",
       updated_at: "2026-01-01T00:00:00Z", comments: 0, labels,
     });
@@ -210,8 +218,96 @@ describe("hygiene", () => {
 describe("epics", () => {
   test("every kind the kit reads as an epic is no question, an interview and a build plan too", () => {
     for (const kind of ["retro", "dream", "interview", "build", "epic"]) {
-      expect(toQuestion(issue(1, ["repo:a", kind], "2026-01-01T00:00:00Z"))!.epic).toBe(true);
+      expect(restQuestion(issue(1, ["repo:a", kind], "2026-01-01T00:00:00Z"))!.epic).toBe(true);
     }
-    expect(toQuestion(issue(1, ["repo:a", "seat:lead"], "2026-01-01T00:00:00Z"))!.epic).toBe(false);
+    expect(restQuestion(issue(1, ["repo:a", "seat:lead"], "2026-01-01T00:00:00Z"))!.epic).toBe(false);
+  });
+});
+
+// The fixture's open issues as the kit's GraphQL query serves them (conformance/fixture.ts).
+const tmp = mkdtempSync(join(tmpdir(), "fancy-desk-desk-"));
+afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+const nodes = (JSON.parse(readFileSync(join(writeFixture(tmp).gh, "graphql.json"), "utf8")) as {
+  data: { repository: { issues: { nodes: IssueNode[] } } };
+}).data.repository.issues.nodes;
+const DESK = "o/desk";
+/** The same issue as GitHub's REST answer would carry it, for comparing the two reads. */
+const asRest = (n: IssueNode): RawIssue => ({
+  number: n.number,
+  title: n.title,
+  html_url: n.url ?? `https://github.com/${DESK}/issues/${n.number}`,
+  body: n.body ?? null,
+  created_at: n.createdAt,
+  updated_at: n.updatedAt ?? n.createdAt,
+  comments: n.comments.nodes.length,
+  labels: n.labels.nodes.map((l) => ({ name: l.name })),
+});
+
+describe("toQuestion, from the kit's issue nodes", () => {
+  test("the fixture has open issues with labels and comments to compare", () => {
+    expect(nodes.length).toBeGreaterThan(0);
+    expect(nodes.some((n) => n.comments.nodes.length > 0)).toBe(true);
+    expect(nodes.some((n) => n.labels.nodes.length > 0)).toBe(true);
+  });
+  test("a card from a node is the card the REST read gave, for every open issue of the fixture", () => {
+    for (const n of nodes) expect(toQuestion(n, DESK)).toEqual(restQuestion(asRest(n))!);
+  });
+  test("a node without a url, an update time or a body: the desk's issue page, the creation time, empty", () => {
+    const bare: IssueNode = {
+      number: 5,
+      title: "t",
+      createdAt: "2026-11-01T00:00:00Z",
+      labels: { nodes: [{ name: "S1" }, { name: "repo:alpha" }] },
+      comments: { nodes: [] },
+      timelineItems: { nodes: [] },
+      body: null,
+    };
+    const q = toQuestion(bare, DESK);
+    expect([q.url, q.updated, q.body, q.comments, q.severity, q.repo]).toEqual([
+      `https://github.com/${DESK}/issues/5`,
+      "2026-11-01T00:00:00Z",
+      "",
+      0,
+      1,
+      "alpha",
+    ]);
+  });
+});
+
+describe("sharedOpen", () => {
+  const counting = () => {
+    const calls: string[] = [];
+    const base = {
+      where: DESK,
+      issues: (repo: string, state: "OPEN" | "CLOSED") => {
+        calls.push(`${repo} ${state}`);
+        return Promise.resolve(state === "OPEN" && repo === DESK ? nodes : []);
+      },
+    } as unknown as DeskSource;
+    return { calls, base };
+  };
+  test("the desk's open issues are read once, whoever asks first, and both get the same nodes", async () => {
+    const { calls, base } = counting();
+    const { source, open } = sharedOpen(base, DESK);
+    const [a, b, c] = await Promise.all([open(), source.issues(DESK, "OPEN"), source.issues(DESK, "OPEN")]);
+    expect(calls).toEqual([`${DESK} OPEN`]);
+    expect(a).toBe(b);
+    expect(b).toBe(c);
+  });
+  test("closed issues and another repository's pass through, each read as asked", async () => {
+    const { calls, base } = counting();
+    const { source } = sharedOpen(base, DESK);
+    await source.issues(DESK, "CLOSED");
+    await source.issues(DESK, "CLOSED");
+    await source.issues("o/other", "OPEN");
+    expect(calls).toEqual([`${DESK} CLOSED`, `${DESK} CLOSED`, "o/other OPEN"]);
+  });
+  test("a failed read fails both sides, and is not read again behind their backs", async () => {
+    let n = 0;
+    const base = { issues: () => (n++, Promise.reject(new Error("the forge said 502"))) } as unknown as DeskSource;
+    const { source, open } = sharedOpen(base, DESK);
+    await expect(open()).rejects.toThrow("502");
+    await expect(source.issues(DESK, "OPEN")).rejects.toThrow("502");
+    expect(n).toBe(1);
   });
 });
