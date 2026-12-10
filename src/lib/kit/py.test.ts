@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { datetimeFromIso, iso, repr, seededChoice, splitlines } from "./py";
+import { datetimeFromIso, iso, pySum, repr, seededChoice, splitlines } from "./py";
 
 describe("Python's behaviour, where the document depends on it", () => {
   test("random.Random(seed).choice: the values CPython 3.12 gives for these seeds", async () => {
@@ -7,6 +7,12 @@ describe("Python's behaviour, where the document depends on it", () => {
     const seeds = ["20261003-w-sets-hybrid-1-10", "a", "x-y", "20261003-w-points-relative-12-15"];
     const got = await Promise.all(seeds.map((s) => seededChoice(s, ["A", "B"])));
     expect(got).toEqual(["A", "B", "A", "A"]);
+  });
+  test("sum() of floats: compensated, the values CPython 3.12 gives", () => {
+    // python3.12 -c "print(repr(sum([0.1]*10)), repr(sum([1e100, 1.0, -1e100])))" prints 1.0 1.0; a plain loop, 0.9999999999999999 0.0
+    expect(pySum(Array(10).fill(0.1))).toBe(1.0);
+    expect(pySum([1e100, 1.0, -1e100])).toBe(1.0);
+    expect(pySum([])).toBe(0);
   });
   test("str.splitlines: every break, no trailing empty line", () => {
     expect(splitlines("")).toEqual([]);

@@ -4,7 +4,9 @@
  * partial answer, a relayed note, a late answer, epics and their children, a blocking epic, the owner's stamps, the
  * inbox in files and on the forge with a receipt verified and one from the wrong secretary, the person's quiet hours
  * across a clock change, a Your move ended by the asker, by the person, by the secretary relaying them and retracted,
- * deadlines with a reason and unreadable, a list with each item's default, the trial, the order's history), written
+ * an answer retracted by the secretary, by the relaying seat, by a seat with no standing and on a closed question, an
+ * Asked field in prose, deadlines with a reason and unreadable, a list with each item's default, the trial, the order's
+ * history), written
  * in the forms the kit's fake `gh` serves (tests/fake-gh in the kit) and the desk's folder holds. `writeFixture`
  * writes it; the kit's export.py and the port both read what it wrote.
  */
@@ -283,6 +285,38 @@ export const OPEN = [
   }),
   issue(69, "Asked back exactly a week ago", `${a},S4`, { comments: [C("owner", "which?", "2026-11-13T12:00:00Z")] }),
   issue(70, "A Term of 0 days", `${b},S3`, { created: "2026-11-14T10:00:00Z", body: body({ extra: "**Term:** 0 days." }) }),
+  // answer retractions (kit #1051): by the secretary, by a seat with no standing, by the relaying seat then answered
+  // again in a later comment, after a Done, and an Asked field in prose (kit #1028)
+  issue(71, "An answer retracted by the secretary", `${a},S3`, {
+    comments: [
+      C("owner", "A: keep it", "2026-11-18T10:00:00Z"),
+      C(BOT, "**Answer retracted:** I spoke too soon.\n\n<!-- from:desk-o/secretary -->", "2026-11-18T12:00:00Z"),
+    ],
+  }),
+  issue(72, "A retraction from a seat that did not relay the answer", `${b},S3`, {
+    comments: [
+      C(BOT, "**Answer:** drop it.\n\n<!-- from:beta/lead -->", "2026-11-18T10:00:00Z"),
+      C(BOT, "**Answer retracted:** not mine to take back.\n\n<!-- from:alpha/lead -->", "2026-11-18T11:00:00Z"),
+    ],
+  }),
+  issue(73, "Retracted by the relaying seat, then answered again", `${a},S3`, {
+    comments: [
+      C(BOT, "**Answer:** keep it.\n\n<!-- from:alpha/lead -->", "2026-11-17T10:00:00Z"),
+      C(BOT, "**Answer retracted:** wrong question.\n**Answer:** drop it.\n\n<!-- from:alpha/lead -->", "2026-11-17T11:00:00Z"),
+    ],
+  }),
+  issue(74, "Your move ended, then the answer retracted", `${b},S3`, {
+    comments: [
+      C("owner", "A: yes", "2026-11-15T10:00:00Z"),
+      C(BOT, "**Your move:** sign it.\n\n<!-- from:beta/lead -->", "2026-11-15T11:00:00Z"),
+      C(BOT, "**Done:** signed.\n\n<!-- from:beta/lead -->", "2026-11-15T12:00:00Z"),
+      C(BOT, "**Answer retracted:** not yet.\n\n<!-- from:desk-o/secretary -->", "2026-11-15T13:00:00Z"),
+    ],
+  }),
+  issue(75, "Asked in prose, not a date", `${g},S4`, {
+    created: "2026-11-16T10:00:00Z",
+    body: body({ extra: "**Asked:** some time last week." }),
+  }),
   issue(56, "The retro's third child, blocking", `${a},S2`, {
     body: body({ blocks: "the lead's next release waits on it" }),
     parent: { number: 40, state: "OPEN" },
@@ -307,6 +341,13 @@ export const CLOSED = [
   issue(59, "Withdrawn, moot", `${a},S4,closed:withdrawn`, {
     comments: [C(BOT, "**Withdrawn:** moot: done elsewhere.\n\n<!-- from:alpha/lead -->", "2026-11-16T10:00:00Z")],
     closedAt: "2026-11-16T10:10:00Z",
+  }),
+  issue(76, "Closed as answered, its answer retracted", `${a},S3,closed:answered`, {
+    comments: [
+      C("owner", "A: yes", "2026-11-14T10:00:00Z"),
+      C(BOT, "**Answer retracted:** wrong issue.\n\n<!-- from:desk-o/secretary -->", "2026-11-14T10:20:00Z"),
+    ],
+    closedAt: "2026-11-14T10:30:00Z",
   }),
   issue(30, "Closed, answered, stamped", `${a},S3,closed:answered`, {
     comments: [C("owner", "A: yes", "2026-11-14T10:00:00Z")],

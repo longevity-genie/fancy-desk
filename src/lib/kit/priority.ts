@@ -6,7 +6,7 @@
  */
 
 import type { Order, Question } from "./deskfile";
-import { dayOf, days, sortedBy } from "./py";
+import { dayOf, days, pySum, sortedBy } from "./py";
 
 export const FORMULAS = ["sets", "points", "relative", "hybrid"] as const;
 export type Formula = (typeof FORMULAS)[number];
@@ -81,11 +81,7 @@ export function orderQuestions(scored: Scored[], order: Order, now: number, form
     const cols = [0, 1, 2, 3].map((i) => standing(done.map(([, q]) => xs.get(q)![i]!)));
     const total = W_SEV + W_URG + W_RANK + W_AGE;
     const weights = [W_SEV / total, W_URG / total, W_RANK / total, W_AGE / total];
-    done.forEach(([, q], j) => {
-      let sum = 0;
-      weights.forEach((w, i) => (sum += w * cols[i]![j]!));
-      rel.set(q, sum);
-    });
+    done.forEach(([, q], j) => rel.set(q, pySum(weights.map((w, i) => w * cols[i]![j]!))));
   }
   const ranks = [...order.rank.values()];
   const top = ranks.length ? Math.max(...ranks) : 0;

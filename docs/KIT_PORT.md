@@ -12,7 +12,7 @@ late answers, the epics, the trial's pairs, the stamps, the relayed context, the
 
 | Here | The kit's |
 | --- | --- |
-| `py.ts` | Python's own behaviour the document depends on: `splitlines`, `repr`, `isoformat`, tuple order, `random.Random(seed).choice` |
+| `py.ts` | Python's own behaviour the document depends on: `splitlines`, `repr`, `isoformat`, tuple order, `random.Random(seed).choice`, `sum()` of floats |
 | `toml.ts` | `deskfile.read_config` (the TOML subset) |
 | `deskfile.ts` | `classes/desk/deskfile.py`, data contract 2: event lines, `Question`, majorities, buckets, categories, the order |
 | `forge.ts` | `classes/desk/forge.py` (`to_question`, epics, `cut`) and `drivers/github/issues.py` (its GraphQL queries, run from the browser) |
@@ -41,6 +41,10 @@ late answers, the epics, the trial's pairs, the stamps, the relayed context, the
   committer's own offset.
 - **Text handling.** JavaScript's `\w`, `\d` and `\b` are ASCII where Python's are Unicode. A field name or option
   number written with non-ASCII digits or letters could read differently. Nothing the kit writes uses them.
+- **A sum of floats follows Python 3.12.** From 3.12, Python's `sum()` of floats is compensated (Neumaier), and the
+  "relative" formula adds its four weighted standings with it; `py.ts`'s `pySum` does the same. The kit may run on
+  Python 3.11, whose plain sum can round a near-tie the other way, so the kit's own trial pair can differ between
+  3.11 and 3.12. The port follows 3.12, the Python the conformance run uses.
 
 ## How it is held to the kit
 

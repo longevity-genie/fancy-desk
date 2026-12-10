@@ -73,13 +73,14 @@ const READS = [
   "conflict",
   "answer",
   "revised",
+  "answered by",
+  "answer retracted",
   "withdrawn",
   "withdrawal retracted",
   "reply",
   "your move",
   "your move retracted",
   "done",
-  "answered by",
   "asked back",
   "taken",
   "update",
@@ -144,6 +145,15 @@ export function secretaryOf(blueprints: string | null): string | null {
     if (e instanceof PyValueError) return null;
     throw e;
   }
+}
+
+/** Only the seat that relayed the standing answer, or this desk's secretary, takes it back (forge.may_retract_answer). */
+export function mayRetractAnswer(q: Question, sender: string, secretary: string | null): boolean {
+  if (!sender || q.answerPoster === null) return false;
+  if (sender === q.answerPoster) return true;
+  if (!sender.endsWith("/secretary")) return false;
+  if (secretary === null) throw new ForgeError("cannot verify the desk's secretary for an answer retraction");
+  return sender === secretary;
 }
 
 /** The questions among NODES: epics into EPICS, every issue with an inbox kind or comment into INBOX (forge.question_nodes). */
@@ -253,7 +263,13 @@ export function toQuestion(issue: IssueNode, owner: string, secretary: string | 
       if (!EVENT_KEYS.includes(key) && key !== "severity" && key !== "tag") q.fields[key] = val;
     }
   }
-  if (!("asked" in q.fields)) q.fields["asked"] = issue.createdAt;
+  try {
+    // a carried question keeps its first ask; prose under an Asked label is no date, so the creation time stands (#1028)
+    parseWhen(q.fields["asked"] ?? "");
+  } catch (e) {
+    if (!(e instanceof PyValueError)) throw e;
+    q.fields["asked"] = issue.createdAt;
+  }
   readCount(q, issue.body ?? "");
 
   const lower = owner.toLowerCase();
@@ -306,6 +322,17 @@ export function toQuestion(issue: IssueNode, owner: string, secretary: string | 
         (Boolean(filer) && author.toLowerCase() === filer && !BOT.includes(filer) && filer !== lower);
       if (!(person || askers)) lines = lines.filter(([k]) => k !== "done");
     }
+    // retractions checked against the answer standing at that line, a second relay through the same bot included
+    const poster = BOT.includes(author.toLowerCase()) ? tag : "";
+    lines = lines.filter(([k]) => {
+      if (k === "answer retracted") {
+        if (!mayRetractAnswer(q, poster, secretary)) return false;
+        q.answerPoster = null;
+      } else if (k === "answer" || k === "revised" || (k === "answered by" && q.answerPoster === null)) {
+        q.answerPoster = poster;
+      }
+      return true;
+    });
     const note = !lines.length && author.toLowerCase() !== lower && RELAYED_NOTE.test(body);
     if (relayed || note || (author.toLowerCase() === lower && !lines.length)) {
       const text = body.replace(/^\s*\*\*Asked back:\*\*/, "").replace(/<!--[\s\S]*?-->/g, "");
@@ -335,15 +362,17 @@ export function toQuestion(issue: IssueNode, owner: string, secretary: string | 
       );
     }
     const by = lines.find(([k]) => k === "answered by")?.[1] || owner;
-    if (lines.some(([k]) => k === "answer" || k === "revised") && !lines.some(([k]) => k === "reconciled")) {
-      q.voices.push([t, by, body]);
-    }
     if (lines.some(([k]) => k === "conflict")) q.conflictPost = [t, body];
     if (person) for (const [k, v] of lines) if (k === "done") q.personDone.add(`${t}\u0000${v}`);
     const keys: string[] = [];
     for (const line of lines) {
       let [k] = line;
       const v = line[1];
+      if (k === "answer retracted") {
+        answerer.clear();
+        q.voices = [];
+        keys.length = 0; // a later answer in the same comment starts the next decision
+      }
       if (k === "answer") {
         q.answerLog.push([t, own, by.toLowerCase() === lower]);
         const took = TOOK.exec(body);
@@ -366,6 +395,7 @@ export function toQuestion(issue: IssueNode, owner: string, secretary: string | 
         q.changed = Math.max(q.changed ?? t, edited > t ? edited : t);
       }
     }
+    if (keys.some((k) => k === "answer" || k === "revised") && !keys.includes("reconciled")) q.voices.push([t, by, body]);
     const sender = FROM.exec(body);
     let readsAs: string;
     if (relayed) readsAs = "asked back";
@@ -389,6 +419,7 @@ export function toQuestion(issue: IssueNode, owner: string, secretary: string | 
   q.remarks = remarks.filter(([t]) => lastOther === null || t > lastOther);
   q.events = timed.map(([, k, v]) => [k, v]);
   q.times = timed.map(([t]) => t);
+  q.applyAnswerRetraction();
   settleMajorities(q);
   if (q.answered()) q.remarks = q.remarks.filter(([t]) => !noted.has(t));
   q.closed = Boolean(issue.closedAt);

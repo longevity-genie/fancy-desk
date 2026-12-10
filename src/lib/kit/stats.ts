@@ -44,6 +44,7 @@ export const CLOSE_REASONS: Record<string, string> = {
   withdrawn: "withdrawn",
   "withdrawal retracted": "retracted",
   "closed by hand": "hand",
+  "answer retracted": "retracted",
 };
 
 export type StatsDoc = Record<string, unknown>;
@@ -75,7 +76,7 @@ function answeredBy(q: Question, owner: string): string {
 
 export function howClosed(q: Question, owner: string): string {
   const reason = closeLabel(q);
-  if (reason === "answered") return answeredBy(q, owner);
+  if (reason === "answered") return q.answerRetracted() ? "answer retracted" : answeredBy(q, owner);
   if (!reason || reason === "by hand") return "closed by hand";
   if (reason === "withdrawn") {
     if (q.decidedAfterWithdrawal()) return answeredBy(q, owner);
@@ -91,6 +92,7 @@ export function closeKind(reason: string | null): string | null {
 }
 
 function closeLine(q: Question, reason: string): string | null {
+  if (reason === "answer retracted") return `**Answer retracted:** ${q.last("answer retracted") ?? ""}`.trimEnd();
   if (reason === "withdrawal retracted") return `**Withdrawal retracted:** ${q.last("withdrawal retracted") ?? ""}`.trimEnd();
   if (closeLabel(q) === "withdrawn" && q.has("withdrawn") && !reason.startsWith("answered")) {
     return `**Withdrawn:** ${q.last("withdrawn") ?? ""}`.trimEnd();

@@ -285,3 +285,18 @@ export async function seededChoice<T>(seed: string, seq: readonly T[]): Promise<
   while (r >= n) r = mt.getrandbits(k);
   return seq[r]!;
 }
+
+/**
+ * Python's sum() of floats from 3.12 on: Neumaier's compensated summation, as CPython's builtin_sum adds floats. A
+ * plain loop rounds differently in the last bit, and a near-tie in a formula's order then breaks the other way.
+ */
+export function pySum(values: Iterable<number>): number {
+  let total = 0;
+  let c = 0;
+  for (const x of values) {
+    const t = total + x;
+    c += Math.abs(total) >= Math.abs(x) ? total - t + x : x - t + total;
+    total = t;
+  }
+  return c !== 0 && Number.isFinite(c) ? total + c : total;
+}

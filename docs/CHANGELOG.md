@@ -4,6 +4,15 @@ Newest first.
 
 ## Unreleased
 
+- The kit's pin moves from v0.1.347 to v0.1.356, and the port with it. The desk protocol gained `**Answer retracted:**`
+  (kit #1051): the desk's secretary, or the seat that relayed the standing answer, takes the person's answer back, and
+  the question is open again; a retraction from anyone else is not read. The port reads it the kit's way: the answers
+  before it drop out, a Your move ended before it is open again, and a question closed as answered whose answer was
+  retracted counts in the stats as "answer retracted", a Closed chip of the retracted kind. An `Asked:` field in prose,
+  not a date, now gives way to the issue's creation time (kit #1028). The fixture gained the cases (#71 to #76). Doing
+  so showed a fault of the port's own: the "relative" formula added its weighted standings in a plain loop, where
+  Python 3.12 compensates; a near-tie broke the other way and the A/B trial picked another pair. `pySum` follows
+  Python now.
 - The kit's pin moves from v0.1.344 to v0.1.347 (v0.1.346, then v0.1.347, whose one desk change is to `items.py`, which the
   front does not port). Its desk reading did not change: the export and stats it prints for the
   conformance fixture are the same bytes, so only `conformance/expected.kit` moves. The spec's changes (what a member

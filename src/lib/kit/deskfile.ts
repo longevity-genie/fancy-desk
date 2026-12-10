@@ -24,9 +24,14 @@ export type Event = [string, string];
 
 export const PARTIAL_RE_SRC = String.raw`\*\*Answer \(items? (\d+(?:\s*,\s*\d+)*)\):\*\*`;
 const FORM_ITEMS_RE = /<!--\s*form:items\s+(\d+)\s*-->/;
-export const FIELD_RE = () => /\*\*([A-Za-z][A-Za-z ]*):\*\*\s*(.*?)(?=\s*\*\*[A-Za-z][A-Za-z ]*:\*\*|$)/g;
+/** An answer retraction opens its own line and quotes the person's words; other fields can share a line (deskfile.ANSWER_RETRACTION). */
+const ANSWER_RETRACTION = /^\*\*Answer retracted:\*\*\s*(.*)$/i;
+/** A bold key's opening, never an answer retraction's (deskfile.FIELD_OPEN, its `(?i:answer retracted)` spelled out). */
+const FIELD_OPEN = String.raw`\*\*(?![Aa][Nn][Ss][Ww][Ee][Rr] [Rr][Ee][Tt][Rr][Aa][Cc][Tt][Ee][Dd] *:\*\*)`;
+export const FIELD_RE = () =>
+  new RegExp(FIELD_OPEN + String.raw`([A-Za-z][A-Za-z ]*):\*\*\s*(.*?)(?=\s*` + FIELD_OPEN + String.raw`[A-Za-z][A-Za-z ]*:\*\*|$)`, "g");
 const PARTIAL_LINE = () =>
-  new RegExp(PARTIAL_RE_SRC + String.raw`\s*(.*?)(?=\s*\*\*[A-Za-z][A-Za-z ]*(?: \([^)]*\))?:\*\*|$)`, "g");
+  new RegExp(PARTIAL_RE_SRC + String.raw`\s*(.*?)(?=\s*` + FIELD_OPEN + String.raw`[A-Za-z][A-Za-z ]*(?: \([^)]*\))?:\*\*|$)`, "g");
 const ITEMS_VAL = /^\(items? (\d+(?:, \d+)*)\)(?: |$)/;
 
 /** The items an answer or revision event answers: empty for one answering the whole question. */
@@ -47,6 +52,8 @@ export function wordsOf(value: string): string {
 
 /** Each bold `**Key:** value` of a line, in order, keys lowercased; a partial answer as ("answer", "(items 1, 3) …"). */
 export function lineEvents(line: string): Event[] {
+  const retraction = ANSWER_RETRACTION.exec(line);
+  if (retraction) return [["answer retracted", retraction[1]!.trim()]];
   const found: [number, string, string][] = [];
   for (const f of line.matchAll(FIELD_RE())) {
     found.push([f.index, f[1]!.trim().toLowerCase(), strip(rstrip(f[2]!.trim(), "."))]);
@@ -60,7 +67,10 @@ export function lineEvents(line: string): Event[] {
   return found.map(([, k, v]) => [k, v]);
 }
 
+/** The answer events a retraction takes back (deskfile.ANSWER_KEYS). */
+export const ANSWER_KEYS = ["answer", "answered by", "revised", "reconciled"];
 export const EVENT_KEYS = [
+  "answer retracted",
   "answer",
   "answered by",
   "revised",
@@ -388,6 +398,8 @@ export class Question {
   owner = "";
   /** each Done line the person posted, as "time\u0000text" (L206) */
   personDone = new Set<string>();
+  /** issues: the --from tag of the seat that relayed the standing answer, "" for none; null for no answer standing */
+  answerPoster: string | null = null;
 
   constructor(rel: string, init: Partial<Question> = {}) {
     this.rel = rel;
@@ -435,7 +447,31 @@ export class Question {
     const after: number[] = [];
     for (let i = moves[moves.length - 1]! + 1; i < this.events.length; i++) after.push(i);
     if (after.some((i) => this.events[i]![0] === "your move retracted")) return null;
-    return after.find((i) => this.events[i]![0] === "done") ?? null;
+    const done = after.find((i) => this.events[i]![0] === "done") ?? null;
+    if (done !== null && this.events.slice(done + 1).some(([k]) => k === "answer retracted")) return null; // the decision was opened again
+    return done;
+  }
+
+  /** Keep only the answer events since the last retraction, and every other event with its time (deskfile.apply_answer_retraction). */
+  applyAnswerRetraction(): void {
+    let last = -1;
+    this.events.forEach(([k], i) => {
+      if (k === "answer retracted") last = i;
+    });
+    if (last < 0) return;
+    const keep = this.events.flatMap(([k], i) => (i >= last || !ANSWER_KEYS.includes(k) ? [i] : []));
+    this.events = keep.map((i) => this.events[i]!);
+    if (this.times.length) this.times = keep.map((i) => this.times[i]!);
+  }
+
+  /** Whether the last answer line is a retraction (deskfile.answer_retracted). */
+  answerRetracted(): boolean {
+    for (let i = this.events.length - 1; i >= 0; i--) {
+      const k = this.events[i]![0];
+      if (k === "answer retracted") return true;
+      if (k === "answer" || k === "revised" || k === "answered by") break;
+    }
+    return false;
   }
 
   /** Items of a counted list left unanswered (deskfile.items_open). */

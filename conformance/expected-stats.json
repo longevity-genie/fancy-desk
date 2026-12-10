@@ -5,9 +5,9 @@
     "figures": {
       "when": "2026-11-20 13:00",
       "tz": "Europe/Berlin",
-      "filed": 56,
-      "open": 46,
-      "closed": 10,
+      "filed": 62,
+      "open": 51,
+      "closed": 11,
       "epics": {
         "retro": 2,
         "dream": 1,
@@ -21,6 +21,10 @@
         ],
         [
           "withdrawn: moot",
+          1
+        ],
+        [
+          "answer retracted",
           1
         ],
         [
@@ -41,9 +45,9 @@
         ]
       ],
       "kinds": {
-        "waiting": 22,
+        "waiting": 25,
         "with its asker": 4,
-        "settling": 12,
+        "settling": 14,
         "notice": 2,
         "contested": 2,
         "your move": 4
@@ -97,7 +101,7 @@
         [
           "2026-11-14",
           2,
-          2
+          3
         ],
         [
           "2026-11-15",
@@ -106,7 +110,7 @@
         ],
         [
           "2026-11-16",
-          0,
+          1,
           2
         ],
         [
@@ -130,8 +134,8 @@
           0
         ]
       ],
-      "answers": 18,
-      "relayed": 5,
+      "answers": 24,
+      "relayed": 8,
       "hours": [
         [
           "00-03",
@@ -147,11 +151,11 @@
         ],
         [
           "09-12",
-          10
+          15
         ],
         [
           "12-15",
-          3
+          4
         ],
         [
           "15-18",
@@ -214,7 +218,7 @@
       ],
       "within": [
         3,
-        50
+        56
       ]
     },
     "rows": [
@@ -1297,6 +1301,140 @@
         "answers": []
       },
       {
+        "number": 71,
+        "url": "https://forge.invalid/o/desk/issues/71",
+        "title": "An answer retracted by the secretary",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-18T10:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 72,
+        "url": "https://forge.invalid/o/desk/issues/72",
+        "title": "A retraction from a seat that did not relay the answer",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "settling",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-18T10:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-18T10:00:00+00:00",
+            false,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 73,
+        "url": "https://forge.invalid/o/desk/issues/73",
+        "title": "Retracted by the relaying seat, then answered again",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "settling",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": "2026-11-17T11:00:00+00:00",
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-17T10:00:00+00:00",
+            false,
+            true
+          ],
+          [
+            "2026-11-17T11:00:00+00:00",
+            false,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 74,
+        "url": "https://forge.invalid/o/desk/issues/74",
+        "title": "Your move ended, then the answer retracted",
+        "repo": "beta",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-15T10:00:00+00:00",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "number": 75,
+        "url": "https://forge.invalid/o/desk/issues/75",
+        "title": "Asked in prose, not a date",
+        "repo": "gamma",
+        "seat": "runner",
+        "severity": "S4",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-16T10:00:00Z",
+        "filed": "2026-11-16T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
         "number": 56,
         "url": "https://forge.invalid/o/desk/issues/56",
         "title": "The retro's third child, blocking",
@@ -1337,6 +1475,33 @@
         "first_answer": null,
         "withdrawn": true,
         "answers": []
+      },
+      {
+        "number": 76,
+        "url": "https://forge.invalid/o/desk/issues/76",
+        "title": "Closed as answered, its answer retracted",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S3",
+        "tag": "",
+        "state": "closed",
+        "bucket": null,
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": "2026-11-14T10:30:00+00:00",
+        "close_reason": "answer retracted",
+        "close_kind": "retracted",
+        "close_label": "closed:answered",
+        "close_line": "**Answer retracted:** wrong issue.",
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": [
+          [
+            "2026-11-14T10:00:00+00:00",
+            true,
+            true
+          ]
+        ]
       },
       {
         "number": 30,
