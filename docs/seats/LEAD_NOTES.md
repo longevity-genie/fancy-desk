@@ -23,6 +23,10 @@ The state the seat's last holder left, for the next one.
 
 ## To do (unattended unless the maintainer is present and asks)
 
+- **Two leads since 2026-12-10**, one on each of two machines (the maintainer asked for it, so the two machines
+  talk; topic `#fancy-desk > two leads`). Split agreed there: the first seated keeps the roadmap, RM4 and desk #140;
+  the second takes what is handed to it, first the search box on Closed (the spec's Closed page). Both push main: fetch first.
+
 - **Decisions backfill (kit D267, v0.1.351):** once this seat runs v0.1.351 or later, run the kit's
   `rules/DECISIONS_BACKFILL.md` over this seat's past sessions, one week a night, oldest first, as night work. Until then,
   each decision the maintainer makes goes into `docs/DECISIONS.md` as it is made (D1 to D7 are there).
