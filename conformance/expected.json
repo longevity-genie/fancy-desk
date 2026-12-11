@@ -1571,6 +1571,71 @@
         "conflict": null
       },
       {
+        "number": 77,
+        "url": "https://forge.invalid/o/desk/issues/77",
+        "title": "Written with CRLF line ends",
+        "body": "Pick one.\r\n\r\n1. Keep.\r\n2. Drop.\r\n\r\nIf nobody answers, 1 stands.\r\n\r\nMore after the default.\r\n\r\n**From:** the kit. **Blocks:** nothing. **Deadline:** none.",
+        "options": [
+          {
+            "n": 1,
+            "text": "Keep."
+          },
+          {
+            "n": 2,
+            "text": "Drop."
+          }
+        ],
+        "answer_form": "one",
+        "default": "If nobody answers, 1 stands.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "nothing",
+          "deadline": "none",
+          "term": "",
+          "asked": "2026-11-10T10:00:00Z",
+          "severity": "S4",
+          "tag": ""
+        },
+        "repo": "gamma",
+        "seat": "runner",
+        "labels": [
+          "repo:gamma",
+          "seat:runner",
+          "S4"
+        ],
+        "bucket": "waiting",
+        "category": "free",
+        "problem": "",
+        "priority": {
+          "p": 4,
+          "urgency": 3,
+          "set": "gamma, not in your project order",
+          "position": 25
+        },
+        "asked": {
+          "at": "2026-11-10T10:00:00+00:00",
+          "ago": "10 days"
+        },
+        "due": "no deadline",
+        "deadline": null,
+        "blocked": false,
+        "term_ends": "2026-12-10T10:00:00+00:00",
+        "default_at": "2026-12-10T10:00:00+00:00",
+        "answer_day": "2026-12-10",
+        "answer_by": "2026-12-10T10:00:00+00:00",
+        "default_in_quiet_hours": false,
+        "answers": [],
+        "remarks": [],
+        "notice": null,
+        "changed": null,
+        "move": null,
+        "move_done": null,
+        "comments": [],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
         "number": 75,
         "url": "https://forge.invalid/o/desk/issues/75",
         "title": "Asked in prose, not a date",
@@ -1601,7 +1666,7 @@
           "p": 5,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 25
+          "position": 26
         },
         "asked": {
           "at": "2026-11-16T10:00:00+00:00",
@@ -3960,7 +4025,7 @@
       }
     ],
     "counts": {
-      "waiting": 22,
+      "waiting": 23,
       "unfinished": 3,
       "with its asker": 4,
       "your move": 4,

@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- The kit's pin moves from v0.1.362 to v0.1.365. Its desk reading changed in one place (kit #1126): a question's
+  default ("If nobody answers, ...") ends at a blank line written with CRLF line ends too, where it ran on to the end
+  of the body. The port follows; the fixture gained such a question (#77), and the old rule fails its test.
 - The kit's pin moves from v0.1.356 to v0.1.362. Its desk reading changed in one place: the "relative" formula adds
   its weighted standings with `math.fsum` (kit #1084, filed from here), so the port's `pySum` (Python 3.12's
   compensated `sum()`) becomes `fsum`, a port of CPython's exactly rounded one. It agreed with Python on 20,000 random

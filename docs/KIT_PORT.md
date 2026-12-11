@@ -56,7 +56,7 @@ bucket, plus the cases the reading turns on: a majority of three, a reconciliati
 relayed note, a late answer, an epic with children open and closed, a blocking epic, the owner's stamps, inbox files
 good and bad, forge submissions pending, relayed and refused, the person's quiet hours across a clock change, a Your
 move ended by its asker, by the person and by the secretary relaying them, one retracted, deadlines with a reason and
-unreadable, a list with each item's default, trial.tsv with a card that stays, and an order history with a repeated
+unreadable, a list with each item's default, trial.tsv with a card that stays, a question written with CRLF line ends, and an order history with a repeated
 spelling. `src/lib/kit/quiet.test.ts` holds a quiet window that starts inside the hour a clock change skips or
 repeats, which the fixture's window cannot reach, to what the kit's own `answer_by` printed.
 

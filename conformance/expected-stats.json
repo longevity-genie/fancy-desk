@@ -5,8 +5,8 @@
     "figures": {
       "when": "2026-11-20 13:00",
       "tz": "Europe/Berlin",
-      "filed": 62,
-      "open": 51,
+      "filed": 63,
+      "open": 52,
       "closed": 11,
       "epics": {
         "retro": 2,
@@ -45,7 +45,7 @@
         ]
       ],
       "kinds": {
-        "waiting": 25,
+        "waiting": 26,
         "with its asker": 4,
         "settling": 14,
         "notice": 2,
@@ -218,7 +218,7 @@
       ],
       "within": [
         3,
-        56
+        57
       ]
     },
     "rows": [
@@ -1425,6 +1425,27 @@
         "bucket": "waiting",
         "created": "2026-11-16T10:00:00Z",
         "filed": "2026-11-16T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 77,
+        "url": "https://forge.invalid/o/desk/issues/77",
+        "title": "Written with CRLF line ends",
+        "repo": "gamma",
+        "seat": "runner",
+        "severity": "S4",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
         "closed_at": null,
         "close_reason": null,
         "close_kind": null,

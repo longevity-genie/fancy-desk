@@ -92,7 +92,7 @@ export interface ExportResult {
 
 const OPTION_RE = /^\s*(?:\*\*)?(\d+)[.)](?:\*\*)?\s+(.*\S)\s*$/;
 // Python's (?ims) with \Z: a line start, any character, the text's very end
-const DEFAULT_RE = () => /^[ \t]*(?:\*\*)?If nobody answers\b[\s\S]*?(?=\n[ \t]*\n|(?![\s\S]))/gim;
+const DEFAULT_RE = () => /^[ \t]*(?:\*\*)?If nobody answers\b[\s\S]*?(?=\r?\n[ \t]*\r?\n|(?![\s\S]))/gim;
 const RELAYED_NOTE = "<!-- relayed:note -->";
 const OPTIONS_HEAD = /^\s*(?:\*\*|#+\s*)?Options?\b/i;
 const FORM_MARK = /<!--\s*form:\s*(items|one)(?:\s+(\d+))?\s*-->/i;

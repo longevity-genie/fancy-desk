@@ -317,6 +317,9 @@ export const OPEN = [
     created: "2026-11-16T10:00:00Z",
     body: body({ extra: "**Asked:** some time last week." }),
   }),
+  issue(77, "Written with CRLF line ends", `${g},S4`, {
+    body: "Pick one.\r\n\r\n1. Keep.\r\n2. Drop.\r\n\r\nIf nobody answers, 1 stands.\r\n\r\nMore after the default.\r\n\r\n**From:** the kit. **Blocks:** nothing. **Deadline:** none.",
+  }),
   issue(56, "The retro's third child, blocking", `${a},S2`, {
     body: body({ blocks: "the lead's next release waits on it" }),
     parent: { number: 40, state: "OPEN" },
