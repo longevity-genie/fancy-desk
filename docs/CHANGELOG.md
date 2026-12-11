@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- The kit's pin moves from v0.1.356 to v0.1.362. Its desk reading changed in one place: the "relative" formula adds
+  its weighted standings with `math.fsum` (kit #1084, filed from here), so the port's `pySum` (Python 3.12's
+  compensated `sum()`) becomes `fsum`, a port of CPython's exactly rounded one. It agreed with Python on 20,000 random
+  sums; the tests hold two where the two sums differ. The fixture's expectations came out unchanged.
 - One load reads each state of the desk's issues once: `sharedReads` (was `sharedOpen`, `src/lib/desk.ts`) shares the
   closed read as it did the open, and the Stats tab and Closed's chips read the stats port through the load's source.
   On the live desk, read only, the kit's reading with the stats went from the issues read twice per state (10 GraphQL

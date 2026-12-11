@@ -287,16 +287,43 @@ export async function seededChoice<T>(seed: string, seq: readonly T[]): Promise<
 }
 
 /**
- * Python's sum() of floats from 3.12 on: Neumaier's compensated summation, as CPython's builtin_sum adds floats. A
- * plain loop rounds differently in the last bit, and a near-tie in a formula's order then breaks the other way.
+ * Python's math.fsum: Shewchuk's exact partials, rounded once, half to even, as CPython's math_fsum does. The kit adds
+ * the "relative" formula's weighted standings with it from v0.1.362 (kit #1084), so no Python version moves a near-tie.
+ * A non-finite input gives a plain sum, as fsum's own inf and nan rules do for the values the formula can hold.
  */
-export function pySum(values: Iterable<number>): number {
-  let total = 0;
-  let c = 0;
-  for (const x of values) {
-    const t = total + x;
-    c += Math.abs(total) >= Math.abs(x) ? total - t + x : x - t + total;
-    total = t;
+export function fsum(values: Iterable<number>): number {
+  const partials: number[] = [];
+  let plain = 0;
+  for (let x of values) {
+    plain += x;
+    if (!Number.isFinite(x)) continue;
+    let i = 0;
+    for (let y of partials) {
+      if (Math.abs(x) < Math.abs(y)) [x, y] = [y, x];
+      const hi = x + y;
+      const lo = y - (hi - x);
+      if (lo !== 0) partials[i++] = lo;
+      x = hi;
+    }
+    partials.length = i;
+    partials.push(x);
   }
-  return c !== 0 && Number.isFinite(c) ? total + c : total;
+  if (!Number.isFinite(plain)) return plain;
+  let n = partials.length;
+  if (n === 0) return 0;
+  let hi = partials[--n]!;
+  let lo = 0;
+  while (n > 0) {
+    const x = hi;
+    const y = partials[--n]!;
+    hi = x + y;
+    lo = y - (hi - x);
+    if (lo !== 0) break;
+  }
+  if (n > 0 && ((lo < 0 && partials[n - 1]! < 0) || (lo > 0 && partials[n - 1]! > 0))) {
+    const y = lo * 2;
+    const x = hi + y;
+    if (y === x - hi) hi = x;
+  }
+  return hi;
 }

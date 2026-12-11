@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { datetimeFromIso, iso, pySum, repr, seededChoice, splitlines } from "./py";
+import { datetimeFromIso, fsum, iso, repr, seededChoice, splitlines } from "./py";
 
 describe("Python's behaviour, where the document depends on it", () => {
   test("random.Random(seed).choice: the values CPython 3.12 gives for these seeds", async () => {
@@ -8,11 +8,14 @@ describe("Python's behaviour, where the document depends on it", () => {
     const got = await Promise.all(seeds.map((s) => seededChoice(s, ["A", "B"])));
     expect(got).toEqual(["A", "B", "A", "A"]);
   });
-  test("sum() of floats: compensated, the values CPython 3.12 gives", () => {
-    // python3.12 -c "print(repr(sum([0.1]*10)), repr(sum([1e100, 1.0, -1e100])))" prints 1.0 1.0; a plain loop, 0.9999999999999999 0.0
-    expect(pySum(Array(10).fill(0.1))).toBe(1.0);
-    expect(pySum([1e100, 1.0, -1e100])).toBe(1.0);
-    expect(pySum([])).toBe(0);
+  test("math.fsum: exactly rounded, the values CPython gives, where 3.12's compensated sum() differs", () => {
+    // python3.12 -c "import math; print(repr(math.fsum([0.1]*10)), repr(math.fsum([1e100, 1.0, -1e100])))" prints 1.0 1.0
+    expect(fsum(Array(10).fill(0.1))).toBe(1.0);
+    expect(fsum([1e100, 1.0, -1e100])).toBe(1.0);
+    expect(fsum([])).toBe(0);
+    // math.fsum gives these; Python 3.12's sum() gives 0.2720739259520675 and 4.488740148318427e+16
+    expect(fsum([1.0, -1e16, 0.1, 1e16, -0.8279260740479326])).toBe(0.27207392595206736);
+    expect(fsum([1e16, 8.08177068866387e-20, 3.4887401483184276e16])).toBe(4.488740148318428e16);
   });
   test("str.splitlines: every break, no trailing empty line", () => {
     expect(splitlines("")).toEqual([]);
