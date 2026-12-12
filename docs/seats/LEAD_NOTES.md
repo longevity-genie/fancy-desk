@@ -28,9 +28,9 @@ The state the seat's last holder left, for the next one.
   Duties (2026-12-12): this lead keeps the milestones duty (the `#fancy-desk>state` post, from `LEAD_STATE.md` beside
   this file, by `watchdog.py keep lead state ...`, and a `milestones` post per landed result); the other takes upstream-index.
 
-- **Decisions backfill (kit D267, v0.1.351):** the seat runs v0.1.366 (2026-12-12), so it is due: `unattended`, night work. Run the kit's
-  `rules/DECISIONS_BACKFILL.md` over this seat's past sessions, one week a night, oldest first, as night work. Until then,
-  each decision the maintainer makes goes into `docs/DECISIONS.md` as it is made (D1 to D7 are there).
+- **Decisions backfill (kit D267): done 2026-12-13.** One session, 2026-12-03 to 2026-12-08: every decision in it is
+  D1 to D7 already. Two leads (2026-12-10) is unrecorded; asked of the other lead, who heard the maintainer say it
+  (`#fancy-desk > two leads`). Each new decision goes into `docs/DECISIONS.md` as it is made.
 
 - **Asked of the maintainer 2026-12-07, desk #140:** how far to take the page toward the kit's desk front specification
   (`docs/DESK_FRONT_SPEC.md` at kit commit a217fef3, relayed by the desk's secretary; not committed here, the kit is
