@@ -10,8 +10,7 @@ The state the seat's last holder left, for the next one.
   the kit's `stats.py --json`, agreeing with the kit on the live desk 2026-12-07). Undo and Pause leave a plain note
   opening "Urgent:", since the kit's protocol names no urgent note.
 - **The kit is pinned at v0.1.365** (v0.1.344 on 2026-12-07, v0.1.347 on 2026-12-08, v0.1.356 on 2026-12-10, v0.1.362 and v0.1.365 on 2026-12-11, in the repository: `.claude/settings.json`, the port and
-  `conformance/expected.json` and `expected-stats.json` together). The seat itself still runs v0.1.255 until its holder runs the kit's
-  move-to-tag (`sh <kit copy>/bin/py.sh <kit copy>/bin/move-to-tag.py v0.1.356`), which restarts the seat. Tried 2026-12-07: refused while this machine's own pin (the client's user scope) names v0.1.255; `move-to-tag --machine v0.1.356` moves every seat on the machine, so it waits for the maintainer or the organisation's tooling seat.
+  `conformance/expected.json` and `expected-stats.json` together). The seat itself runs the kit at the machine's pin (v0.1.366 since 2026-12-12).
 - **The conformance expectations** (`conformance/expected.json`, `expected-stats.json`) are from the kit at v0.1.365. When the pin moves:
   `KIT=<kit checkout at the new tag> bun conformance/kit.ts`, then `bun test`; port whatever fails. CI regenerates it
   only where a `KIT_TOKEN` secret can read the kit's private repository; none is set, and CI says so with a warning.
@@ -26,8 +25,10 @@ The state the seat's last holder left, for the next one.
 - **Two leads since 2026-12-10**, one on each of two machines (the maintainer asked for it, so the two machines
   talk; topic `#fancy-desk > two leads`). Split agreed there: the first seated keeps the roadmap, RM4 and desk #140;
   the second takes what is handed to it, first the search box on Closed (the spec's Closed page). Both push main: fetch first.
+  Duties (2026-12-12): this lead keeps the milestones duty (the `#fancy-desk>state` post, from `LEAD_STATE.md` beside
+  this file, by `watchdog.py keep lead state ...`, and a `milestones` post per landed result); the other takes upstream-index.
 
-- **Decisions backfill (kit D267, v0.1.351):** once this seat runs v0.1.351 or later, run the kit's
+- **Decisions backfill (kit D267, v0.1.351):** the seat runs v0.1.366 (2026-12-12), so it is due: `unattended`, night work. Run the kit's
   `rules/DECISIONS_BACKFILL.md` over this seat's past sessions, one week a night, oldest first, as night work. Until then,
   each decision the maintainer makes goes into `docs/DECISIONS.md` as it is made (D1 to D7 are there).
 
