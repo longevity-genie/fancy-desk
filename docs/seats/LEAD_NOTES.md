@@ -49,3 +49,7 @@ The state the seat's last holder left, for the next one.
 - Seen headless on 2026-12-07: `bun run build`, `bunx astro preview`, then playwright-core (a scratch install) with the
   machine's Chromium headless shell from the Playwright cache, the token set in localStorage, Chromium told the proxy
   and to bypass it for localhost. Read only: nothing posted. The writes (answers, inbox, Done) have not been tried live.
+
+- **Duties split between the two lead instances (2026-12-12, agreed in `#fancy-desk>two leads`):** the other machine
+  keeps `state` and `milestones` and moves the kit pin per release that touches the desk reading; this machine keeps
+  upstream-index. Upstream-index: no PyPI upstream; the kit pin is moved by the lead. No watcher.
