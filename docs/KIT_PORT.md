@@ -71,7 +71,7 @@ repeats, which the fixture's window cannot reach, to what the kit's own `answer_
   by row, in the same order. The fixture has a withdrawn question before the answered ones (the split sorts by count),
   a sitting of three relayed answers marked with what they took and one of a single answer (the fatigue line), a Your
   move past its deadline and one long standing with none, a question with its asker exactly a week, and a Term of 0
-  days, which the stats read as the desk's term where the export reads it as 0.
+  days, which both read as 0 since the kit's v0.1.370 (kit #1206; before it the stats read it as the desk's term).
 
 Each rule was checked by breaking it: a tag's severity shift, the seeded A/B draw and the majority rule each made the
 test fail when changed. A run against the live desk on 2026-12-04 agreed with the kit's `export.py` at the same

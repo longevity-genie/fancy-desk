@@ -13,6 +13,7 @@ import {
   loadOrder,
   NotADesk,
   pyStr,
+  termAt,
   wallClock,
   type Desk,
   type Question,
@@ -219,12 +220,8 @@ function figures(desk: Desk, openQs: Question[], closedQs: Question[], epics: Is
   const p2 = (n: number) => String(n).padStart(2, "0");
   f["hours"] = Array.from({ length: 24 / width }, (_, b) => [`${p2(b * width)}-${p2((b + 1) * width)}`, hours[b] ?? 0]);
 
-  const term = desk.timers.term_days;
-  const ends = (q: Question): number | null => {
-    if (q.asked === null) return null;
-    const a = q.asked + (q.termDays || term) * DAY_MS; // `or`: a Term of 0 counts as none here
-    return q.deadline !== null ? Math.min(a, (q.deadline + 1) * DAY_MS) : a;
-  };
+  // the mover's own reading, deskfile.term_at: a Term of 0 days counts (kit #1206, from v0.1.370)
+  const ends = (q: Question): number | null => (q.asked === null ? null : termAt(q, desk.timers));
   const live = openQs.filter((q) => ["waiting", "with its asker"].includes(kind(q, desk.owner)));
   const soon = live
     .map((q) => [ends(q), q.handle] as const)

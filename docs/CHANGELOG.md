@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 - D1 amended again: two leads, one per machine, and the duties they split.
+- The kit's pin moves from v0.1.365 to v0.1.371. Its desk reading changed in one place (kit #1206, v0.1.370): the
+  stats read a question's Term of 0 days as 0, through the mover's own `term_at`, where they read it as the desk's
+  term; such a question now counts among the defaults that stand within the week. The port follows (the fixture's
+  #70), and the old rule fails its test.
 
 - The kit's pin moves from v0.1.362 to v0.1.365. Its desk reading changed in one place (kit #1126): a question's
   default ("If nobody answers, ...") ends at a blank line written with CRLF line ends too, where it ran on to the end
