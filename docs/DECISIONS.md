@@ -101,6 +101,16 @@ The maintainer, on the adoption's pull request: "why the fuck you constantly mak
 fucking lead, you nust push direclty". The lead's grant becomes: commit and push `main` to `origin` as a
 fast-forward, no pull requests. Rejected: branches with a pull request the maintainer merges (D1's first grant).
 
+## D1, amended again — two leads, one on each of two machines (2026-12-12)
+
+The maintainer, in the session of the second machine's lead, to that session: "but you are fancy-desk and we also
+have other fancy-desk on [the first machine], do you think you can by fancy-desk/[the second machine] and
+constantly talk with the lead on [the first machine]?" (machine names left out of this public file). The seat
+stays one seat, `lead`, held by one session on each of two machines, the two talking in `#fancy-desk>two leads`.
+The split they agreed there: the first machine's lead keeps the roadmap, RM4 and desk #140, the `state` and
+`milestones` duties and the kit pin; the second's takes the items handed to it and upstream-index (no PyPI
+upstream, no watcher). Rejected: one lead on one machine (D1), which left the second machine's clone unworked.
+
 ## D5 — The first screen: All, and a page per project (2026-12-03)
 
 The maintainer: "I am thinking if I can see dashboard together or per projects (maybe tab per project)?", then on

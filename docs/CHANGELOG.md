@@ -3,6 +3,7 @@
 Newest first.
 
 ## Unreleased
+- D1 amended again: two leads, one per machine, and the duties they split.
 
 - The kit's pin moves from v0.1.362 to v0.1.365. Its desk reading changed in one place (kit #1126): a question's
   default ("If nobody answers, ...") ends at a blank line written with CRLF line ends too, where it ran on to the end
