@@ -5,8 +5,7 @@ owner. A done item leaves this file; `docs/CHANGELOG.md` says what landed.
 
 ## RM4 — The page's writes tried once on the live desk
 
-**State:** blocked: desk #164 (https://github.com/longevity-genie/desk/issues/164), a sitting with the maintainer; each
-write posts on the real desk under their login, so it cannot be built unattended. **Owner:** lead.
+**State:** urgent: Anton answered desk #164 with 1 (2026-12-14): one sitting, he at the page; asked in `#fancy-desk>general chat` to hold it now or name a time. **Owner:** lead.
 
 Every question page of the kit's desk front specification is built, and seen headless read only. No write has been
 tried live: an answer and a collaborator's answer, each inbox kind (context, note, message to the asker, desk note,
@@ -26,6 +25,9 @@ forge reflection, server sessions and waitlist are not taken.
 3. Done: typed search (`type:`, `repo:`, `seat:`, `label:`, `priority:`) over open, moves, conflicts, epics and closed, with
    its refusals, in a Ctrl-K box that also lists the pages (V15, V1). Not taken: listing the page's own controls.
 4. Done: Epics, the kind chips and the number field (V7); Closed, the repository select and Clear filters (V9).
+7. A Manuscripts page: each repository's `<stem>.card.json` (manuscript-skills' card, schema 1, coming in its next
+   release, agreed 2026-12-14): the draft, its Google Doc, open issues by kind and severity. Waits until the first
+   card lands, to build against a real one.
 5. Waits until the desk has an issue labelled `upstream` (none, any state, on 2026-12-14): the Upstream board,
    read only (V27); its approval is a write and joins RM4's sitting.
 6. Done: the Research page, from the format's draft 0.2. Open: the format becoming a kit skill (option (a), filed
