@@ -57,3 +57,5 @@ The state the seat's last holder left, for the next one.
   if unanswered. Anton's rule: a UI change is shown as a picture before it is built. Asked of him: a research-plans
   page and a kit wish on naming arms (649820116), default both. Headless check: astro preview on :4399, playwright-core
   in the scratchpad, fill desk and token fields after 3 s of hydration.
+
+- **Serving on this machine (2026-12-14):** the address is `desk.glucosedao.org` (Anton), not fancy-desk.glucosedao.org; every rebuild uses `SITE_URL=https://desk.glucosedao.org bun run build`. Live once Anton adds the DNS record and the Caddy block.
