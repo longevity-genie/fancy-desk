@@ -8,6 +8,10 @@ of ours.
 Cards carry **New** or **Changed** since your last complete visit, kept in this browser per desk and login (the first
 visit marks nothing; a reading that was not whole marks nothing).
 
+**Ctrl-K** (or **search** in the header) searches the desk: words, a number, and filters `type:` (question, move,
+conflict, epic, closed), `repo:`, `seat:`, `label:`, `priority:P1`…`P5`; a filter that cannot mean anything is
+refused in words. Closed questions are searched once the Closed page has read them.
+
 Every page ends with its sources: the desk, read live from GitHub as you, how long ago, and **Partial** or
 **Unknown** with the reason when the reading is not whole; Closed and Stats name their own reads too.
 

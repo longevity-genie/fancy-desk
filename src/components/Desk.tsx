@@ -42,6 +42,7 @@ import { buildStats } from "~/lib/kit/stats";
 import { buildExport, type DeskSource, type Option } from "~/lib/kit/export";
 import { fetchIssues, githubGraphQL, secretaryOf } from "~/lib/kit/forge";
 import { githubSource } from "~/lib/kit/github-source";
+import { type Found, type PageLink, Palette, typeWords } from "./Palette";
 import { type Mark, readSeen, seenKey, visit } from "~/lib/visits";
 import { deskEntry, readEntry, type SourceEntry, spokenAge } from "~/lib/provenance";
 import { HOME, parseHash, type Route, toHash } from "~/lib/route";
@@ -543,7 +544,7 @@ function Card(props: {
     }
   };
   return (
-    <article ref={el} class="card folds" data-sev={props.q.severity ?? "?"} classList={{ focus: props.focused }} onClick={onCard}>
+    <article ref={el} id={`q-${props.q.number}`} class="card folds" data-sev={props.q.severity ?? "?"} classList={{ focus: props.focused }} onClick={onCard}>
       <Show when={props.lead}>
         <div class="lead">{props.lead}</div>
       </Show>
@@ -1255,6 +1256,69 @@ export default function Desk() {
     }
     return out;
   });
+  /** What Ctrl-K can find: the open questions by the tab they are on, the epics, and the closed ones once read. */
+  const findable = createMemo((): Found[] => {
+    const d = loaded();
+    if (!d) return [];
+    const k = d.kit;
+    const out: Found[] = [];
+    for (const q of d.all) {
+      const v = k.views.get(q.number);
+      const t = v ? tabOf(v) : "open";
+      const type = t === "moves" ? "move" : t === "conflicts" ? "conflict" : "question";
+      out.push({
+        type,
+        number: q.number,
+        title: q.title,
+        text: `${q.body} ${q.tag ?? ""}`,
+        repo: q.repo,
+        seat: q.seat,
+        labels: q.labels,
+        priority: v?.priority?.p ?? null,
+        href: toHash({ ...HOME, tab: t, conflict: t === "conflicts" ? q.number : null }),
+        where: typeWords[type],
+      });
+    }
+    for (const e of k.epics.filter((x) => x.state === "open"))
+      out.push({
+        type: "epic",
+        number: e.number,
+        title: e.title,
+        text: `${e.body} ${e.kind}`,
+        repo: e.repo,
+        seat: e.seat,
+        labels: [],
+        priority: null,
+        href: toHash({ ...HOME, tab: "epics", epic: e.number }),
+        where: typeWords.epic,
+      });
+    const c = closed.loading || closed.error ? undefined : closed();
+    for (const q of c?.questions ?? [])
+      out.push({
+        type: "closed",
+        number: q.number,
+        title: q.title,
+        text: q.body,
+        repo: q.repo,
+        seat: q.seat,
+        labels: [],
+        priority: null,
+        href: q.url,
+        where: typeWords.closed,
+      });
+    return out;
+  });
+  const closedGap = (): string | null =>
+    closed() && !closed.error ? null : "Closed questions are searched once the Closed page has read them.";
+  const pageLinks = (): PageLink[] => TABS.map((t) => ({ name: TAB_NAMES[t], href: toHash({ ...HOME, tab: t }) }));
+  const goTo = (href: string, number: number | null) => {
+    if (!href.startsWith("#")) {
+      window.open(href, "_blank", "noopener");
+      return;
+    }
+    location.hash = href;
+    if (number !== null) setTimeout(() => document.getElementById(`q-${number}`)?.scrollIntoView({ block: "center" }), 300);
+  };
   // After shown on purpose: a memo runs at creation, and before shown exists it would die in the dark (it did).
   const fresh = createMemo(() => {
     const ms = shown().map(markOf);
@@ -1314,6 +1378,8 @@ export default function Desk() {
               >
                 refresh
               </button>{" "}
+              ·{" "}
+              <Palette records={findable()} pages={pageLinks()} closedGap={closedGap()} go={goTo} />{" "}
               ·{" "}
               <button class="link" onClick={signOut}>
                 sign out

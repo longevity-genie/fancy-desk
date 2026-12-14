@@ -3,6 +3,9 @@
 Newest first.
 
 ## Unreleased
+- Ctrl-K (or the header's "search"): one box that searches open questions, moves, conflicts, epics and, once read,
+  closed ones, with filters `type:`, `repo:`, `seat:`, `label:`, `priority:`, each refused in words when it cannot
+  mean anything; Enter opens the first result. From the rewrite specification's V15 and V1.
 - New and Changed marks: a question is New or Changed since your last complete visit (its words, labels, comment
   count or update moved), kept in this browser per desk and login; the first visit marks nothing, and a reading that
   was not whole marks and records nothing. Replaces the old "new", which compared only the asking date.
