@@ -3,6 +3,8 @@
 Newest first.
 
 ## Unreleased
+- `docs/RESEARCH_FORMAT.md`, draft 0.1: how a research repository writes its questions and arms for a person and a
+  board, ids made from words; for a trial with two research leads before it becomes a kit skill.
 - The kit's pin moves from v0.1.371 to v0.1.378. Its desk reading gained one event: `**Upstream:** <URL>`, a
   seat's record that it posted on another project (a GitHub, GitLab or Codeberg issue, pull request or comment). The
   question keeps its state: a post of only such lines is no reply to the owner's question, and a line whose link is
