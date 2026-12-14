@@ -109,6 +109,7 @@ src/lib/         desk.ts (issues to questions, projects, repos.toml and order.to
                  views.ts (the question pages' logic from the kit's reading: tabs, Deadlines, the Done guard, Epics);
                  inbox-write.ts (the inbox forms the page posts, held to the port's inbox reader by its tests);
                  takeback.ts (Undo, Pause, the stamp and Closed's chips, read by the port's rules);
+                snapshot.ts (the last read kept in the browser and replayed while a fresh one loads, D8);
                  github.ts (GitHub's REST API with the person's token); auth.ts ("Sign in with GitHub", D6)
 src/lib/kit/     the port of the kit's desk reading (export.py, stats.py and what they read; D4, docs/KIT_PORT.md);
                  never changed except to follow the kit, and then with conformance/expected*.json regenerated

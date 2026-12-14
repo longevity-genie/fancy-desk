@@ -554,3 +554,18 @@ dialog.palette input[type="search"] { width: 100%; font-size: 1rem; padding: var
 .palette-where { color: var(--color-text-muted); font-size: var(--fs-xs); white-space: nowrap; }
 .palette-error { color: var(--pink-600); }
 .palette-gap, .palette-help { color: var(--color-text-muted); font-size: var(--fs-sm); }
+
+/* The saved read shown while the fresh one loads (D8): the page as it was, its controls off, a warning above it. */
+fieldset.hold {
+  display: contents;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.stalebanner {
+  border: 1px solid #b8860b;
+  background: rgba(184, 134, 11, 0.15);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+}

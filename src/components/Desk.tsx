@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createResource, createSignal, For, type JSX, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createMemo, createResource, createSignal, For, type JSX, on, onCleanup, onMount, Show } from "solid-js";
 import {
   asAnswer,
   soften,
@@ -42,6 +42,7 @@ import { buildStats } from "~/lib/kit/stats";
 import { buildExport, type DeskSource, type Option } from "~/lib/kit/export";
 import { fetchIssues, githubGraphQL, secretaryOf } from "~/lib/kit/forge";
 import { githubSource } from "~/lib/kit/github-source";
+import { emptySnapshot, loadSnapshot, recording, replaying, saveSnapshot, type Snapshot } from "~/lib/snapshot";
 import { type Found, type PageLink, Palette, typeWords } from "./Palette";
 import { type Mark, readSeen, seenKey, visit } from "~/lib/visits";
 import { deskEntry, readEntry, type SourceEntry, spokenAge } from "~/lib/provenance";
@@ -302,16 +303,36 @@ interface Loaded {
   at: Date;
 }
 
-async function load(src: { token: string; desk: string }): Promise<Loaded> {
-  const { source, open, prefetch } = sharedReads(githubSource(src.token, src.desk), src.desk);
+/**
+ * One read of the desk: live, noted as it goes and kept in this browser once whole (D8); or, given FROM, the saved
+ * read answered again (replaying), every read it lacks unknown.
+ */
+async function load(src: { token: string; desk: string }, from: Snapshot | null = null): Promise<Loaded> {
+  const snap = from ?? emptySnapshot(src.desk, new Date());
+  const base = from ? replaying(from) : recording(githubSource(src.token, src.desk), src.desk, snap);
+  const { source, open, prefetch } = sharedReads(base, src.desk);
   prefetch();
+  const restFile = async (path: string): Promise<string | null> => {
+    if (!from) return deskFile(src.token, src.desk, path).then((v) => (snap.rest[path] = v));
+    if (!Object.prototype.hasOwnProperty.call(from.rest, path)) throw new Error(`${path} is not in the saved read of ${from.at}`);
+    return from.rest[path]!;
+  };
+  const who = async (): Promise<string> => {
+    if (!from) return whoAmI(src.token).then((l) => (snap.login = l));
+    if (from.login === null) throw new Error(`the login is not in the saved read of ${from.at}`);
+    return from.login;
+  };
   const [login, issues, reposText, orderText, kit] = await Promise.all([
-    whoAmI(src.token),
+    who(),
     open(),
-    deskFile(src.token, src.desk, "repos.toml"),
-    deskFile(src.token, src.desk, "order.toml"),
+    restFile("repos.toml"),
+    restFile("order.toml"),
     readKit(source),
   ]);
+  if (!from) {
+    const why = saveSnapshot(localStorage, snap);
+    if (why !== null) console.warn(why);
+  }
   const questions = issues.map((n) => toQuestion(n, src.desk));
   const repos = reposText === null ? [] : parseReposToml(reposText);
   const order = orderText === null ? [] : parseOrderToml(orderText, new Set(repos.map((r) => r.id)));
@@ -332,7 +353,7 @@ async function load(src: { token: string; desk: string }): Promise<Loaded> {
     epics: projects.reduce((n, p) => n + p.epics, 0),
     orderSet: order.length > 0,
     reposKnown: reposText !== null,
-    at: new Date(),
+    at: from ? new Date(from.at) : new Date(),
   };
 }
 
@@ -774,19 +795,41 @@ function SignIn(props: { onDone: (desk: string, token: string) => void; error?: 
 export default function Desk() {
   const [src, setSrc] = createSignal<{ token: string; desk: string } | null>(null);
   const [route, setRoute] = createSignal(readHash());
-  const [data, { refetch }] = createResource(src, load);
+  const [data, { refetch }] = createResource(src, (s) => load(s));
+  // This browser's saved read of the desk (D8), shown while the first live read of a sign-in loads, never after it.
+  const [cached, setCached] = createSignal<{ src: { token: string; desk: string }; loaded: Loaded } | null>(null);
+  createEffect(
+    on(src, (s) => {
+      setCached(null);
+      const snap = s === null ? null : loadSnapshot(localStorage, s.desk);
+      if (s === null || snap === null) return;
+      load(s, snap).then(
+        (l) => {
+          if (src() === s && data.loading && !data()) setCached({ src: s, loaded: l });
+        },
+        (e) => console.warn(`the saved read could not be shown: ${(e as Error).message}`),
+      );
+    }),
+  );
+  /** The saved read's time, local, while it is what the page shows; else null. */
+  const stale = (): string | null => {
+    const c = cached();
+    if (!c || data.error || data() || !data.loading || c.src !== src()) return null;
+    return c.loaded.at.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  };
   // data() re-throws a failed read, which would abort the update that should show the failure; data.error says it.
-  const loaded = () => (data.error ? undefined : data());
+  const loaded = () => (data.error ? undefined : (data() ?? (stale() !== null ? cached()!.loaded : undefined)));
 
   const [authError, setAuthError] = createSignal<string | null>(null);
   // New and Changed since this viewer's last complete visit (§2.14), this browser's memory, per desk and login; the
-  // map advances once per load, and only when the reading was whole.
+  // map advances once per load, and only when the reading was whole and fresh: a saved read shown while the fresh
+  // one loads (D8) never moves it.
   const visitMarks = createMemo(() => {
     const d = loaded();
     const s = src();
     if (!d || !s) return new Map<number, Mark>();
     const key = seenKey(s.desk, d.login);
-    const complete = d.kit.unknown === null && d.kit.tz !== null && d.kit.quietUnknown === null;
+    const complete = stale() === null && d.kit.unknown === null && d.kit.tz !== null && d.kit.quietUnknown === null;
     const v = visit(readSeen(localStorage.getItem(key)), d.all, complete);
     if (v.next !== null && complete) localStorage.setItem(key, JSON.stringify(v.next));
     return v.marks;
@@ -1439,6 +1482,15 @@ export default function Desk() {
               )}
             </For>
           </nav>
+          <Show when={stale()}>
+            {(at) => (
+              <p class="stalebanner" role="status">
+                ⚠ Shown: this browser's saved read from {at()}. Refreshing… Answers and other writes are off until the
+                fresh read lands.
+              </p>
+            )}
+          </Show>
+          <fieldset class="hold" disabled={stale() !== null}>
           <Show when={route().view === "all" && loaded()}>
             {(d) => (
               <DeskInbox
@@ -1649,7 +1701,7 @@ export default function Desk() {
               days
             </label>
           </p>
-          <Show when={data.loading}>
+          <Show when={data.loading && stale() === null}>
             <p class="loading">Reading the desk…</p>
           </Show>
           <Show when={!data.loading && data.error}>
@@ -1967,6 +2019,7 @@ export default function Desk() {
             )}
           </Show>
           </Show>
+          </fieldset>
           <Sources entries={sources()} />
         </main>
       </div>

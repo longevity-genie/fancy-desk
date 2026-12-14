@@ -3,6 +3,10 @@
 Newest first.
 
 ## Unreleased
+- The desk shows at once (D8): each whole read is kept in this browser, and the next load shows it in about 0.2 s
+  under a warning with its time, writes off, until the fresh read (about 6.5 s) replaces it. The saved read is
+  replayed through the same code, and a test reads the fixture live, kept and replayed and finds the same document;
+  New and Changed marks never advance on it. Seen headless on the live desk, read only.
 - The desk reads about 3 s faster (9.3 s to 6.5 s on the live desk, measured from the cluster): the closed issues and
   the closed reactions are read from the start, beside the open issues, instead of the reactions after all the issues;
   the reactions are shared once per load like the issues. The same reads, the same document: a test reads the

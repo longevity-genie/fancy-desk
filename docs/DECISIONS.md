@@ -152,3 +152,17 @@ is the one way to the issue on GitHub.
 **Rejected:** GitHub's /markdown API for rendering (one API call per question, against the rate limit, where
 marked + DOMPurify render locally); unsanitized innerHTML (a scripted issue body would read the token); posting
 under any shared identity (the kit requires the person's own login on an answer).
+
+## D8 — The last read shown at once, with a warning, while a fresh one loads (2026-12-14)
+
+The maintainer asked why reading the desk takes long (about 9 s: every issue with its comments, read on each load,
+D3), and chose, of "show the last read at once while a fresh one loads" or "always wait": "yes, let get instant",
+then "a with warning". **Decided:** each whole live read is kept in the person's own browser (localStorage, per
+desk); on the next load the page shows it at once under a warning naming its time, its controls off (answers,
+inbox notes, Done and every other write) until the fresh read lands and replaces it. The saved read is answered by
+the same code as a live one (`src/lib/snapshot.ts` replays what was read), so it is the page as it was, never an
+approximation; a read it lacks says unknown. New and Changed marks (§2.14) never advance on it. Nothing leaves the
+browser: the build and the server still hold no desk data (D3).
+**Rejected:** always waiting for a fresh read (the maintainer's other option); a server or worker caching the desk
+(D3: no server holding desk data); writes enabled on the saved read (an answer would act on a state that may have
+moved).
