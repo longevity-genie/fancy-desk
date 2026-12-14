@@ -65,5 +65,7 @@ The state the seat's last holder left, for the next one.
 - **Load speed (2026-12-14):** done. 0d79ec3 (reactions beside issues, 9.3 s to 6.5 s) and 3b439c7 (D8: the last read
   shown at once under a warning, writes off until the fresh read lands). The OVH deploy is the other lead's: asked to
   rebuild (650028320).
-- **Asked of Anton, open (650026248):** a summary page, one row per project (waiting on him, blocking a seat, the
-  oldest), beside Needs you. Draw it and post the picture before building, on his word; default: not built.
+- **Asked by Anton (650027423):** stop this machine's lead and keep only the OVH one? Recommended yes; on his word,
+  hand everything (roadmap, RM4, desk #140, state and milestones posts, daily line, kit pin) to the OVH lead
+  by `hand.sh`, then release the seat. The kit pin needs the private kit repository readable there. No summary page
+  (Anton: "needs you is ok").
