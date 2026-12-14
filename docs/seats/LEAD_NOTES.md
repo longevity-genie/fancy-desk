@@ -62,7 +62,8 @@ The state the seat's last holder left, for the next one.
 
 - **Build with umask 002** (2026-12-14): a build run under a private umask left dist/ unreadable to Caddy and the live page 404ed. `.env` alone is 0600.
 
-- **Load speed (2026-12-14):** Anton asked why reading the desk is slow; 0d79ec3 cut it from about 9.3 s to 6.5 s.
-  Asked him in `#fancy-desk>general chat` (650025033, copied to `human decisions`): show the last read at once with a
-  "from HH:MM, refreshing…" banner (a), or always wait (b). Default (a): `unattended` if he does not answer; writes
-  stay off until the fresh read lands.
+- **Load speed (2026-12-14):** done. 0d79ec3 (reactions beside issues, 9.3 s to 6.5 s) and 3b439c7 (D8: the last read
+  shown at once under a warning, writes off until the fresh read lands). The OVH deploy is the other lead's: asked to
+  rebuild (650028320).
+- **Asked of Anton, open (650026248):** a summary page, one row per project (waiting on him, blocking a seat, the
+  oldest), beside Needs you. Draw it and post the picture before building, on his word; default: not built.
