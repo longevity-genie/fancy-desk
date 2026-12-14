@@ -3,6 +3,9 @@
 Newest first.
 
 ## Unreleased
+- The research format, draft 0.2, after the trial: a question's Next and Needs (what waits on the owner), a waiting
+  state, baselines as nodes and a shared rule, no placeholder lines, a glossary line, a verdict per explanation and
+  "real but under the bar", ids only in the id fields.
 - The kit's pin moves to v0.1.379: its desk template is 2.40, which the export names (`kit_template`, and a desk
   behind it says so). Its other desk changes are the mover's (a re-read before each close), which the page does not
   port. Breaking the template constant fails a test.
