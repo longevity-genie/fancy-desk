@@ -53,3 +53,9 @@ The state the seat's last holder left, for the next one.
 - **Duties split between the two lead instances (2026-12-12, agreed in `#fancy-desk>two leads`):** the other machine
   keeps `state` and `milestones` and moves the kit pin per release that touches the desk reading; this machine keeps
   upstream-index. Upstream-index: no PyPI upstream; the kit pin is moved by the lead. No watcher.
+
+- **RM5 (2026-12-14), this machine's:** Needs you and the sources footer landed (19c1ab1, 17b7294). The mockup of
+  New/Changed marks and Ctrl-K went to Anton in `#fancy-desk>general chat` (649820194) with a default: build as drawn
+  if unanswered. Anton's rule: a UI change is shown as a picture before it is built. Asked of him: a research-plans
+  page and a kit wish on naming arms (649820116), default both. Headless check: astro preview on :4399, playwright-core
+  in the scratchpad, fill desk and token fields after 3 s of hydration.
