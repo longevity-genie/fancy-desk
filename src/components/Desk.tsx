@@ -42,6 +42,7 @@ import { buildStats } from "~/lib/kit/stats";
 import { buildExport, type DeskSource, type Option } from "~/lib/kit/export";
 import { fetchIssues, githubGraphQL, secretaryOf } from "~/lib/kit/forge";
 import { githubSource } from "~/lib/kit/github-source";
+import { deskEntry, readEntry, type SourceEntry, spokenAge } from "~/lib/provenance";
 import { HOME, parseHash, type Route, toHash } from "~/lib/route";
 import {
   BUT_RETRO_DREAM,
@@ -136,6 +137,8 @@ interface KitReading {
   /** the kit's exit status: 1 when a question is unfinished, misfiled or unranked */
   status: number;
   unknown: string | null;
+  /** why the desk's quiet hours could not be read (the export's quiet_unknown); null when they read */
+  quietUnknown: string | null;
 }
 
 const NO_KIT = {
@@ -151,6 +154,7 @@ const NO_KIT = {
   chain: "",
   pendingOrders: [],
   stamps: new Set<number>(),
+  quietUnknown: null,
 };
 
 async function readKit(source: DeskSource): Promise<KitReading> {
@@ -223,6 +227,7 @@ async function readKit(source: DeskSource): Promise<KitReading> {
       stamps: new Set(((doc["stamps"] as { number: number }[]) ?? []).map((s) => s.number)),
       status,
       unknown: null,
+      quietUnknown: (facts["quiet_unknown"] as string | null | undefined) || null,
     };
   } catch (e) {
     return { ...NO_KIT, status: 3, unknown: (e as Error).message };
@@ -333,6 +338,32 @@ function ago(iso: string): string {
   if (days === 1) return "1 day";
   if (days < 60) return `${days} days`;
   return `${Math.floor(days / 30)} months`;
+}
+
+/** The page's foot: each source, where from, when read and how long ago, and Partial or Unknown with why (B7). */
+function Sources(props: { entries: SourceEntry[] }) {
+  const [now, setNow] = createSignal(Date.now());
+  const timer = setInterval(() => setNow(Date.now()), 30_000);
+  onCleanup(() => clearInterval(timer));
+  const utc = (at: string) => `${new Date(at).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  return (
+    <Show when={props.entries.length > 0}>
+      <footer class="sources" aria-label="Data sources">
+        <For each={props.entries}>
+          {(e) => (
+            <p classList={{ partial: e.state === "Partial", unknown: e.state === "Unknown" }}>
+              <strong>{e.name}</strong>: {e.from} ·{" "}
+              {e.at === null ? "never read" : <span title={utc(e.at)}>read {spokenAge(e.at, now())} ago</span>}
+              <Show when={e.state !== "Current"}>
+                {" "}
+                · <strong>{e.state}</strong>: {e.why}
+              </Show>
+            </p>
+          )}
+        </For>
+      </footer>
+    </Show>
+  );
 }
 
 /** The reply box of an unfolded card: Answer posts in the form the kit reads as this person's answer (asAnswer), Comment as written; both with bold keys softened. */
@@ -906,14 +937,14 @@ export default function Desk() {
           if (q !== null && isClosedQuestion(q.labels)) out.push(q);
         }
       }
-      return { questions: out, more };
+      return { questions: out, more, at: new Date().toISOString() };
     },
   );
   // The kit's stats (stats.py --json, ported), read only while the Stats page or Closed is open, through the load's
   // source: the issues the kit's reading already read are not read again, and a refresh's new load reads it anew.
   const [stats] = createResource(
     () => (route().view === "all" && (tab() === "stats" || tab() === "closed") ? (loaded()?.source ?? false) : false),
-    (source) => buildStats(source, Date.now()),
+    async (source) => ({ ...(await buildStats(source, Date.now())), at: new Date().toISOString() }),
   );
   // Closed's chips (7.6): the close kinds and the stamped ones hidden, this browser's memory; nothing hidden at first.
   const [hidden, setHidden] = createSignal<Set<string>>(new Set(JSON.parse(localStorage.getItem(KEY_HIDDEN) ?? "[]") as string[]));
@@ -1189,6 +1220,37 @@ export default function Desk() {
     if (d.login.toLowerCase() !== d.kit.owner.toLowerCase()) return `only the desk's owner (${d.kit.owner}) marks a move done`;
     return null;
   };
+  /** The page's sources for its foot (B7): the desk always, and what the open page read besides. */
+  const sources = createMemo((): SourceEntry[] => {
+    const d = loaded();
+    const s = src();
+    if (!d || !s) return [];
+    const k = d.kit;
+    const out: SourceEntry[] = [
+      deskEntry({ desk: s.desk, login: d.login, at: d.at.toISOString(), unknown: k.unknown, tz: k.tz, quietUnknown: k.quietUnknown }),
+    ];
+    const t = route().view === "all" ? tab() : null;
+    if (t === "closed") {
+      const c = readEntry("Closed questions", `GitHub, ${s.desk}`, {
+        loading: closed.loading,
+        error: closed.error,
+        at: closed.error || closed.loading ? null : (closed()?.at ?? null),
+        unknown: null,
+      });
+      if (c) out.push(c);
+    }
+    if (t === "stats" || t === "closed") {
+      const r = stats.error || stats.loading ? undefined : stats();
+      const e = readEntry("Statistics", "the kit's stats, ported, over the desk's issues", {
+        loading: stats.loading,
+        error: stats.error,
+        at: r?.at ?? null,
+        unknown: r && "unknown" in r.doc ? String(r.doc["unknown"]) : null,
+      });
+      if (e) out.push(e);
+    }
+    return out;
+  });
   // After shown on purpose: a memo runs at creation, and before shown exists it would die in the dark (it did).
   const fresh = createMemo(() => shown().filter(isNew).length);
 
@@ -1733,6 +1795,7 @@ export default function Desk() {
             )}
           </Show>
           </Show>
+          <Sources entries={sources()} />
         </main>
       </div>
     </Show>

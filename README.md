@@ -5,6 +5,9 @@ open question of the desk, all together or per project and seat. It is a static 
 straight from GitHub's API with your own token, so the site holds no desk data and nothing passes through a server
 of ours.
 
+Every page ends with its sources: the desk, read live from GitHub as you, how long ago, and **Partial** or
+**Unknown** with the reason when the reading is not whole; Closed and Stats name their own reads too.
+
 The question pages, as tabs (the kit's desk front specification, desk #140's default): **Needs you** (`#/t/needs`)
 puts on one page what Deadlines lists and every move you owe, by day: a move whose cutoff (its default, else 00:00 UTC
 after its written deadline) is still ahead and falls today or tomorrow joins that day, and any other move, its cutoff

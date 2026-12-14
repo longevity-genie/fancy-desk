@@ -3,6 +3,9 @@
 Newest first.
 
 ## Unreleased
+- Every page ends with where its data came from: the desk, read live from GitHub as the viewer, how long ago, and
+  Partial or Unknown with the reason (a missing time zone, unreadable quiet hours, a failed read); Closed and Stats add
+  their own reads. From the rewrite specification's B7.
 - The sign-in's desk field checks its owner/name shape again: its pattern was invalid under the `v` flag browsers now
   compile patterns with, so it checked nothing.
 - Needs you (`#/t/needs`): Deadlines' decisions and every outstanding move on one page, today, tomorrow and Other
