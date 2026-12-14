@@ -3,6 +3,8 @@
 Newest first.
 
 ## Unreleased
+- `conformance/kit.ts` runs the kit with uv's own Python 3.12 first: a system 3.12.3 has CPython's inlined-comprehension
+  bug, where the kit's stats.py died with UnboundLocalError.
 - The desk shows at once (D8): each whole read is kept in this browser, and the next load shows it in about 0.2 s
   under a warning with its time, writes off, until the fresh read (about 6.5 s) replaces it. The saved read is
   replayed through the same code, and a test reads the fixture live, kept and replayed and finds the same document;

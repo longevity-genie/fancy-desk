@@ -20,7 +20,17 @@ if (!kit) {
   console.error("conformance/kit.ts: set KIT to a checkout of agent-seat-blueprints at the tag .claude/settings.json pins");
   process.exit(3);
 }
-const python = process.env["PYTHON"] || execFileSync("uv", ["python", "find", "3.12"], { encoding: "utf8" }).trim();
+// uv's own Python first: a system 3.12.3 (Ubuntu's) has CPython's inlined-comprehension bug, and the kit's stats.py
+// dies there with UnboundLocalError on `kind` (2026-12-14); `uv python install 3.12` fetches a fixed one.
+const python =
+  process.env["PYTHON"] ||
+  (() => {
+    try {
+      return execFileSync("uv", ["python", "find", "--managed-python", "3.12"], { encoding: "utf8" }).trim();
+    } catch {
+      return execFileSync("uv", ["python", "find", "3.12"], { encoding: "utf8" }).trim();
+    }
+  })();
 const version = (JSON.parse(readFileSync(join(kit, ".claude-plugin", "plugin.json"), "utf8")) as { version: string }).version;
 
 const tmp = mkdtempSync(join(tmpdir(), "fancy-desk-conformance-"));
