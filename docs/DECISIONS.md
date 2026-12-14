@@ -18,6 +18,15 @@ plugin pinned in `.claude/settings.json`), since the maintainer is the only auth
 only (every change stuck on a local branch) and pushing `main` (no review gate on a young repository).
 The repository is registered on the organisation's desk as `fancy-desk`, the chat channel of the same name.
 
+## D1, amended a third time — one lead again, on the machine that serves the page (2026-12-14)
+
+The maintainer, of the two leads: "Do you think we should stop haumea and leave only ovh fancy desk as I cannot see
+haumea ui anyway and we always have to git pull and referdh ovh desk?", then "I stoped". The seat is held on one
+machine again, the one that builds and serves https://desk.glucosedao.org, so every landing is live without a pull
+between machines. It holds every duty the two split (roadmap, RM4, desk #140, the state and milestones posts, the
+daily line, the kit pin, upstream-index). Rejected: keeping both with a timed pull and rebuild here, which kept the
+parallel hands but two voices in the chat.
+
 ## D2 — What fancy-desk is, and its stack (2026-12-03)
 
 The maintainer, verbatim: "I want you to make a fancy ui, I think you can use the same develoopment patterns and

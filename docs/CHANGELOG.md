@@ -3,6 +3,7 @@
 Newest first.
 
 ## Unreleased
+- D1 amended a third time: one lead again, on the machine that serves the page; the other machine's lead stopped.
 - `conformance/kit.ts` runs the kit with uv's own Python 3.12 first: a system 3.12.3 has CPython's inlined-comprehension
   bug, where the kit's stats.py died with UnboundLocalError.
 - The desk shows at once (D8): each whole read is kept in this browser, and the next load shows it in about 0.2 s

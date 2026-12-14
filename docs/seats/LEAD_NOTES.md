@@ -4,7 +4,7 @@ The state the seat's last holder left, for the next one.
 
 ## Handover to the OVH lead (2026-12-14)
 
-Anton is stopping the cluster machine's lead; the OVH lead is the only lead from now on and holds everything below.
+Anton stopped the cluster machine's lead (2026-12-14, "I stoped"); the OVH lead is the only lead from now on and holds everything below.
 
 - **Duties:** the roadmap (RM4 blocked on its desk question, a sitting with Anton; RM5 already yours), the
   desk question about the spec's scope (`State` below), the `#fancy-desk>state` post (`LEAD_STATE.md` beside this
