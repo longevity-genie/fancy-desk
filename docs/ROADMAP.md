@@ -22,9 +22,12 @@ Taken, in order; fancy-desk keeps its own architecture (no server, no store: D3,
 forge reflection, server sessions and waitlist are not taken.
 
 1. Done: Needs you (V26), and the sources footer (B7).
-2. New and Changed marks per viewer, kept in the browser, only after a complete read (§2.14).
-3. Typed search (`type:`, `repo:`, `seat:`, `label:`, `priority:`) over open, moves, conflicts, epics and closed, with
-   its refusals, and a Ctrl-K command palette (V15, V1).
-4. Epics: the kind chips and the number field (V7); Closed: the repository select (V9).
-5. The Upstream board, read only (V27); its approval is a write and joins RM4's sitting.
-6. Asked, not yet decided: a page for each repository's research plans, its arms in plain words.
+2. Done: New and Changed marks per viewer, kept in the browser, only after a complete read (§2.14).
+3. Done: typed search (`type:`, `repo:`, `seat:`, `label:`, `priority:`) over open, moves, conflicts, epics and closed, with
+   its refusals, in a Ctrl-K box that also lists the pages (V15, V1). Not taken: listing the page's own controls.
+4. The first machine's lead (claimed 2026-12-14): Epics: the kind chips and the number field (V7); Closed: the repository select (V9).
+5. Waits until the desk has an issue labelled `upstream` (none, any state, on 2026-12-14): the Upstream board,
+   read only (V27); its approval is a write and joins RM4's sitting.
+6. Under way: a board of each research repository's questions and arms in plain words. The format, draft 0.1
+   (`docs/RESEARCH_FORMAT.md`), is on trial with the glucose forecasting lead and kron-fm's dna-trainer; then a
+   reviewer reads their files as several readers, and the board is drawn from them before it is built.
