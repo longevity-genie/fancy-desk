@@ -9,9 +9,9 @@ The state the seat's last holder left, for the next one.
   writes, the A/B pair, Epics (with "all but retros and dreams"), Closed (chips, stamp, Pause); Undo; Stats (a port of
   the kit's `stats.py --json`, agreeing with the kit on the live desk 2026-12-07). Undo and Pause leave a plain note
   opening "Urgent:", since the kit's protocol names no urgent note.
-- **The kit is pinned at v0.1.378** (v0.1.344 on 2026-12-07, v0.1.347 on 2026-12-08, v0.1.356 on 2026-12-10, v0.1.362 and v0.1.365 on 2026-12-11, v0.1.371 on 2026-12-13, v0.1.378 on 2026-12-14, in the repository: `.claude/settings.json`, the port and
+- **The kit is pinned at v0.1.379** (v0.1.344 on 2026-12-07, v0.1.347 on 2026-12-08, v0.1.356 on 2026-12-10, v0.1.362 and v0.1.365 on 2026-12-11, v0.1.371 on 2026-12-13, v0.1.378 and v0.1.379 on 2026-12-14, in the repository: `.claude/settings.json`, the port and
   `conformance/expected.json` and `expected-stats.json` together). The seat itself runs the kit at the machine's pin (v0.1.367 since 2026-12-12).
-- **The conformance expectations** (`conformance/expected.json`, `expected-stats.json`) are from the kit at v0.1.378. When the pin moves:
+- **The conformance expectations** (`conformance/expected.json`, `expected-stats.json`) are from the kit at v0.1.379. When the pin moves:
   `KIT=<kit checkout at the new tag> bun conformance/kit.ts`, then `bun test`; port whatever fails. CI regenerates it
   only where a `KIT_TOKEN` secret can read the kit's private repository; none is set, and CI says so with a warning.
 - **Sign in with GitHub** waits only on the App's client secret. The maintainer's App "fancy-desk" exists (App ID and

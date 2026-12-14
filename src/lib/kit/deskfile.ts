@@ -129,7 +129,7 @@ export type Timers = typeof TIMER_DEFAULTS;
 export const CONTRACT = 2;
 const READS = [1, 2];
 /** The desk template the kit at the pinned version ships with (deskfile.TEMPLATE). */
-export const TEMPLATE = "2.39";
+export const TEMPLATE = "2.40";
 
 export class NotADesk extends Error {}
 

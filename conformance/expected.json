@@ -15,8 +15,8 @@
       "quiet_unknown": "",
       "contract": 2,
       "template": "2.20",
-      "kit_template": "2.39",
-      "behind": "is template 2.20; the kit's is 2.39",
+      "kit_template": "2.40",
+      "behind": "is template 2.20; the kit's is 2.40",
       "formula": "sets",
       "order": {
         "chain": "alpha < beta",

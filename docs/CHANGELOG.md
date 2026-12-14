@@ -3,6 +3,9 @@
 Newest first.
 
 ## Unreleased
+- The kit's pin moves to v0.1.379: its desk template is 2.40, which the export names (`kit_template`, and a desk
+  behind it says so). Its other desk changes are the mover's (a re-read before each close), which the page does not
+  port. Breaking the template constant fails a test.
 - Epics: retro, dream, interview and build plans are always offered, with counts, then any other kind; an "Epic or
   question #" field keeps that epic, a question's parent epic, or the epics listing it (applied after 250 ms or on
   Enter), with the empty messages the rewrite names. Closed: a repository select ("All repositories", then the closed
