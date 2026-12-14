@@ -499,6 +499,8 @@
   }
   .seats.chips button:hover { color: var(--color-link); background: var(--color-surface-sunken); }
   .seats.chips button.on { color: var(--white); background: var(--color-text-muted); text-decoration: line-through; }
+  .epicnum, .closedrepo { display: inline-flex; align-items: center; gap: var(--space-1); margin: var(--space-1) var(--space-2) var(--space-1) 0; font-size: var(--fs-sm); }
+  .epicnum button, .seats.chips button.clear { text-decoration: none; }
   .cardactions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
   .cardactions p { flex-basis: 100%; margin: 0; font-size: var(--fs-xs); }
   .cardactions button {

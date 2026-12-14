@@ -14,8 +14,13 @@ import {
   deadlineDays,
   doneRefusal,
   dueDay,
+  closedRepos,
+  EPIC_KINDS_ALWAYS,
   epicCount,
+  epicKindName,
   epicKinds,
+  epicNumber,
+  epicsForNumber,
   epicsShown,
   hueOf,
   isClosedQuestion,
@@ -33,7 +38,7 @@ const here = new URL(".", import.meta.url).pathname;
 const doc = (JSON.parse(readFileSync(join(here, "..", "..", "conformance", "expected.json"), "utf8")) as {
   doc: {
     desk: { owner: string; timezone: string; waking_day: string };
-    questions: (KitQuestion & { move: string | null; due: string })[];
+    questions: (KitQuestion & { move: string | null; due: string; epic: number | null; repo: string | null })[];
     epics: KitEpic[];
   };
 }).doc;
@@ -177,13 +182,61 @@ describe("hueOf", () => {
 describe("the Epics page", () => {
   const epics = doc.epics;
 
-  test("every kind the data carries is offered, build and interview even at zero, never a kind that is not there besides", () => {
+  test("retro, dream, interview and build plans first, even at zero, then every other kind the data carries, alphabetically", () => {
     const kinds = epicKinds(epics);
-    for (const e of epics) expect(kinds).toContain(e.kind);
-    expect(kinds).toContain("build");
-    expect(kinds).toContain("interview");
-    expect(new Set(kinds)).toEqual(new Set([...epics.map((e) => e.kind), "build", "interview"]));
-    expect(epicKinds([])).toEqual(["build", "interview"]);
+    expect(kinds.slice(0, EPIC_KINDS_ALWAYS.length)).toEqual([...EPIC_KINDS_ALWAYS]);
+    expect(new Set(kinds)).toEqual(new Set([...epics.map((e) => e.kind), ...EPIC_KINDS_ALWAYS]));
+    expect(kinds.length).toBe(new Set(kinds).size);
+    expect(epicKinds([])).toEqual([...EPIC_KINDS_ALWAYS]);
+    // a kind the kit does not always offer goes after them, in alphabetical order, whatever order the data has
+    expect(epicKinds([{ kind: "zeta" }, { kind: "alpha" }, { kind: "retro" }])).toEqual([...EPIC_KINDS_ALWAYS, "alpha", "zeta"]);
+    expect(epicKindName("build")).toBe("build plans");
+    for (const k of kinds.filter((k) => k !== "build")) expect(epicKindName(k)).toBe(k);
+  });
+
+  test("the number field: a number with or without #, empty is no filter, anything else matches nothing", () => {
+    expect(epicNumber("")).toBeNull();
+    expect(epicNumber("  ")).toBeNull();
+    expect(epicNumber("#")).toBeNull();
+    expect(epicNumber("40")).toBe(40);
+    expect(epicNumber(" #40 ")).toBe(40);
+    expect(epicNumber("4o")).toBeUndefined();
+    expect(epicNumber("##40")).toBeUndefined();
+    expect(epicNumber("-3")).toBeUndefined();
+  });
+
+  test("a number keeps its epic, a question's parent epic, or the epics listing it; the parent wins over a listing", () => {
+    const parentOf = (n: number) => qs.find((q) => q.number === n)?.epic ?? null;
+    expect(epicsForNumber(epics, null, parentOf)).toEqual(epics);
+    expect(epicsForNumber(epics, undefined, parentOf)).toEqual([]);
+    for (const e of epics) expect(epicsForNumber(epics, e.number, parentOf)).toEqual([e]);
+    const withParent = qs.filter((q) => q.epic !== null);
+    expect(withParent.length).toBeGreaterThan(0);
+    for (const q of withParent) expect(epicsForNumber(epics, q.number, parentOf).map((e) => e.number)).toEqual([q.epic!]);
+    // a child an epic lists that names no parent of its own (a closed question): every epic listing it
+    const listed = [...new Set(epics.flatMap((e) => e.children))].filter((n) => parentOf(n) === null);
+    expect(listed.length).toBeGreaterThan(0);
+    for (const n of listed) expect(epicsForNumber(epics, n, parentOf)).toEqual(epics.filter((e) => e.children.includes(n)));
+    // a number neither an epic nor anyone's child keeps nothing
+    const none = Math.max(...epics.map((e) => e.number), ...epics.flatMap((e) => e.children), ...qs.map((q) => q.number)) + 1;
+    expect(epicsForNumber(epics, none, parentOf)).toEqual([]);
+    // an explicit parent wins over another epic that lists the question
+    const two = [
+      { number: 1, children: [9] },
+      { number: 2, children: [9] },
+    ];
+    expect(epicsForNumber(two, 9, () => 2)).toEqual([two[1]!]);
+    expect(epicsForNumber(two, 9, () => null)).toEqual(two);
+  });
+
+  test("the Closed page's repositories: case-insensitive order, no gap, a chosen one kept even when absent", () => {
+    const repos = qs.map((q) => q.repo);
+    const list = closedRepos(repos, null);
+    expect(new Set(list)).toEqual(new Set(repos.filter((r) => r !== null)));
+    expect(list).toEqual([...list].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()) || a.localeCompare(b)));
+    expect(closedRepos(["beta", "Alpha", null, "alpha", "beta"], null)).toEqual(["alpha", "Alpha", "beta"]);
+    expect(closedRepos([], "gone")).toEqual(["gone"]);
+    expect(closedRepos(repos, list[0] ?? null)).toEqual(list);
   });
 
   test("only open epics, of the kind and project chosen; All is every open one", () => {

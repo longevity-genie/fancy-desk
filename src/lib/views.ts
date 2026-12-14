@@ -190,12 +190,61 @@ export interface KitEpic {
   children_why: string;
 }
 
+/** The kinds the Epics page always offers, even at zero, in this order (the rewrite's V7). */
+export const EPIC_KINDS_ALWAYS = ["retro", "dream", "interview", "build"] as const;
+
 /**
- * The kinds the Epics page offers (7.3): each kind the desk's epics carry, read from the data, never a fixed list;
- * and build plans and interviews even at zero, as the specification asks. Sorted, so the menu never reorders.
+ * The kinds the Epics page offers (V7): retros, dreams, interviews and build plans always, even at zero, in that
+ * order; then each other kind the desk's epics carry, read from the data, never a fixed list, alphabetically, so the
+ * menu never reorders.
  */
 export function epicKinds(epics: Pick<KitEpic, "kind">[]): string[] {
-  return [...new Set([...epics.map((e) => e.kind), "build", "interview"])].sort();
+  const always: readonly string[] = EPIC_KINDS_ALWAYS;
+  return [...always, ...[...new Set(epics.map((e) => e.kind))].filter((k) => !always.includes(k)).sort()];
+}
+
+/** A kind's name on its chip: the kit's `build` reads as build plans; every other kind as the kit names it. */
+export function epicKindName(kind: string): string {
+  return kind === "build" ? "build plans" : kind;
+}
+
+/**
+ * The Epics page's number field (V7), "Epic or question #": a number, with or without its `#`; null when empty;
+ * undefined when it is not a number, which matches nothing.
+ */
+export function epicNumber(text: string): number | null | undefined {
+  const t = text.trim();
+  if (t === "" || t === "#") return null;
+  const m = /^#?(\d+)$/.exec(t);
+  return m ? Number(m[1]) : undefined;
+}
+
+/**
+ * The epics a number keeps (V7): the epic of that number; else, for a question, its parent epic when it names one
+ * (an explicit parent wins), else every epic listing it among its children. Null keeps them all; undefined, none.
+ */
+export function epicsForNumber<E extends Pick<KitEpic, "number" | "children">>(
+  epics: E[],
+  n: number | null | undefined,
+  parentOf: (question: number) => number | null,
+): E[] {
+  if (n === null) return epics;
+  if (n === undefined) return [];
+  const self = epics.filter((e) => e.number === n);
+  if (self.length > 0) return self;
+  const parent = parentOf(n);
+  if (parent !== null) return epics.filter((e) => e.number === parent);
+  return epics.filter((e) => e.children.includes(n));
+}
+
+/**
+ * The Closed page's repository select (V9): "All repositories" (null) first, then the repositories of the closed
+ * questions, case-insensitively; a chosen one no closed question carries is kept, so the select never loses it.
+ */
+export function closedRepos(repos: (string | null)[], chosen: string | null): string[] {
+  const set = new Set(repos.filter((r): r is string => r !== null));
+  if (chosen !== null) set.add(chosen);
+  return [...set].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()) || a.localeCompare(b));
 }
 
 /** The Epics page's combined choice (7.3): every kind but retros and dreams, the work epics. */

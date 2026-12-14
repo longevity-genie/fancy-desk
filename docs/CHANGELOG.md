@@ -3,6 +3,10 @@
 Newest first.
 
 ## Unreleased
+- Epics: retro, dream, interview and build plans are always offered, with counts, then any other kind; an "Epic or
+  question #" field keeps that epic, a question's parent epic, or the epics listing it (applied after 250 ms or on
+  Enter), with the empty messages the rewrite names. Closed: a repository select ("All repositories", then the closed
+  questions' repositories) and "Clear filters". Seen headless on the live desk, read only (it lists no epics now).
 - Ctrl-K (or the header's "search"): one box that searches open questions, moves, conflicts, epics and, once read,
   closed ones, with filters `type:`, `repo:`, `seat:`, `label:`, `priority:`, each refused in words when it cannot
   mean anything; Enter opens the first result. From the rewrite specification's V15 and V1.

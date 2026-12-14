@@ -50,8 +50,12 @@ import {
   BUT_RETRO_DREAM,
   deadlineDays,
   doneRefusal,
+  closedRepos,
   epicCount,
+  epicKindName,
   epicKinds,
+  epicNumber,
+  epicsForNumber,
   epicsShown,
   isClosedQuestion,
   type KitEpic,
@@ -103,6 +107,8 @@ interface KitView extends KitQuestion {
   notice: { by: string; accepted_at: string | null } | null;
   /** its place in the kit's whole list: the queue first, then the other states */
   index: number;
+  /** the epic the question names as its parent (the export's `epic`); null when it names none */
+  epic: number | null;
 }
 
 /** An open epic that blocks something: shown as a label above Blocking's cards, never as a card (7.2). */
@@ -193,6 +199,7 @@ async function readKit(source: DeskSource): Promise<KitReading> {
             withSecretary: (q["with_secretary"] as KitView["withSecretary"]) ?? [],
             notice: (q["notice"] as KitView["notice"]) ?? null,
             index,
+            epic: (q["epic"] as number | null | undefined) ?? null,
           },
         ];
       }),
@@ -909,17 +916,40 @@ export default function Desk() {
       return v !== undefined && tabOf(v) === t;
     });
   };
-  /** The open epics on the Epics page: the kind and the project chosen. */
+  /** The Epics page's number field (V7) as typed, and as applied: 250 ms after the last key, or at once on submit. */
+  const [epicNumText, setEpicNumText] = createSignal("");
+  const [epicNumApplied, setEpicNumApplied] = createSignal("");
+  let epicNumTimer: ReturnType<typeof setTimeout> | undefined;
+  const typeEpicNum = (text: string, now = false) => {
+    setEpicNumText(text);
+    clearTimeout(epicNumTimer);
+    if (now) setEpicNumApplied(text);
+    else epicNumTimer = setTimeout(() => setEpicNumApplied(text), 250);
+  };
+  onCleanup(() => clearTimeout(epicNumTimer));
+  /** The open epics on the Epics page: the kind and the project chosen, then the number field's. */
   const epicList = createMemo(() => {
     const k = kit();
-    return k ? epicsShown(k.epics, route().kind, route().project) : [];
+    if (!k) return [];
+    return epicsForNumber(epicsShown(k.epics, route().kind, route().project), epicNumber(epicNumApplied()), (n) => k.views.get(n)?.epic ?? null);
   });
-  /** The epic open on the Epics page: the one the address names, else the first of the list. */
+  /** The epic open on the Epics page: the one the address names, else the first of the list; under a number, of the list only. */
   const epicOpen = createMemo(() => {
     const list = epicList();
     const n = route().epic;
-    return (n === null ? list[0] : (kit()?.epics.find((e) => e.number === n) ?? list[0])) ?? null;
+    const named = n === null ? undefined : (list.find((e) => e.number === n) ?? (epicNumber(epicNumApplied()) === null ? kit()?.epics.find((e) => e.number === n) : undefined));
+    return named ?? list[0] ?? null;
   });
+  /** What the Epics page says when its list is empty (V7), by what selected nothing. */
+  const epicsEmpty = () => {
+    const k = kit();
+    if (!k || k.epics.length === 0) return "This desk's export does not list epics.";
+    if (epicNumApplied().trim() !== "") return `No epic or question matches “${epicNumApplied().trim()}” in this selection.`;
+    const kind = route().kind;
+    if (kind === "build") return "No open build plans filed in this selection.";
+    if (kind === "interview") return "No open interviews filed in this selection.";
+    return "No open epics in this selection.";
+  };
   /** The open epic's open questions, as cards, in the kit's order. */
   const epicChildren = createMemo(() => {
     const e = epicOpen();
@@ -959,6 +989,13 @@ export default function Desk() {
     else next.add(k);
     localStorage.setItem(KEY_HIDDEN, JSON.stringify([...next].sort()));
     setHidden(next);
+  };
+  /** "Clear filters" on Closed (V9): no repository, no search, no hidden kind. */
+  const clearClosedFilters = () => {
+    localStorage.setItem(KEY_HIDDEN, "[]");
+    setHidden(new Set<string>());
+    setClosedSearch("");
+    if (route().project !== null) location.hash = link({ project: null });
   };
   /** Each closed question's close kind, as the kit's stats read it; null while unknown (no kind is then hidden). */
   const closeKinds = createMemo((): Map<number, string> | null => {
@@ -1659,7 +1696,7 @@ export default function Desk() {
               <div class="epics">
                 <nav class="seats kinds">
                   <a classList={{ on: route().kind === null }} href={link({ kind: null, epic: null })}>
-                    all kinds
+                    all kinds <span class="count">{epicsShown(k().epics, null, route().project).length}</span>
                   </a>
                   <a classList={{ on: route().kind === BUT_RETRO_DREAM }} href={link({ kind: BUT_RETRO_DREAM, epic: null })}>
                     all but retros and dreams <span class="count">{epicsShown(k().epics, BUT_RETRO_DREAM, route().project).length}</span>
@@ -1667,17 +1704,53 @@ export default function Desk() {
                   <For each={epicKinds(k().epics)}>
                     {(kind) => (
                       <a classList={{ on: route().kind === kind }} href={link({ kind, epic: null })}>
-                        {kind} <span class="count">{epicsShown(k().epics, kind, route().project).length}</span>
+                        {epicKindName(kind)} <span class="count">{epicsShown(k().epics, kind, route().project).length}</span>
                       </a>
                     )}
                   </For>
                 </nav>
+                <form
+                  class="epicnum"
+                  onSubmit={(ev) => {
+                    ev.preventDefault();
+                    typeEpicNum(epicNumText(), true);
+                  }}
+                >
+                  <label>
+                    Epic or question #{" "}
+                    <input
+                      type="search"
+                      inputmode="numeric"
+                      placeholder="#123"
+                      value={epicNumText()}
+                      onInput={(ev) => typeEpicNum(ev.currentTarget.value)}
+                    />
+                  </label>
+                  <Show when={epicNumText() !== ""}>
+                    <button type="button" onClick={() => typeEpicNum("", true)}>
+                      Clear number filter
+                    </button>
+                  </Show>
+                </form>
                 <div class="epicpage">
                   <nav class="epicnav" aria-label="Open epics">
-                    <For each={epicList()} fallback={<p>No open epic here.</p>}>
+                    <For
+                      each={epicList()}
+                      fallback={
+                        <p>
+                          {epicsEmpty()}{" "}
+                          <a
+                            href={link({ kind: null, epic: null })}
+                            onClick={() => typeEpicNum("", true)}
+                          >
+                            All epics
+                          </a>
+                        </p>
+                      }
+                    >
                       {(e) => (
                         <a classList={{ on: epicOpen()?.number === e.number }} href={link({ epic: e.number })} title={e.children_why || undefined}>
-                          <span class="ekind">{e.kind}</span> #{e.number} {e.title}
+                          <span class="ekind">{epicKindName(e.kind)}</span> #{e.number} {e.title}
                           <span class="ecount">{epicCount(e)}</span>
                         </a>
                       )}
@@ -1687,7 +1760,7 @@ export default function Desk() {
                     {(e) => (
                       <article class="findings">
                         <h2>
-                          {e().kind} #{e().number}: {e().title}{" "}
+                          {epicKindName(e().kind)} #{e().number}: {e().title}{" "}
                           <a class="gh" href={e().url} target="_blank" rel="noopener">
                             on GitHub
                           </a>
@@ -1753,6 +1826,24 @@ export default function Desk() {
               Closed questions, the most recently changed first. A late answer here changes the decision: the kit hands
               it to the asker (the owner's at once, anyone else's after the owner's objection window).
             </p>
+            <label class="closedrepo">
+              repository{" "}
+              <select
+                aria-label="Show the closed questions of one repository"
+                onChange={(e) => (location.hash = link({ project: e.currentTarget.value === "" ? null : e.currentTarget.value }))}
+              >
+                <option value="" selected={route().project === null}>
+                  All repositories
+                </option>
+                <For each={closedRepos((closed()?.questions ?? []).map((q) => q.repo ?? MISFILED), route().project)}>
+                  {(r) => (
+                    <option value={r} selected={route().project === r}>
+                      {r}
+                    </option>
+                  )}
+                </For>
+              </select>
+            </label>
             <label class="closedsearch">
               search{" "}
               <input
@@ -1775,6 +1866,11 @@ export default function Desk() {
               <button type="button" classList={{ on: hidden().has("stamped") }} aria-pressed={hidden().has("stamped")} onClick={() => toggleHidden("stamped")}>
                 stamped
               </button>
+              <Show when={route().project !== null || closedSearch() !== "" || hidden().size > 0}>
+                <button type="button" class="clear" onClick={clearClosedFilters}>
+                  Clear filters
+                </button>
+              </Show>
             </nav>
             <Show when={!stats.loading && closeKinds() === null}>
               <p class="kitunknown">

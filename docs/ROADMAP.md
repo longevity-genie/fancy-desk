@@ -25,7 +25,7 @@ forge reflection, server sessions and waitlist are not taken.
 2. Done: New and Changed marks per viewer, kept in the browser, only after a complete read (§2.14).
 3. Done: typed search (`type:`, `repo:`, `seat:`, `label:`, `priority:`) over open, moves, conflicts, epics and closed, with
    its refusals, in a Ctrl-K box that also lists the pages (V15, V1). Not taken: listing the page's own controls.
-4. The first machine's lead (claimed 2026-12-14): Epics: the kind chips and the number field (V7); Closed: the repository select (V9).
+4. Done: Epics, the kind chips and the number field (V7); Closed, the repository select and Clear filters (V9).
 5. Waits until the desk has an issue labelled `upstream` (none, any state, on 2026-12-14): the Upstream board,
    read only (V27); its approval is a write and joins RM4's sitting.
 6. Under way: a board of each research repository's questions and arms in plain words. The format, draft 0.1
