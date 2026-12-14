@@ -14,9 +14,9 @@ The state the seat's last holder left, for the next one.
 - **The conformance expectations** (`conformance/expected.json`, `expected-stats.json`) are from the kit at v0.1.379. When the pin moves:
   `KIT=<kit checkout at the new tag> bun conformance/kit.ts`, then `bun test`; port whatever fails. CI regenerates it
   only where a `KIT_TOKEN` secret can read the kit's private repository; none is set, and CI says so with a warning.
-- **Sign in with GitHub** waits only on the App's client secret. The maintainer's App "fancy-desk" exists (App ID and
-  Client ID are in the machine's untracked `.env`); `GITHUB_CLIENT_SECRET` there is empty until they generate one and
-  put it in. Never relay the secret through chat or a commit.
+- **Sign in with GitHub:** the App's client secret is in this machine's untracked `.env` since 2026-12-14 (Anton dropped
+  it in; checked against GitHub's token endpoint: the client credentials pass). It never goes through chat or a commit.
+  The live page at https://desk.glucosedao.org is the other lead's deploy, which needs the secret placed there by hand.
 - Another session, as the maintainer, pushed the redesign, the Seats and Health views and answering from the card
   (D7) on the night of 2026-12-03. Fetch before every push.
 
