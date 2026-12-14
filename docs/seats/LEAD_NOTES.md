@@ -59,3 +59,5 @@ The state the seat's last holder left, for the next one.
   in the scratchpad, fill desk and token fields after 3 s of hydration.
 
 - **Serving on this machine (2026-12-14):** the address is `desk.glucosedao.org` (Anton), not fancy-desk.glucosedao.org; every rebuild uses `SITE_URL=https://desk.glucosedao.org bun run build`. Live once Anton adds the DNS record and the Caddy block.
+
+- **Build with umask 002** (2026-12-14): a build run under a private umask left dist/ unreadable to Caddy and the live page 404ed. `.env` alone is 0600.
