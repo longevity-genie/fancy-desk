@@ -50,9 +50,7 @@ The state the seat's last holder left, for the next one.
   machine's Chromium headless shell from the Playwright cache, the token set in localStorage, Chromium told the proxy
   and to bypass it for localhost. Read only: nothing posted. The writes (answers, inbox, Done) have not been tried live.
 
-- **Duties split between the two lead instances (2026-12-12, agreed in `#fancy-desk>two leads`):** the other machine
-  keeps `state` and `milestones` and moves the kit pin per release that touches the desk reading; this machine keeps
-  upstream-index. Upstream-index: no PyPI upstream; the kit pin is moved by the lead. No watcher.
+- **Duties (as of 2026-12-14, the last handoff):** this lead keeps the roadmap, RM4, desk #140, the `state` post, a `milestones` post per landed result, the daily line and the kit pin; the other lead holds RM5 (the desk rewrite) and the research-plans board. Upstream-index: no PyPI upstream; the kit pin is moved by the lead. No watcher.
 
 - **RM5 (2026-12-14), this machine's:** Needs you and the sources footer landed (19c1ab1, 17b7294). The mockup of
   New/Changed marks and Ctrl-K went to Anton in `#fancy-desk>general chat` (649820194) with a default: build as drawn
