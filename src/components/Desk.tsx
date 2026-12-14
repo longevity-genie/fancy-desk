@@ -42,6 +42,7 @@ import { buildStats } from "~/lib/kit/stats";
 import { buildExport, type DeskSource, type Option } from "~/lib/kit/export";
 import { fetchIssues, githubGraphQL, secretaryOf } from "~/lib/kit/forge";
 import { githubSource } from "~/lib/kit/github-source";
+import { type Mark, readSeen, seenKey, visit } from "~/lib/visits";
 import { deskEntry, readEntry, type SourceEntry, spokenAge } from "~/lib/provenance";
 import { HOME, parseHash, type Route, toHash } from "~/lib/route";
 import {
@@ -66,7 +67,6 @@ import {
 
 const KEY_TOKEN = "fancy-desk:token";
 const KEY_DESK = "fancy-desk:desk";
-const KEY_SEEN = "fancy-desk:seen";
 const KEY_STALE = "fancy-desk:stale-days";
 const KEY_HIDDEN = "fancy-desk:closed-hidden";
 /** A desk to open by default, set at build time; the person may still name another. */
@@ -468,7 +468,7 @@ function Card(props: {
   login: string;
   owner: string | null;
   showRepo: boolean;
-  isNew: boolean;
+  mark: Mark;
   staleDays: number;
   focused: boolean;
   link: (patch: Partial<Route>) => string;
@@ -567,8 +567,8 @@ function Card(props: {
         </a>
       </header>
       <div class="meta">
-        <Show when={props.isNew}>
-          <span class="chip new">new</span>
+        <Show when={props.mark}>
+          {(m) => <span class={`chip ${m()}`}>{m() === "new" ? "New" : "Changed"}</span>}
         </Show>
         <span>#{props.q.number}</span>
         <Show when={props.kit?.priority}>
@@ -770,15 +770,19 @@ export default function Desk() {
   const loaded = () => (data.error ? undefined : data());
 
   const [authError, setAuthError] = createSignal<string | null>(null);
-  // The visit before this one, so a question asked since then says "new"; this browser's memory only.
-  const [seenBefore] = createSignal<string | null>(localStorage.getItem(KEY_SEEN));
-  createEffect(() => {
-    if (loaded() !== undefined) localStorage.setItem(KEY_SEEN, new Date().toISOString());
+  // New and Changed since this viewer's last complete visit (§2.14), this browser's memory, per desk and login; the
+  // map advances once per load, and only when the reading was whole.
+  const visitMarks = createMemo(() => {
+    const d = loaded();
+    const s = src();
+    if (!d || !s) return new Map<number, Mark>();
+    const key = seenKey(s.desk, d.login);
+    const complete = d.kit.unknown === null && d.kit.tz !== null && d.kit.quietUnknown === null;
+    const v = visit(readSeen(localStorage.getItem(key)), d.all, complete);
+    if (v.next !== null && complete) localStorage.setItem(key, JSON.stringify(v.next));
+    return v.marks;
   });
-  const isNew = (q: Question) => {
-    const before = seenBefore();
-    return before !== null && q.created > before;
-  };
+  const markOf = (q: Question): Mark => visitMarks().get(q.number) ?? null;
 
   // How long a question may wait before it counts as stale: the person's own threshold, this browser's memory.
   const [staleDays, setStaleDays] = createSignal(Math.max(1, Number(localStorage.getItem(KEY_STALE)) || 7));
@@ -1168,7 +1172,7 @@ export default function Desk() {
       owner={loaded()?.kit.owner ?? null}
       tz={loaded()?.kit.tz ?? null}
       showRepo={project() === null}
-      isNew={isNew(q)}
+      mark={markOf(q)}
       staleDays={staleDays()}
       focused={focus() === i}
       link={link}
@@ -1252,7 +1256,10 @@ export default function Desk() {
     return out;
   });
   // After shown on purpose: a memo runs at creation, and before shown exists it would die in the dark (it did).
-  const fresh = createMemo(() => shown().filter(isNew).length);
+  const fresh = createMemo(() => {
+    const ms = shown().map(markOf);
+    return { added: ms.filter((m) => m === "new").length, changed: ms.filter((m) => m === "changed").length };
+  });
 
   return (
     <Show
@@ -1518,9 +1525,11 @@ export default function Desk() {
               In the kit's order (formula {loaded()!.kit.formula}): unfinished first, then what waits on you, then the
               other states.
             </Show>
-            <Show when={fresh() > 0}>
+            <Show when={fresh().added + fresh().changed > 0}>
               {" "}
-              <span class="freshnote">{fresh()} new since your last look.</span>
+              <span class="freshnote">
+                Since your last look: {fresh().added} new, {fresh().changed} changed.
+              </span>
             </Show>
             <Show when={loaded() && !loaded()!.orderSet}> No project order is set on the desk.</Show>
             <Show when={loaded() && !loaded()!.reposKnown}> The desk has no repos.toml this token can read.</Show>

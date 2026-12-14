@@ -172,6 +172,7 @@
   a.chip:hover { color: var(--color-link-hover); background: color-mix(in srgb, var(--color-surface-sunken) 70%, var(--color-border)); }
   .chip.seat { font-style: italic; }
   .chip.new { background: var(--grad-primary); color: var(--white); font-weight: var(--fw-black); }
+  .chip.changed { background: var(--orange-500); color: var(--white); font-weight: var(--fw-black); }
   /* the kit's reading (src/lib/kit/): today's P and place in its queue, and a state other than waiting on you */
   .chip.prio { background: var(--color-selection); color: var(--indigo-700); font-weight: var(--fw-black); }
   .chip.state { background: var(--paper-200); color: var(--color-text); }

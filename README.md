@@ -5,6 +5,9 @@ open question of the desk, all together or per project and seat. It is a static 
 straight from GitHub's API with your own token, so the site holds no desk data and nothing passes through a server
 of ours.
 
+Cards carry **New** or **Changed** since your last complete visit, kept in this browser per desk and login (the first
+visit marks nothing; a reading that was not whole marks nothing).
+
 Every page ends with its sources: the desk, read live from GitHub as you, how long ago, and **Partial** or
 **Unknown** with the reason when the reading is not whole; Closed and Stats name their own reads too.
 

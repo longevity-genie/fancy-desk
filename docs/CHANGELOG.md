@@ -3,6 +3,9 @@
 Newest first.
 
 ## Unreleased
+- New and Changed marks: a question is New or Changed since your last complete visit (its words, labels, comment
+  count or update moved), kept in this browser per desk and login; the first visit marks nothing, and a reading that
+  was not whole marks and records nothing. Replaces the old "new", which compared only the asking date.
 - `docs/RESEARCH_FORMAT.md`, draft 0.1: how a research repository writes its questions and arms for a person and a
   board, ids made from words; for a trial with two research leads before it becomes a kit skill.
 - The kit's pin moves from v0.1.371 to v0.1.378. Its desk reading gained one event: `**Upstream:** <URL>`, a
