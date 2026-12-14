@@ -3,6 +3,8 @@
 Newest first.
 
 ## Unreleased
+- The sign-in's desk field checks its owner/name shape again: its pattern was invalid under the `v` flag browsers now
+  compile patterns with, so it checked nothing.
 - Needs you (`#/t/needs`): Deadlines' decisions and every outstanding move on one page, today, tomorrow and Other
   moves (a passed cutoff, none listed, or later), from the rewrite specification's V26.
 - D1 amended again: two leads, one per machine, and the duties they split.

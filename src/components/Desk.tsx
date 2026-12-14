@@ -710,7 +710,7 @@ function SignIn(props: { onDone: (desk: string, token: string) => void; error?: 
       </p>
       <label>
         Desk repository (owner/name)
-        <input ref={desk} required pattern="[\w.-]+/[\w.-]+" value={localStorage.getItem(KEY_DESK) ?? DEFAULT_DESK} />
+        <input ref={desk} required pattern="[\w.\-]+/[\w.\-]+" value={localStorage.getItem(KEY_DESK) ?? DEFAULT_DESK} />
       </label>
       <Show when={paste()}>
         <label>
