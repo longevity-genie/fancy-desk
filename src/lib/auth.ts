@@ -55,7 +55,10 @@ export function startLogin(): void {
   const back = location.origin + location.pathname;
   const url = new URL("https://github.com/login/oauth/authorize");
   url.searchParams.set("client_id", CLIENT_ID);
-  url.searchParams.set("redirect_uri", back);
+  // Only on a local run is the return address named. Live, GitHub returns to the App's own callback URL: naming it
+  // was refused ("redirect_uri is not associated") though the App lists it (2026-12-14, desk.glucosedao.org), while
+  // the same App returned there when no address was named.
+  if (location.hostname === "localhost" || location.hostname === "127.0.0.1") url.searchParams.set("redirect_uri", back);
   url.searchParams.set("state", state);
   location.assign(url.toString());
 }

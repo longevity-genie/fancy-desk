@@ -3,6 +3,8 @@
 Newest first.
 
 ## Unreleased
+- Sign in with GitHub on the live page names no return address, so GitHub returns to the App's own callback URL:
+  naming it was refused as "not associated" though the App listed it. A local run still names localhost.
 - The research format, draft 0.2, after the trial: a question's Next and Needs (what waits on the owner), a waiting
   state, baselines as nodes and a shared rule, no placeholder lines, a glossary line, a verdict per explanation and
   "real but under the bar", ids only in the id fields.
