@@ -54,6 +54,8 @@ import {
   type KitEpic,
   type KitQuestion,
   localDate,
+  needsYou,
+  type NeedEntry,
   nextDay,
   TABS,
   type Tab,
@@ -843,6 +845,19 @@ export default function Desk() {
       day: k.today,
     };
   });
+  /** Needs you: Deadlines' decisions and every outstanding move, by day, the rest under Other moves; null while unknown. */
+  const needs = createMemo(() => {
+    const k = kit();
+    if (!k || !k.tz || !k.today) return null;
+    const views = base().flatMap((q) => {
+      const v = k.views.get(q.number);
+      return v ? [v] : [];
+    });
+    const n = needsYou(views, k.today, k.tz, Date.now());
+    const byNumber = new Map(base().map((q) => [q.number, q]));
+    const back = (list: NeedEntry<(typeof views)[number]>[]) => list.map((e) => ({ ...e, q: byNumber.get(e.q.number)! }));
+    return { today: back(n.today), tomorrow: back(n.tomorrow), other: back(n.other), overdue: n.overdue, day: k.today };
+  });
   /** The tab on show: the one the address names, else the home: Deadlines, or Blocking when both its days are empty. */
   const tab = (): Tab => {
     const t = route().tab;
@@ -948,6 +963,10 @@ export default function Desk() {
       const d = days();
       return d ? [...d.today, ...d.tomorrow] : [];
     }
+    if (t === "needs") {
+      const n = needs();
+      return n ? [...n.today, ...n.tomorrow, ...n.other].map((e) => e.q) : [];
+    }
     if (t === "epics") return epicChildren();
     if (t === "closed") return closedShown();
     if (t === "stats") return [];
@@ -958,7 +977,7 @@ export default function Desk() {
     if (!loaded()) return "…";
     if (t === "all") return String(base().length);
     if (t === "closed") return closed() && !closed.error ? `${closedShown().length}${closed()!.more ? "+" : ""}` : "";
-    if (t === "stats") return "";
+    if (t === "stats" || t === "needs") return "";
     if (!kit()) return "?";
     if (t === "deadlines") {
       const d = days();
@@ -969,6 +988,7 @@ export default function Desk() {
     return String(onTab(t).length);
   };
   const TAB_NAMES: Record<Tab, string> = {
+    needs: "Needs you",
     deadlines: "Deadlines",
     blocking: "Blocking",
     open: "Open",
@@ -1631,9 +1651,44 @@ export default function Desk() {
               <ErrorBox title="Could not read the closed questions" error={closed.error} />
             </Show>
           </Show>
+          <Show when={tab() === "needs" && needs()}>
+            {(n) => {
+              const lead = (e: NeedEntry<Question>) =>
+                loaded()!.kit.views.get(e.q.number)?.bucket !== "your move" ? (
+                  when(e.q, n().overdue.has(e.q.number))
+                ) : (
+                  <strong>
+                    Your move · {e.label}
+                    {e.at ? ` ${whenLocal(e.at, loaded()!.kit.tz!)}` : ""}
+                  </strong>
+                );
+              let i = 0;
+              const group = (title: string, date: string | null, list: NeedEntry<Question>[]) => (
+                <Show when={list.length > 0}>
+                  <h2 class="day">
+                    {title} <Show when={date}><span class="date">{date}</span></Show>
+                  </h2>
+                  <section class="cards">
+                    <For each={list}>{(e) => card(e.q, i++, { lead: lead(e) })}</For>
+                  </section>
+                </Show>
+              );
+              return (
+                <>
+                  {group("Today", n().day, n().today)}
+                  {group("Tomorrow", nextDay(n().day), n().tomorrow)}
+                  {group("Other moves", null, n().other)}
+                  <Show when={n().today.length + n().tomorrow.length + n().other.length === 0}>
+                    <p>All caught up. No outstanding moves or deadlines today or tomorrow.</p>
+                  </Show>
+                </>
+              );
+            }}
+          </Show>
           <Show
             when={tab() === "deadlines" && days()}
             fallback={
+              <Show when={tab() !== "needs"}>
               <section class="cards">
                 <For
                   each={shown()}
@@ -1653,6 +1708,7 @@ export default function Desk() {
                   </button>
                 </Show>
               </section>
+              </Show>
             }
           >
             {(d) => (

@@ -5,7 +5,10 @@ open question of the desk, all together or per project and seat. It is a static 
 straight from GitHub's API with your own token, so the site holds no desk data and nothing passes through a server
 of ours.
 
-The question pages, as tabs (the kit's desk front specification, desk #140's default): **Deadlines**, the home
+The question pages, as tabs (the kit's desk front specification, desk #140's default): **Needs you** (`#/t/needs`)
+puts on one page what Deadlines lists and every move you owe, by day: a move whose cutoff (its default, else 00:00 UTC
+after its written deadline) is still ahead and falls today or tomorrow joins that day, and any other move, its cutoff
+passed, none listed or later, stays under **Other moves**, never dropped; its tab carries no number. **Deadlines**, the home
 (`#/`), lists what waits on you whose default takes effect today or tomorrow in the desk's time zone, each with that
 time, and with the time to answer by when the default falls in your quiet hours; when both days are empty the page
 opens on **Blocking** instead. **Blocking** and **Open** split the open questions by the kit's own reading of what

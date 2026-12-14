@@ -21,6 +21,8 @@ import {
   isClosedQuestion,
   type KitEpic,
   localDate,
+  moveCutoff,
+  needsYou,
   nextDay,
   tabOf,
   type KitQuestion,
@@ -94,7 +96,7 @@ describe("the Deadlines page", () => {
   });
 
   test("without answer_day, the default's local date in the desk's zone, not UTC's", () => {
-    const q: KitQuestion = { number: 1, bucket: "waiting", category: "free", default_at: "2026-11-20T23:30:00+00:00", answer_day: null, move_done: null };
+    const q: KitQuestion = { number: 1, bucket: "waiting", category: "free", default_at: "2026-11-20T23:30:00+00:00", answer_day: null, deadline: null, move_done: null };
     expect(dueDay(q, "Europe/Berlin")).toBe("2026-11-21");
     expect(dueDay(q, "America/New_York")).toBe("2026-11-20");
     const d = deadlineDays([q], "2026-11-20", "Europe/Berlin");
@@ -104,7 +106,7 @@ describe("the Deadlines page", () => {
 
   test("today's own default is today's, not overdue; a question not waiting on the person is never listed", () => {
     const q = (number: number, bucket: string, default_at: string): KitQuestion => ({
-      number, bucket, category: "free", default_at, answer_day: null, move_done: null,
+      number, bucket, category: "free", default_at, answer_day: null, deadline: null, move_done: null,
     });
     const d = deadlineDays(
       [
@@ -226,5 +228,57 @@ describe("the Closed page", () => {
     for (const kind of ["inbox:star", "inbox:order", "inbox:note"]) expect(isClosedQuestion([kind])).toBe(false);
     // a routed question carrying an inbox kind is misfiled, still a question (the kit lists it so)
     expect(isClosedQuestion(["repo:alpha", "seat:lead", "inbox:note"])).toBe(true);
+  });
+});
+
+describe("the Needs you page", () => {
+  const now = Date.parse(`${doc.desk.waking_day}T12:00:00Z`);
+  const need = needsYou(qs, doc.desk.waking_day, tz, now);
+  const all = [...need.today, ...need.tomorrow, ...need.other];
+
+  test("Deadlines' decisions plus every standing move, each once, and nothing else", () => {
+    const days = deadlineDays(qs, doc.desk.waking_day, tz);
+    const want = new Set([...days.today, ...days.tomorrow, ...qs.filter((q) => q.bucket === "your move")].map((q) => q.number));
+    expect(all.length).toBe(want.size);
+    expect(new Set(all.map((e) => e.q.number))).toEqual(want);
+    // the fixture has standing moves, so the move rule is exercised
+    expect(qs.some((q) => q.bucket === "your move")).toBe(true);
+  });
+
+  test("a move the person marked done is not shown", () => {
+    const done = qs.filter((q) => q.move_done != null).map((q) => q.number);
+    expect(all.filter((e) => done.includes(e.q.number))).toEqual([]);
+  });
+
+  const mv = (number: number, default_at: string | null, deadline: string | null): KitQuestion => ({
+    number, bucket: "your move", category: "free", default_at, answer_day: null, deadline, move_done: null,
+  });
+
+  test("a move with a passed cutoff, no cutoff or one after tomorrow goes under Other moves, never dropped", () => {
+    const at = Date.parse("2026-11-20T12:00:00Z");
+    const d = needsYou(
+      [mv(1, "2026-11-20T08:00:00Z", null), mv(2, null, null), mv(3, "2026-11-25T08:00:00Z", null), mv(4, "2026-11-20T18:00:00Z", null)],
+      "2026-11-20",
+      "UTC",
+      at,
+    );
+    expect(d.today.map((e) => [e.q.number, e.label])).toEqual([[4, "Default stands at"]]);
+    expect(d.other.map((e) => [e.q.number, e.label])).toEqual([
+      [1, "Cutoff passed"],
+      [3, "Default stands at"],
+      [2, "No cutoff listed"],
+    ]);
+  });
+
+  test("a move with only a written deadline ends at 00:00 UTC the day after it", () => {
+    expect(moveCutoff(mv(1, null, "2026-11-20"))).toEqual({ at: "2026-11-21T00:00:00Z", label: "Deadline ends" });
+    expect(moveCutoff(mv(1, null, "soon"))).toBeNull();
+    const d = needsYou([mv(5, null, "2026-11-20")], "2026-11-20", "UTC", Date.parse("2026-11-20T12:00:00Z"));
+    expect(d.tomorrow.map((e) => e.q.number)).toEqual([5]);
+  });
+
+  test("an empty desk is three empty sections", () => {
+    const d = needsYou([], "2026-11-20", "UTC", 0);
+    expect([d.today.length, d.tomorrow.length, d.other.length]).toEqual([0, 0, 0]);
   });
 });

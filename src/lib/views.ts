@@ -7,7 +7,7 @@
 import { EPIC_KINDS, INBOX_LABEL, type IssueNode, toQuestion } from "./kit/forge";
 
 /** The question pages, as the hash names them (`#/t/<tab>`). */
-export const TABS = ["deadlines", "blocking", "open", "moves", "conflicts", "epics", "closed", "stats", "all"] as const;
+export const TABS = ["needs", "deadlines", "blocking", "open", "moves", "conflicts", "epics", "closed", "stats", "all"] as const;
 export type Tab = (typeof TABS)[number];
 
 /** What these pages read of one question of the kit's export. */
@@ -17,6 +17,8 @@ export interface KitQuestion {
   category: string;
   default_at: string | null;
   answer_day: string | null;
+  /** the Deadline field as a date (YYYY-MM-DD), null for none */
+  deadline: string | null;
   move_done: unknown;
 }
 
@@ -91,6 +93,65 @@ export function deadlineDays<Q extends KitQuestion>(
       if (day < today) out.overdue.add(q.number);
     } else if (day === tomorrow) out.tomorrow.push(q);
   }
+  return out;
+}
+
+/** One entry of the Needs you page: a question, the instant it is due by (null: no cutoff), and what that instant is. */
+export interface NeedEntry<Q> {
+  q: Q;
+  at: string | null;
+  label: "Default stands at" | "Deadline ends" | "Cutoff passed" | "No cutoff listed";
+}
+
+/**
+ * The cutoff of a standing move: the kit's `default_at` when it gives one, else 00:00 UTC on the day after its written
+ * deadline (the kit's own rule for a deadline's end), else none. Never computed from a term: the kit does that.
+ */
+export function moveCutoff(q: Pick<KitQuestion, "default_at" | "deadline">): { at: string; label: "Default stands at" | "Deadline ends" } | null {
+  if (q.default_at) return { at: q.default_at, label: "Default stands at" };
+  if (q.deadline && /^\d{4}-\d{2}-\d{2}$/.test(q.deadline)) return { at: `${nextDay(q.deadline)}T00:00:00Z`, label: "Deadline ends" };
+  return null;
+}
+
+/**
+ * The Needs you page: the decisions of Deadlines (today and tomorrow, as `deadlineDays` places them) and every
+ * outstanding move of the person's, each once. A move whose cutoff is still ahead and falls today or tomorrow joins
+ * that day; any other (its cutoff passed, none listed, or after tomorrow) goes under Other moves, never dropped, since
+ * a move waits on the person until they do it. A move already marked done is not shown. NOW is the read's instant.
+ */
+export function needsYou<Q extends KitQuestion>(
+  questions: Q[],
+  today: string,
+  tz: string,
+  now: number,
+): { today: NeedEntry<Q>[]; tomorrow: NeedEntry<Q>[]; other: NeedEntry<Q>[]; overdue: Set<number> } {
+  const d = deadlineDays(questions, today, tz);
+  const decision = (q: Q): NeedEntry<Q> => ({ q, at: q.default_at, label: "Default stands at" });
+  const out = { today: d.today.map(decision), tomorrow: d.tomorrow.map(decision), other: [] as NeedEntry<Q>[], overdue: d.overdue };
+  const tomorrow = nextDay(today);
+  for (const q of questions) {
+    if (q.bucket !== "your move") continue;
+    const c = moveCutoff(q);
+    if (c === null) {
+      out.other.push({ q, at: null, label: "No cutoff listed" });
+      continue;
+    }
+    if (Date.parse(c.at) <= now) {
+      out.other.push({ q, at: c.at, label: "Cutoff passed" });
+      continue;
+    }
+    const own = q.answer_day ?? localDate(c.at, tz);
+    const day = own < today ? today : own;
+    const entry: NeedEntry<Q> = { q, at: c.at, label: c.label };
+    if (day === today) out.today.push(entry);
+    else if (day === tomorrow) out.tomorrow.push(entry);
+    else out.other.push(entry);
+  }
+  const byAt = (a: NeedEntry<Q>, b: NeedEntry<Q>) =>
+    (a.at === null ? 1 : 0) - (b.at === null ? 1 : 0) || (a.at !== null && b.at !== null ? Date.parse(a.at) - Date.parse(b.at) : 0) || a.q.number - b.q.number;
+  out.today.sort(byAt);
+  out.tomorrow.sort(byAt);
+  out.other.sort(byAt);
   return out;
 }
 

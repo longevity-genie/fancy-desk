@@ -3,6 +3,8 @@
 Newest first.
 
 ## Unreleased
+- Needs you (`#/t/needs`): Deadlines' decisions and every outstanding move on one page, today, tomorrow and Other
+  moves (a passed cutoff, none listed, or later), from the rewrite specification's V26.
 - D1 amended again: two leads, one per machine, and the duties they split.
 - The kit's pin moves from v0.1.365 to v0.1.371. Its desk reading changed in one place (kit #1206, v0.1.370): the
   stats read a question's Term of 0 days as 0, through the mover's own `term_at`, where they read it as the desk's
