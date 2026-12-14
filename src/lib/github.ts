@@ -56,6 +56,25 @@ export async function deskFile(token: string, desk: string, path: string): Promi
   }
 }
 
+/**
+ * A file of any repository as text, at REF (a branch or tag; the default branch when omitted), or null when GitHub
+ * answers 404: no such file, or a repository this sign-in may not read (GitHub does not say which).
+ */
+export async function repoFile(token: string, repo: string, path: string, ref?: string): Promise<string | null> {
+  const q = ref === undefined ? "" : `?ref=${encodeURIComponent(ref)}`;
+  try {
+    const res = await fetch(`${API}/repos/${repo}/contents/${path}${q}`, {
+      headers: { ...headers(token), Accept: "application/vnd.github.raw+json" },
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new GitHubError(`HTTP ${res.status}`, res.status, path);
+    return await res.text();
+  } catch (e) {
+    if (e instanceof GitHubError) throw e;
+    throw new GitHubError((e as Error).message, 0, path);
+  }
+}
+
 /** One comment of an issue, reduced to what the front shows. */
 export interface RawComment {
   user: { login?: string } | null;

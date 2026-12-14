@@ -43,6 +43,7 @@ import { buildExport, type DeskSource, type Option } from "~/lib/kit/export";
 import { fetchIssues, githubGraphQL, secretaryOf } from "~/lib/kit/forge";
 import { githubSource } from "~/lib/kit/github-source";
 import { emptySnapshot, loadSnapshot, recording, replaying, saveSnapshot, type Snapshot } from "~/lib/snapshot";
+import { ResearchPage } from "./Research";
 import { type Found, type PageLink, Palette, typeWords } from "./Palette";
 import { type Mark, readSeen, seenKey, visit } from "~/lib/visits";
 import { deskEntry, readEntry, type SourceEntry, spokenAge } from "~/lib/provenance";
@@ -1420,6 +1421,9 @@ export default function Desk() {
           <a class="proj" classList={{ on: route().view === "seats" }} href="#/seats">
             <span>Seats</span>
           </a>
+          <a class="proj" classList={{ on: route().view === "research" }} href="#/research">
+            <span>Research</span>
+          </a>
           <a class="proj" classList={{ on: route().view === "health" }} href="#/health">
             <span>Health</span>
           </a>
@@ -1445,7 +1449,7 @@ export default function Desk() {
         <main>
           <div class="bar">
             <h1>
-              {route().view === "seats" ? "Seats" : route().view === "health" ? "Health" : TAB_NAMES[tab()]}
+              {route().view === "seats" ? "Seats" : route().view === "health" ? "Health" : route().view === "research" ? "Research" : TAB_NAMES[tab()]}
               <Show when={route().view === "all" && project()}>{(p) => <span class="of"> · {p().id}</span>}</Show>
             </h1>
             <span class="keys" title="keyboard">j/k move · enter unfold · a answer · x GitHub</span>
@@ -1572,6 +1576,14 @@ export default function Desk() {
                 </div>
               </>
             )}
+          </Show>
+          <Show when={route().view === "research" && loaded() && src()}>
+            <ResearchPage
+              token={src()!.token}
+              repos={loaded()!
+                .projects.filter((p) => p.remote !== null)
+                .map((p) => ({ id: p.id, remote: p.remote! }))}
+            />
           </Show>
           <Show when={route().view === "health" && loaded()}>
             {(d) => (

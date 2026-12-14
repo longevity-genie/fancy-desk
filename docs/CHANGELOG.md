@@ -3,6 +3,10 @@
 Newest first.
 
 ## Unreleased
+- A Research page (`#/research`): each registered repository's `docs/RESEARCH.md` in the research format, read from
+  GitHub (its trial branch while the format is a draft), one row per question with its state, answer or next step,
+  what it needs from the owner and a dot per arm by verdict; a row opens to its observations, explanations, baselines
+  and arms by their sentences. A line that does not read is listed, never dropped.
 - D1 amended a third time: one lead again, on the machine that serves the page; the other machine's lead stopped.
 - `conformance/kit.ts` runs the kit with uv's own Python 3.12 first: a system 3.12.3 has CPython's inlined-comprehension
   bug, where the kit's stats.py died with UnboundLocalError.

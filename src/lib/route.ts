@@ -1,7 +1,7 @@
 /**
  * The page's one address. Views: `#/` (the home: Deadlines, or Blocking when both its days are empty), `#/t/<tab>` (a
  * question page: deadlines, blocking, open, moves, conflicts, epics, closed, all), `#/t/<tab>/p/<project>`, `#/p/<project>` (the
- * home, of one project), `#/seats`, `#/health`; the question views take an ordinary query string for the filters
+ * home, of one project), `#/seats`, `#/health`, `#/research`; the question views take an ordinary query string for the filters
  * (`?seat=<seat>&sev=<1-4>&label=<label>`); Epics also takes an epic, `#/t/epics/<n>`, and a kind,
  * `?kind=retro`, or `?kind=but-retro-dream` for every kind but those two; Conflicts takes a conflict, `#/t/conflicts/<n>`. Older links (`#/p/x?seat=y`) parse unchanged.
  */
@@ -9,7 +9,7 @@
 import { type Tab, TABS } from "./views";
 
 export interface Route {
-  view: "all" | "seats" | "health";
+  view: "all" | "seats" | "health" | "research";
   /** The question page; null is the home, which the page chooses (Deadlines, else Blocking). */
   tab: Tab | null;
   project: string | null;
@@ -28,12 +28,12 @@ export interface Route {
 export const HOME: Route = { view: "all", tab: null, project: null, seat: null, sev: null, label: null, epic: null, kind: null, conflict: null };
 
 const TAB_RE = TABS.join("|");
-const HASH = new RegExp(`^#\\/(?:(seats|health)|t\\/(${TAB_RE})(?:\\/([1-9]\\d*))?(?:\\/p\\/([^?/][^?]*))?|p\\/([^?]+))?(?:\\?(.*))?$`);
+const HASH = new RegExp(`^#\\/(?:(seats|health|research)|t\\/(${TAB_RE})(?:\\/([1-9]\\d*))?(?:\\/p\\/([^?/][^?]*))?|p\\/([^?]+))?(?:\\?(.*))?$`);
 
 export function parseHash(hash: string): Route {
   const m = HASH.exec(hash);
   if (!m) return HOME;
-  if (m[1]) return { ...HOME, view: m[1] as "seats" | "health" };
+  if (m[1]) return { ...HOME, view: m[1] as "seats" | "health" | "research" };
   const q = new URLSearchParams(m[6] ?? "");
   const sev = q.get("sev");
   const project = m[4] ?? m[5];

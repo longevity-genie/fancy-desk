@@ -28,6 +28,8 @@ forge reflection, server sessions and waitlist are not taken.
 4. Done: Epics, the kind chips and the number field (V7); Closed, the repository select and Clear filters (V9).
 5. Waits until the desk has an issue labelled `upstream` (none, any state, on 2026-12-14): the Upstream board,
    read only (V27); its approval is a write and joins RM4's sitting.
-6. Under way: a board of each research repository's questions and arms in plain words. The format, draft 0.1
+6. Done: the Research page, from the format's draft 0.2. Open: the format becoming a kit skill (option (a), filed
+   on the kit once two more repositories use it).
+   Was: a board of each research repository's questions and arms in plain words. The format, draft 0.1
    (`docs/RESEARCH_FORMAT.md`), is on trial with the glucose forecasting lead and kron-fm's dna-trainer; then a
    reviewer reads their files as several readers, and the board is drawn from them before it is built.

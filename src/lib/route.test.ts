@@ -7,6 +7,7 @@ describe("parseHash and toHash", () => {
       HOME,
       { ...HOME, view: "seats" },
       { ...HOME, view: "health" },
+      { ...HOME, view: "research" },
       { ...HOME, project: "mitoage" },
       { ...HOME, seat: "secretary" },
       { ...HOME, project: "mitoage", seat: "lead", sev: 3 },

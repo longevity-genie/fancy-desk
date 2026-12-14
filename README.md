@@ -12,6 +12,10 @@ visit marks nothing; a reading that was not whole marks nothing).
 conflict, epic, closed), `repo:`, `seat:`, `label:`, `priority:P1`…`P5`; a filter that cannot mean anything is
 refused in words. Closed questions are searched once the Closed page has read them.
 
+**Research** (`#/research`) shows each registered repository's `docs/RESEARCH.md`
+(`docs/RESEARCH_FORMAT.md`): a row per question, its state and next step, what it needs from you, a dot per arm by its
+verdict; open a row for its observations, explanations, baselines and arms.
+
 Every page ends with its sources: the desk, read live from GitHub as you, how long ago, and **Partial** or
 **Unknown** with the reason when the reading is not whole; Closed and Stats name their own reads too.
 
