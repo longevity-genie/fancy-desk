@@ -3,6 +3,10 @@
 Newest first.
 
 ## Unreleased
+- The desk reads about 3 s faster (9.3 s to 6.5 s on the live desk, measured from the cluster): the closed issues and
+  the closed reactions are read from the start, beside the open issues, instead of the reactions after all the issues;
+  the reactions are shared once per load like the issues. The same reads, the same document: a test reads the
+  fixture both ways and compares.
 - Sign in with GitHub on the live page names no return address, so GitHub returns to the App's own callback URL:
   naming it was refused as "not associated" though the App listed it. A local run still names localhost.
 - The research format, draft 0.2, after the trial: a question's Next and Needs (what waits on the owner), a waiting

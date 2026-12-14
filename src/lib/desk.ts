@@ -6,7 +6,7 @@
  */
 
 import type { DeskSource } from "./kit/export";
-import { EPIC_KINDS, type IssueNode } from "./kit/forge";
+import { EPIC_KINDS, type IssueNode, type ReactionNode } from "./kit/forge";
 
 /** An issue as GitHub's REST API returns it, reduced to what the front reads. */
 export interface RawIssue {
@@ -303,18 +303,40 @@ export function hygiene(questions: Question[], registered: ReadonlySet<string> |
 /**
  * The desk's source with each state of its issues read once per load: the kit's reading (export.ts), the stats port
  * (stats.ts) and the cards share one GraphQL read (fetchIssues) of the open issues and one of the closed, whichever
- * asks first; any other repository, and every other read, passes through. A failed read stays the answer for everyone
- * who asks in that load, never read again behind their backs. `open()` is the cards' side of it.
+ * asks first; the reactions (fetchReactions) likewise, one read per state. Any other repository, and every other read,
+ * passes through. A failed read stays the answer for everyone who asks in that load, never read again behind their
+ * backs. `open()` is the cards' side of it; `prefetch()` starts the closed issues' and closed reactions' reads at once,
+ * so the kit's reading, which asks for the reactions only after the issues (export.ts, as the kit does), finds them
+ * already under way: the same reads, side by side instead of one after the other.
  */
-export function sharedReads(base: DeskSource, desk: string): { source: DeskSource; open: () => Promise<IssueNode[]> } {
+export function sharedReads(
+  base: DeskSource,
+  desk: string,
+): { source: DeskSource; open: () => Promise<IssueNode[]>; prefetch: () => void } {
   const reads = new Map<"OPEN" | "CLOSED", Promise<IssueNode[]>>();
+  const reacts = new Map<"OPEN" | "CLOSED", Promise<Map<number, ReactionNode[]>>>();
   const once = (state: "OPEN" | "CLOSED") => {
     let r = reads.get(state);
     if (r === undefined) reads.set(state, (r = base.issues(desk, state)));
     return r;
   };
+  const reactOnce = (state: "OPEN" | "CLOSED") => {
+    let r = reacts.get(state);
+    if (r === undefined) reacts.set(state, (r = base.reactions(desk, state)));
+    return r;
+  };
   return {
-    source: { ...base, issues: (repo, state) => (repo === desk ? once(state) : base.issues(repo, state)) },
+    source: {
+      ...base,
+      issues: (repo, state) => (repo === desk ? once(state) : base.issues(repo, state)),
+      reactions: (repo, state) => (repo === desk ? reactOnce(state) : base.reactions(repo, state)),
+    },
     open: () => once("OPEN"),
+    // a prefetched read that fails is still the answer whoever asks for it; the catch only keeps the browser from
+    // calling it unhandled while no one has asked yet
+    prefetch: () => {
+      once("CLOSED").catch(() => {});
+      reactOnce("CLOSED").catch(() => {});
+    },
   };
 }

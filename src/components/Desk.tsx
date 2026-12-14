@@ -303,7 +303,8 @@ interface Loaded {
 }
 
 async function load(src: { token: string; desk: string }): Promise<Loaded> {
-  const { source, open } = sharedReads(githubSource(src.token, src.desk), src.desk);
+  const { source, open, prefetch } = sharedReads(githubSource(src.token, src.desk), src.desk);
+  prefetch();
   const [login, issues, reposText, orderText, kit] = await Promise.all([
     whoAmI(src.token),
     open(),

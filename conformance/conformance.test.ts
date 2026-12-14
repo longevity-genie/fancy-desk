@@ -12,6 +12,7 @@ import { buildExport } from "../src/lib/kit/export";
 import { parseWhen } from "../src/lib/kit/deskfile";
 import { NOW, writeFixture } from "./fixture";
 import { fsSource } from "./source";
+import { sharedReads } from "../src/lib/desk";
 
 const here = new URL(".", import.meta.url).pathname;
 const expected = JSON.parse(readFileSync(join(here, "expected.json"), "utf8")) as {
@@ -25,6 +26,12 @@ const result = await buildExport(fsSource(desk, gh), parseWhen(NOW));
 const doc = result.doc as typeof expected.doc;
 delete doc.desk["mover"];
 delete doc.desk["read"];
+// the page's way of reading (load() in Desk.tsx): one read per state shared, the closed issues and reactions started first
+const shared = sharedReads(fsSource(desk, gh), "o/desk");
+shared.prefetch();
+const sharedDoc = (await buildExport(shared.source, parseWhen(NOW))).doc as typeof expected.doc;
+delete sharedDoc.desk["mover"];
+delete sharedDoc.desk["read"];
 
 describe("the port prints the kit's document", () => {
   test("expected.json comes from the kit version this repository pins", () => {
@@ -57,5 +64,12 @@ describe("the port prints the kit's document", () => {
 
   test("no key the kit does not print, but the inbox's unknown where a source cannot read it", () => {
     expect(Object.keys(doc).sort()).toEqual(Object.keys(expected.doc).sort());
+  });
+});
+
+describe("the page's shared, prefetched reads", () => {
+  test("give the very document the plain source gives", () => {
+    expect(sharedDoc.questions.length).toBeGreaterThan(0);
+    expect(sharedDoc).toEqual(doc);
   });
 });

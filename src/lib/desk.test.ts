@@ -308,6 +308,44 @@ describe("sharedReads", () => {
     await sharedReads(base, DESK).open();
     expect(calls).toEqual([`${DESK} OPEN`, `${DESK} OPEN`]);
   });
+  const reacting = () => {
+    const calls: string[] = [];
+    const base = {
+      where: DESK,
+      issues: (repo: string, state: "OPEN" | "CLOSED") => (calls.push(`issues ${repo} ${state}`), Promise.resolve([])),
+      reactions: (repo: string, state: "OPEN" | "CLOSED") => (calls.push(`reactions ${repo} ${state}`), Promise.resolve(new Map())),
+    } as unknown as DeskSource;
+    return { calls, base };
+  };
+  test("the reactions are read once per state too; another repository's pass through", async () => {
+    const { calls, base } = reacting();
+    const { source } = sharedReads(base, DESK);
+    const [a, b] = await Promise.all([source.reactions(DESK, "CLOSED"), source.reactions(DESK, "CLOSED")]);
+    await source.reactions(DESK, "OPEN");
+    await source.reactions("o/other", "CLOSED");
+    await source.reactions("o/other", "CLOSED");
+    expect(a).toBe(b);
+    expect(calls.sort()).toEqual([`reactions ${DESK} CLOSED`, `reactions ${DESK} OPEN`, "reactions o/other CLOSED", "reactions o/other CLOSED"]);
+  });
+  test("prefetch starts the closed issues and the closed reactions before anyone asks, and the askers get those reads", async () => {
+    const { calls, base } = reacting();
+    const { source, prefetch } = sharedReads(base, DESK);
+    prefetch();
+    expect(calls.sort()).toEqual([`issues ${DESK} CLOSED`, `reactions ${DESK} CLOSED`]);
+    await Promise.all([source.issues(DESK, "CLOSED"), source.reactions(DESK, "CLOSED")]);
+    expect(calls.length).toBe(2);
+  });
+  test("a prefetched read that fails is the answer later askers get, read once", async () => {
+    let n = 0;
+    const fail = () => (n++, Promise.reject(new Error("the forge said 502")));
+    const base = { issues: fail, reactions: fail } as unknown as DeskSource;
+    const { source, prefetch } = sharedReads(base, DESK);
+    prefetch();
+    await new Promise((r) => setTimeout(r, 0));
+    await expect(source.reactions(DESK, "CLOSED")).rejects.toThrow("502");
+    await expect(source.issues(DESK, "CLOSED")).rejects.toThrow("502");
+    expect(n).toBe(2);
+  });
   test("a failed read fails both sides, and is not read again behind their backs", async () => {
     let n = 0;
     const base = { issues: () => (n++, Promise.reject(new Error("the forge said 502"))) } as unknown as DeskSource;
