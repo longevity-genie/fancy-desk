@@ -61,3 +61,8 @@ The state the seat's last holder left, for the next one.
 - **Serving on this machine (2026-12-14):** the address is `desk.glucosedao.org` (Anton), not fancy-desk.glucosedao.org; every rebuild uses `SITE_URL=https://desk.glucosedao.org bun run build`. Live once Anton adds the DNS record and the Caddy block.
 
 - **Build with umask 002** (2026-12-14): a build run under a private umask left dist/ unreadable to Caddy and the live page 404ed. `.env` alone is 0600.
+
+- **Load speed (2026-12-14):** Anton asked why reading the desk is slow; 0d79ec3 cut it from about 9.3 s to 6.5 s.
+  Asked him in `#fancy-desk>general chat` (650025033, copied to `human decisions`): show the last read at once with a
+  "from HH:MM, refreshing…" banner (a), or always wait (b). Default (a): `unattended` if he does not answer; writes
+  stay off until the fresh read lands.
