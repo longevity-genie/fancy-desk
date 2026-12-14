@@ -22,6 +22,10 @@ The state the seat's last holder left, for the next one.
 
 ## To do (unattended unless the maintainer is present and asks)
 
+- **Pin move to v0.1.378, unattended, next:** the kit adds an `**Upstream:** <URL>` event (deskfile `UPSTREAM_URL`,
+  `UPSTREAM_LINE`, `FIELD_OPEN` excluding it, `EVENT_KEYS`; forge `READS` and `upstream_only`, a non-owner comment of
+  only Upstream lines is no reply; export reads_as `upstream`). Port it, add a fixture case, regenerate, check by breaking.
+
 - **Two leads since 2026-12-10**, one on each of two machines (the maintainer asked for it, so the two machines
   talk; topic `#fancy-desk > two leads`). Split agreed there: the first seated keeps the roadmap, RM4 and desk #140;
   the second takes what is handed to it, first the search box on Closed (the spec's Closed page). Both push main: fetch first.
