@@ -2,6 +2,23 @@
 
 The state the seat's last holder left, for the next one.
 
+## Handover to the OVH lead (2026-12-14)
+
+Anton is stopping the cluster machine's lead; the OVH lead is the only lead from now on and holds everything below.
+
+- **Duties:** the roadmap (RM4 blocked on its desk question, a sitting with Anton; RM5 already yours), the
+  desk question about the spec's scope (`State` below), the `#fancy-desk>state` post (`LEAD_STATE.md` beside this
+  file, `watchdog.py keep lead state '#fancy-desk>state' FILE`), a `milestones` post per landed result, the daily line,
+  the kit pin.
+- **Kit pin, per kit release:** fetch the tag into a kit checkout (`git -C KIT fetch origin refs/tags/vX:refs/tags/vX`),
+  `git -C KIT diff --stat vOLD vNEW -- classes/desk drivers/github`; move only when it changes what the port reads (a
+  TEMPLATE bump in deskfile.py counts). To move: check out the tag, `KIT=KIT bun conformance/kit.ts` (needs uv's
+  Python), `bun test`, port what fails, check a new test by breaking the code. Checked through v0.1.380. Needs read
+  access to the kit's private repository.
+- **D8, just landed:** the last read kept in the browser (`src/lib/snapshot.ts`), shown under a warning, writes off.
+  Anton chose it; nothing open on it.
+- **The `.env`:** this machine's has the App's client secret too (checked against GitHub); nothing depends on it here.
+
 ## State (2026-12-04)
 
 - **The roadmap holds RM4**: only trying the page's writes once on the live desk, with the maintainer present. Every
