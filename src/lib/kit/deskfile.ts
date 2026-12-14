@@ -26,8 +26,18 @@ export const PARTIAL_RE_SRC = String.raw`\*\*Answer \(items? (\d+(?:\s*,\s*\d+)*
 const FORM_ITEMS_RE = /<!--\s*form:items\s+(\d+)\s*-->/;
 /** An answer retraction opens its own line and quotes the person's words; other fields can share a line (deskfile.ANSWER_RETRACTION). */
 const ANSWER_RETRACTION = /^\*\*Answer retracted:\*\*\s*(.*)$/i;
-/** A bold key's opening, never an answer retraction's (deskfile.FIELD_OPEN, its `(?i:answer retracted)` spelled out). */
-const FIELD_OPEN = String.raw`\*\*(?![Aa][Nn][Ss][Ww][Ee][Rr] [Rr][Ee][Tt][Rr][Aa][Cc][Tt][Ee][Dd] *:\*\*)`;
+/** A tracker link an `**Upstream:**` line records (deskfile.UPSTREAM_URL): GitLab allows nested groups; a path
+ * component is never "." or "..". */
+const PROJECT_PART = String.raw`(?!\.{1,2}/)[A-Za-z0-9._-]+`;
+const UPSTREAM_URL_SRC =
+  String.raw`https://(?:github\.com/${PROJECT_PART}/${PROJECT_PART}/(?:issues|pull)/[1-9][0-9]*(?:#issuecomment-[0-9]+)?` +
+  String.raw`|gitlab\.com/(?:${PROJECT_PART}/)+${PROJECT_PART}/-/(?:issues|merge_requests)/[1-9][0-9]*(?:#note_[0-9]+)?` +
+  String.raw`|codeberg\.org/${PROJECT_PART}/${PROJECT_PART}/(?:issues|pulls)/[1-9][0-9]*(?:#issuecomment-[0-9]+)?)`;
+/** A whole line recording a post on another project (deskfile.UPSTREAM_LINE, read with `fullmatch`). */
+const UPSTREAM_LINE = new RegExp(String.raw`^\*\*Upstream:\*\*[ \t]+(` + UPSTREAM_URL_SRC + String.raw`)[ \t]*$`);
+/** A bold key's opening, never an answer retraction's or an Upstream's (deskfile.FIELD_OPEN, its
+ * `(?i:answer retracted|upstream)` spelled out). */
+const FIELD_OPEN = String.raw`\*\*(?!(?:[Aa][Nn][Ss][Ww][Ee][Rr] [Rr][Ee][Tt][Rr][Aa][Cc][Tt][Ee][Dd]|[Uu][Pp][Ss][Tt][Rr][Ee][Aa][Mm]) *:\*\*)`;
 export const FIELD_RE = () =>
   new RegExp(FIELD_OPEN + String.raw`([A-Za-z][A-Za-z ]*):\*\*\s*(.*?)(?=\s*` + FIELD_OPEN + String.raw`[A-Za-z][A-Za-z ]*:\*\*|$)`, "g");
 const PARTIAL_LINE = () =>
@@ -52,6 +62,8 @@ export function wordsOf(value: string): string {
 
 /** Each bold `**Key:** value` of a line, in order, keys lowercased; a partial answer as ("answer", "(items 1, 3) …"). */
 export function lineEvents(line: string): Event[] {
+  const upstream = UPSTREAM_LINE.exec(line);
+  if (upstream) return [["upstream", upstream[1]!]];
   const retraction = ANSWER_RETRACTION.exec(line);
   if (retraction) return [["answer retracted", retraction[1]!.trim()]];
   const found: [number, string, string][] = [];
@@ -81,6 +93,7 @@ export const EVENT_KEYS = [
   "reply",
   "asked back",
   "update",
+  "upstream",
   "your move",
   "your move retracted",
   "done",
@@ -116,7 +129,7 @@ export type Timers = typeof TIMER_DEFAULTS;
 export const CONTRACT = 2;
 const READS = [1, 2];
 /** The desk template the kit at the pinned version ships with (deskfile.TEMPLATE). */
-export const TEMPLATE = "2.38";
+export const TEMPLATE = "2.39";
 
 export class NotADesk extends Error {}
 

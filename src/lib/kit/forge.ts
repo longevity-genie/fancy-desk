@@ -84,6 +84,7 @@ const READS = [
   "asked back",
   "taken",
   "update",
+  "upstream",
   "closed",
 ];
 const OWNER_ANSWER = /^\s*(?:A|Answer)\s*:\s*([\s\S]+)$/i;
@@ -334,6 +335,8 @@ export function toQuestion(issue: IssueNode, owner: string, secretary: string | 
       return true;
     });
     const note = !lines.length && author.toLowerCase() !== lower && RELAYED_NOTE.test(body);
+    // a post recording only outside posts is no one's word on the question: it keeps its state (kit v0.1.378)
+    const upstreamOnly = lines.length > 0 && lines.every(([k]) => k === "upstream");
     if (relayed || note || (author.toLowerCase() === lower && !lines.length)) {
       const text = body.replace(/^\s*\*\*Asked back:\*\*/, "").replace(/<!--[\s\S]*?-->/g, "");
       remarks.push([t, squash(text)]);
@@ -343,7 +346,7 @@ export function toQuestion(issue: IssueNode, owner: string, secretary: string | 
     } else {
       const sender = FROM.exec(body);
       const othersNote = !lines.length && asker && sender !== null && sender[1]!.toLowerCase() !== asker.toLowerCase();
-      if (author.toLowerCase() !== lower && !othersNote) {
+      if (author.toLowerCase() !== lower && !upstreamOnly && !othersNote) {
         lastOther = t;
         if (askedBack && !lines.some(([k]) => k === "reply" || k === "answer" || k === "withdrawn")) {
           lines.push(["reply", short(askedBack)]);

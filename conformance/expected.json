@@ -15,8 +15,8 @@
       "quiet_unknown": "",
       "contract": 2,
       "template": "2.20",
-      "kit_template": "2.38",
-      "behind": "is template 2.20; the kit's is 2.38",
+      "kit_template": "2.39",
+      "behind": "is template 2.20; the kit's is 2.39",
       "formula": "sets",
       "order": {
         "chain": "alpha < beta",
@@ -1636,6 +1636,87 @@
         "conflict": null
       },
       {
+        "number": 79,
+        "url": "https://forge.invalid/o/desk/issues/79",
+        "title": "Asked back, then upstream with a word more",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing. **Deadline:** none.",
+        "options": [],
+        "answer_form": "one",
+        "default": "If nobody answers, nothing.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "nothing",
+          "deadline": "none",
+          "term": "",
+          "asked": "2026-11-10T10:00:00Z",
+          "severity": "S4",
+          "tag": ""
+        },
+        "repo": "gamma",
+        "seat": "runner",
+        "labels": [
+          "repo:gamma",
+          "seat:runner",
+          "S4"
+        ],
+        "bucket": "waiting",
+        "category": "free",
+        "problem": "",
+        "priority": {
+          "p": 4,
+          "urgency": 3,
+          "set": "gamma, not in your project order",
+          "position": 26
+        },
+        "asked": {
+          "at": "2026-11-10T10:00:00+00:00",
+          "ago": "10 days"
+        },
+        "due": "no deadline",
+        "deadline": null,
+        "blocked": false,
+        "term_ends": "2026-12-10T10:00:00+00:00",
+        "default_at": "2026-12-10T10:00:00+00:00",
+        "answer_day": "2026-12-10",
+        "answer_by": "2026-12-10T10:00:00+00:00",
+        "default_in_quiet_hours": false,
+        "answers": [],
+        "remarks": [],
+        "notice": null,
+        "changed": null,
+        "move": null,
+        "move_done": null,
+        "comments": [
+          {
+            "created": "2026-11-18T08:00:00+00:00",
+            "edited": "2026-11-18T08:00:00+00:00",
+            "author": "owner",
+            "body": "where?",
+            "reads_as": "remark",
+            "from": ""
+          },
+          {
+            "created": "2026-11-18T09:00:00+00:00",
+            "edited": "2026-11-18T09:00:00+00:00",
+            "author": "github-actions",
+            "body": "**Upstream:** https://codeberg.org/ex/tool/pulls/7\n**Update:** filed there. **Upstream:** https://example.org/x/1",
+            "reads_as": "reply",
+            "from": ""
+          },
+          {
+            "created": "2026-11-18T09:10:00+00:00",
+            "edited": "2026-11-18T09:10:00+00:00",
+            "author": "github-actions",
+            "body": "**Upstream:** https://github.com/../x/issues/1",
+            "reads_as": "comment",
+            "from": ""
+          }
+        ],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
         "number": 75,
         "url": "https://forge.invalid/o/desk/issues/75",
         "title": "Asked in prose, not a date",
@@ -1666,7 +1747,7 @@
           "p": 5,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 26
+          "position": 27
         },
         "asked": {
           "at": "2026-11-16T10:00:00+00:00",
@@ -2321,6 +2402,87 @@
             "author": "owner",
             "body": "which?",
             "reads_as": "remark",
+            "from": ""
+          }
+        ],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
+        "number": 78,
+        "url": "https://forge.invalid/o/desk/issues/78",
+        "title": "Asked back, then a post recorded upstream",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing. **Deadline:** none.",
+        "options": [],
+        "answer_form": "one",
+        "default": "If nobody answers, nothing.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "nothing",
+          "deadline": "none",
+          "term": "",
+          "asked": "2026-11-10T10:00:00Z",
+          "severity": "S4",
+          "tag": ""
+        },
+        "repo": "alpha",
+        "seat": "lead",
+        "labels": [
+          "repo:alpha",
+          "seat:lead",
+          "S4"
+        ],
+        "bucket": "with its asker",
+        "category": "free",
+        "problem": "",
+        "priority": null,
+        "asked": {
+          "at": "2026-11-10T10:00:00+00:00",
+          "ago": "10 days"
+        },
+        "due": "no deadline",
+        "deadline": null,
+        "blocked": false,
+        "term_ends": "2026-12-10T10:00:00+00:00",
+        "default_at": "2026-12-10T10:00:00+00:00",
+        "answer_day": "2026-12-10",
+        "answer_by": "2026-12-10T10:00:00+00:00",
+        "default_in_quiet_hours": false,
+        "answers": [],
+        "remarks": [
+          {
+            "at": "2026-11-18T08:00:00+00:00",
+            "text": "which upstream?"
+          }
+        ],
+        "notice": null,
+        "changed": null,
+        "move": null,
+        "move_done": null,
+        "comments": [
+          {
+            "created": "2026-11-18T08:00:00+00:00",
+            "edited": "2026-11-18T08:00:00+00:00",
+            "author": "owner",
+            "body": "which upstream?",
+            "reads_as": "remark",
+            "from": ""
+          },
+          {
+            "created": "2026-11-18T09:00:00+00:00",
+            "edited": "2026-11-18T09:00:00+00:00",
+            "author": "github-actions",
+            "body": "**Upstream:** https://github.com/ex/tool/issues/12#issuecomment-345 \n\n<!-- from:alpha/lead -->",
+            "reads_as": "upstream",
+            "from": "alpha/lead"
+          },
+          {
+            "created": "2026-11-18T09:30:00+00:00",
+            "edited": "2026-11-18T09:30:00+00:00",
+            "author": "github-actions",
+            "body": "**Upstream:** https://gitlab.com/grp/sub/proj/-/merge_requests/3",
+            "reads_as": "upstream",
             "from": ""
           }
         ],
@@ -4025,9 +4187,9 @@
       }
     ],
     "counts": {
-      "waiting": 23,
+      "waiting": 24,
       "unfinished": 3,
-      "with its asker": 4,
+      "with its asker": 5,
       "your move": 4,
       "settling": 13,
       "notice": 2,

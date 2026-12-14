@@ -5,8 +5,8 @@
     "figures": {
       "when": "2026-11-20 13:00",
       "tz": "Europe/Berlin",
-      "filed": 63,
-      "open": 52,
+      "filed": 65,
+      "open": 54,
       "closed": 11,
       "epics": {
         "retro": 2,
@@ -45,8 +45,8 @@
         ]
       ],
       "kinds": {
-        "waiting": 26,
-        "with its asker": 4,
+        "waiting": 27,
+        "with its asker": 5,
         "settling": 14,
         "notice": 2,
         "contested": 2,
@@ -222,7 +222,7 @@
       ],
       "within": [
         3,
-        57
+        59
       ]
     },
     "rows": [
@@ -1442,6 +1442,48 @@
         "number": 77,
         "url": "https://forge.invalid/o/desk/issues/77",
         "title": "Written with CRLF line ends",
+        "repo": "gamma",
+        "seat": "runner",
+        "severity": "S4",
+        "tag": "",
+        "state": "open",
+        "bucket": "waiting",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 78,
+        "url": "https://forge.invalid/o/desk/issues/78",
+        "title": "Asked back, then a post recorded upstream",
+        "repo": "alpha",
+        "seat": "lead",
+        "severity": "S4",
+        "tag": "",
+        "state": "open",
+        "bucket": "with its asker",
+        "created": "2026-11-10T10:00:00Z",
+        "filed": "2026-11-10T10:00:00+00:00",
+        "closed_at": null,
+        "close_reason": null,
+        "close_kind": null,
+        "close_label": null,
+        "close_line": null,
+        "first_answer": null,
+        "withdrawn": false,
+        "answers": []
+      },
+      {
+        "number": 79,
+        "url": "https://forge.invalid/o/desk/issues/79",
+        "title": "Asked back, then upstream with a word more",
         "repo": "gamma",
         "seat": "runner",
         "severity": "S4",

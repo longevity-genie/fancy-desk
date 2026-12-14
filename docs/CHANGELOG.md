@@ -3,6 +3,11 @@
 Newest first.
 
 ## Unreleased
+- The kit's pin moves from v0.1.371 to v0.1.378. Its desk reading gained one event: `**Upstream:** <URL>`, a
+  seat's record that it posted on another project (a GitHub, GitLab or Codeberg issue, pull request or comment). The
+  question keeps its state: a post of only such lines is no reply to the owner's question, and a line whose link is
+  no tracker's is no event. The port follows; the fixture gained #78 and #79, and each of the three rules, broken,
+  fails a test.
 - Every page ends with where its data came from: the desk, read live from GitHub as the viewer, how long ago, and
   Partial or Unknown with the reason (a missing time zone, unreadable quiet hours, a failed read); Closed and Stats add
   their own reads. From the rewrite specification's B7.

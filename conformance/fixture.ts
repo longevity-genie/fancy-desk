@@ -320,6 +320,22 @@ export const OPEN = [
   issue(77, "Written with CRLF line ends", `${g},S4`, {
     body: "Pick one.\r\n\r\n1. Keep.\r\n2. Drop.\r\n\r\nIf nobody answers, 1 stands.\r\n\r\nMore after the default.\r\n\r\n**From:** the kit. **Blocks:** nothing. **Deadline:** none.",
   }),
+  // kit v0.1.378: a seat's post of only Upstream lines is no reply to the owner's question; one with a word more is;
+  // an Upstream line whose link is no tracker's is no event, and does not end the field before it
+  issue(78, "Asked back, then a post recorded upstream", `${a},S4`, {
+    comments: [
+      C("owner", "which upstream?", "2026-11-18T08:00:00Z"),
+      C(BOT, "**Upstream:** https://github.com/ex/tool/issues/12#issuecomment-345 \n\n<!-- from:alpha/lead -->", "2026-11-18T09:00:00Z"),
+      C(BOT, "**Upstream:** https://gitlab.com/grp/sub/proj/-/merge_requests/3", "2026-11-18T09:30:00Z"),
+    ],
+  }),
+  issue(79, "Asked back, then upstream with a word more", `${g},S4`, {
+    comments: [
+      C("owner", "where?", "2026-11-18T08:00:00Z"),
+      C(BOT, "**Upstream:** https://codeberg.org/ex/tool/pulls/7\n**Update:** filed there. **Upstream:** https://example.org/x/1", "2026-11-18T09:00:00Z"),
+      C(BOT, "**Upstream:** https://github.com/../x/issues/1", "2026-11-18T09:10:00Z"),
+    ],
+  }),
   issue(56, "The retro's third child, blocking", `${a},S2`, {
     body: body({ blocks: "the lead's next release waits on it" }),
     parent: { number: 40, state: "OPEN" },

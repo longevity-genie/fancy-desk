@@ -1,7 +1,7 @@
 **fancy-desk: where it stands** (kept current in place by the lead)
 
 - ✅ Every question page of the kit's desk front spec is built: Deadlines, Blocking, Open, Your moves, Conflicts, Epics, Closed (chips, search), Stats, the inbox writes, Undo and Pause.
-- ✅ The page reads the desk exactly as the kit does: kit v0.1.371, 257 tests, and on the live desk the same order and the same stats as the kit's own scripts (141 of 141 rows). One load now takes about 6.5 s.
+- ✅ The page reads the desk exactly as the kit does: kit v0.1.378, 261 tests, and on the live desk the same order and the same stats as the kit's own scripts (141 of 141 rows). One load now takes about 6.5 s.
 - ⏳ No write has been tried on the live desk yet: they post under Anton's login.
 
 **Next**
