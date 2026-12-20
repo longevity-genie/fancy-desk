@@ -2,6 +2,13 @@
 
 The state the seat's last holder left, for the next one.
 
+## Naming rule (Anton, 2026-12-20)
+
+"when you make research arms, experiments and other items, ALWAYS USE HUMAN READABLE NAMES, NEVER USE a,b,c,d or alphanumeric ids".
+Anything this seat creates and names for a person (a roadmap item, a page, an arm in a research file, a table row) is named by
+what it is; a number may follow in parentheses for lookup. The Research page shows arms by title, never by id; new roadmap
+items lead with their name ("Manuscripts page", "live-writes sitting"), the RM number after it.
+
 ## Handover to the OVH lead (2026-12-14)
 
 Anton stopped the cluster machine's lead (2026-12-14, "I stoped"); the OVH lead is the only lead from now on and holds everything below.
