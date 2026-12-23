@@ -248,6 +248,7 @@ export function toQuestion(issue: IssueNode, owner: string, secretary: string | 
     handle: `#${n}`,
     raw: issue as never,
     owner,
+    held: labels.includes("held"),
     ...questionRoute(labels),
   });
   for (const lab of labels) {
@@ -410,6 +411,10 @@ export function toQuestion(issue: IssueNode, owner: string, secretary: string | 
     q.comments.push([t, edited, author, body, readsAs, sender ? sender[1]! : ""]);
   }
   for (const e of issue.timelineItems.nodes) {
+    if (e.label?.name === "held") {
+      if (e.__typename === "UnlabeledEvent") q.released = parseWhen(e.createdAt!);
+      else if (e.__typename === "LabeledEvent") q.heldSince = parseWhen(e.createdAt!);
+    }
     if (e.label?.name === "taken" && e.__typename === "LabeledEvent") {
       timed.push([parseWhen(e.createdAt!), "taken", e.createdAt!.slice(0, 10)]);
     }

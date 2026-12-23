@@ -3,6 +3,13 @@
 Newest first.
 
 ## Unreleased
+- The kit's pin moves to v0.1.408, and the port follows it. A question held from the person (label `held`) is hidden
+  from the questions and counted apart under its epic (`held`). A question's default now runs one term from when the
+  desk could see it: its release from a hold, else its creation. A deadline no longer brings the default earlier.
+  A Blocks field that names what waits and then says "nothing else waits" now counts as blocking (kit #1617). The
+  desk template is 2.44. The stats document carries `generated` and the desk's id. The fixture gains a held question,
+  a released one and such a Blocks field; two of its questions get a Term or a creation time, so that one default
+  still falls tomorrow and one in the quiet hours.
 - A Research page (`#/research`): each registered repository's `docs/RESEARCH.md` in the research format, read from
   GitHub (its trial branch while the format is a draft), one row per question with its state, answer or next step,
   what it needs from the owner and a dot per arm by verdict; a row opens to its observations, explanations, baselines

@@ -95,7 +95,7 @@ const g = "repo:gamma,seat:runner";
 export const OPEN = [
   issue(1, "Waiting, blocked, with options", `${a},S3`, { body: body({ text: OPTIONS, blocks: "the lead's release waits on it" }) }),
   issue(2, "Waiting, due soon, a development question", `${b},S2,tag:development`, {
-    body: body({ deadline: "2026-11-21" }),
+    body: body({ deadline: "2026-11-21", extra: "**Term:** 9 days." }),
     created: "2026-11-12T08:00:00Z",
   }),
   issue(3, "S1 in a project outside the order", `${g},S1`, { body: body({ blocks: "the runner" }) }),
@@ -197,6 +197,7 @@ export const OPEN = [
   issue(40, "Retro: the cache week", "retro,repo:alpha,seat:lead", { body: "Findings.\n\n1. The cache.", subs: 3 }),
   issue(43, "A default that falls in the quiet hours across a clock change", `${g},S3`, {
     body: body({ extra: "**Asked:** 2026-10-15T03:00:00Z. **Term:** 10 days." }),
+    created: "2026-10-15T03:00:00Z",
   }),
   issue(44, "Your move, ended by the person's own Done", `${a},S3`, {
     comments: [
@@ -339,6 +340,22 @@ export const OPEN = [
   issue(56, "The retro's third child, blocking", `${a},S2`, {
     body: body({ blocks: "the lead's next release waits on it" }),
     parent: { number: 40, state: "OPEN" },
+  }),
+  // kit v0.1.408: a question held from the person (hidden, counted apart under its epic), one released (its term runs
+  // from the release, not its Asked date), and a Blocks field that names what waits before "nothing else waits" (#1617)
+  issue(80, "Held from the person, under the open retro", `${a},S3,held`, {
+    parent: { number: 40, state: "OPEN" },
+    timeline: [{ __typename: "LabeledEvent", createdAt: CREATED, label: { name: "held" } }],
+  }),
+  issue(81, "Released from a hold", `${b},S3`, {
+    body: body({ extra: "**Asked:** 2026-11-01." }),
+    timeline: [
+      { __typename: "LabeledEvent", createdAt: CREATED, label: { name: "held" } },
+      { __typename: "UnlabeledEvent", createdAt: "2026-11-15T09:00:00Z", label: { name: "held" } },
+    ],
+  }),
+  issue(82, "Names what waits, then nothing else", `${g},S3`, {
+    body: body({ blocks: "the fix for the build (nothing else waits on it)" }),
   }),
 ];
 

@@ -22,6 +22,7 @@ import type { DeskSource } from "./export";
 import { epicKind, EPIC_KINDS, ForgeError, questionNodes, secretaryOf, toQuestion, withParents, type IssueNode } from "./forge";
 import { FORMULAS, orderQuestions, score } from "./priority";
 import { DAY_MS, days, iso, isoDate, PyValueError, repr, strftime } from "./py";
+import { readConfig } from "./toml";
 
 const MIN_DAY_OLD = 10; // questions over a day old before "answered within 24 h" is shown
 const SITTING_GAP = 45 * 60_000; // relayed answers further apart than this are two sittings (RM59)
@@ -309,6 +310,7 @@ export async function buildStats(src: DeskSource, now: number): Promise<StatsRes
   const closedQs: Question[] = [];
   let orderText: string | null;
   let reposText: string | null;
+  let deskId: unknown = null;
   try {
     const [openRaw, closedRaw] = await Promise.all([src.issues(desk.issues, "OPEN"), src.issues(desk.issues, "CLOSED")]);
     const filled = withParents(openRaw, closedRaw);
@@ -326,6 +328,12 @@ export async function buildStats(src: DeskSource, now: number): Promise<StatsRes
       if (!(e instanceof ForgeError)) throw e;
     }
     const secretary = secretaryOf(blueprints);
+    // the desk's own id, null where its table cannot say (kit v0.1.408)
+    try {
+      deskId = blueprints === null ? null : (readConfig(blueprints)["repo"]?.["id"] ?? null);
+    } catch (e) {
+      if (!(e instanceof PyValueError)) throw e;
+    }
     for (const issue of questionNodes(all.filter((n) => late.get(n.number) === n), epics)) {
       const q = toQuestion(issue, desk.owner, secretary);
       if (issue.state === "CLOSED") closedQs.push(q);
@@ -340,5 +348,5 @@ export async function buildStats(src: DeskSource, now: number): Promise<StatsRes
   const tz = zone(desk, warn);
   const f = figures(desk, openQs, closedQs, epics, orderText, reposText, now, tz);
   const rows = [...openQs.map((q) => row(q, desk, true)), ...closedQs.map((q) => row(q, desk, false))];
-  return { doc: { schema: 1, figures: f, rows }, status: 0, warnings };
+  return { doc: { schema: 1, generated: iso(now), figures: f, rows, desk: deskId }, status: 0, warnings };
 }

@@ -129,7 +129,7 @@ export type Timers = typeof TIMER_DEFAULTS;
 export const CONTRACT = 2;
 const READS = [1, 2];
 /** The desk template the kit at the pinned version ships with (deskfile.TEMPLATE). */
-export const TEMPLATE = "2.40";
+export const TEMPLATE = "2.44";
 
 export class NotADesk extends Error {}
 
@@ -399,6 +399,11 @@ export class Question {
   termDays: number | null = null;
   changed: number | null = null;
   times: number[] = [];
+  held = false;
+  /** last application of the held label, or creation for an initial hold */
+  heldSince: number | null = null;
+  /** last removal of the held label, on the server */
+  released: number | null = null;
   closed = false;
   remarks: [number, string][] = [];
   answerLog: [number, boolean, boolean][] = [];
@@ -417,6 +422,13 @@ export class Question {
   constructor(rel: string, init: Partial<Question> = {}) {
     this.rel = rel;
     Object.assign(this, init);
+  }
+
+  /** A carry keeps its original Asked date for priority. Silence starts when this desk could see it. */
+  visibleAt(): number {
+    if (this.released !== null) return this.released;
+    const created = (this.raw as { createdAt?: string } | null)?.createdAt;
+    return created ? parseWhen(created) : this.asked!;
   }
 
   get parts(): Set<number> {
@@ -707,7 +719,8 @@ export const BUCKETS = [
 ] as const;
 export const CATEGORIES = ["blocking", "free"] as const;
 
-const NO_WAIT = /\b(?:no|nothing)\b[^;.,]*\bwait(?:s|ing)?\b/;
+// "nothing else waits", "no other work waits": the field already named what waits, so it is no no-wait clause (kit #1617)
+const NO_WAIT = /\b(?:no|nothing)\b(?![^;.,]*\b(?:else|other)\b)[^;.,]*\bwait(?:s|ing)?\b/;
 const WAITS = /\bwait(?:s|ing)?\b/;
 
 export function blocksNothing(blocks: string | undefined | null): boolean {
@@ -730,6 +743,7 @@ export function bucket(q: Question, owner: string): string {
     const by = q.answerer(owner);
     return by && by.trim().toLowerCase() !== owner.toLowerCase() ? "notice" : "settling";
   }
+  if (q.held) return "held";
   if (q.remarks.length) return "with its asker";
   return q.problem ? "unfinished" : "waiting";
 }
@@ -822,11 +836,11 @@ export function readDeadline(dl: string): number | null {
 }
 
 /** When silence ends for a question nobody answered (deskfile.term_at): asked plus its term, or the deadline's end. */
+/** When silence ends: one term from release or initial visibility. A deadline raises urgency but cannot shorten a
+ * visible term (kit v0.1.408). */
 export function termAt(q: Question, timers: Timers): number {
   const term = q.termDays !== null ? q.termDays : timers.term_days;
-  let at = q.asked! + term * DAY_MS;
-  if (q.deadline !== null) at = Math.min(at, (q.deadline + 1) * DAY_MS);
-  return at;
+  return q.visibleAt() + term * DAY_MS;
 }
 
 // --- the person's quiet hours (deskfile.QuietHours, answer_by) -----------------------------------------------------

@@ -332,15 +332,18 @@ function epicList(
   for (const e of [...recent, ...openEpics]) byNumber.set(e.number, e);
   const out = [...byNumber.values()].map((e): Epic => {
     const n = Number(e.number);
-    const kids = sortedBy(under.get(n) ?? [], (q) => [num(q)]);
+    const all = sortedBy(under.get(n) ?? [], (q) => [num(q)]);
     const total = e.subIssuesSummary?.total ?? null;
     const labels = (e.labels?.nodes ?? []).map((l) => l.name);
     const why =
-      total !== null && kids.length >= total
+      total !== null && all.length >= total
         ? ""
         : total === null
           ? "the forge did not say how many questions it has"
-          : `${kids.length} of its ${total} questions were found among the desk's issues`;
+          : `${all.length} of its ${total} questions were found among the desk's issues`;
+    // hidden children are counted apart (kit v0.1.408)
+    const held = all.filter((q) => q.held && !q.closed).length;
+    const kids = all.filter((q) => q.closed || !q.held);
     const children = kids.map(num);
     const blockingChildren = children.filter((c) => blockingQuestions.has(c));
     const marked = labels.includes("blocking");
@@ -362,6 +365,7 @@ function epicList(
       blocking: why && !blocking ? null : blocking,
       open: kids.filter((q) => !q.closed).length,
       closed: kids.filter((q) => q.closed).length,
+      held,
       total,
       children_why: why,
     };
@@ -419,6 +423,7 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
   let qs: Question[];
   let recent: Question[];
   let lost: string[];
+  let held: Question[] = [];
   let closed: Question[];
   let reacts: Map<number, ReactionNode[]>;
   let order: Order;
@@ -459,7 +464,8 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
       .filter((i) => !i.updatedAt || parseWhen(i.updatedAt) >= since)
       .map((i) => toQuestion(i, desk.owner, secretary));
     lost = openQs.filter((q) => !(q.repo && q.seat) || inboxLabels(q.raw as never).length > 0).map((q) => q.handle);
-    qs = openQs.filter((q) => q.repo && q.seat);
+    qs = openQs.filter((q) => q.repo && q.seat && !q.held);
+    held = openQs.filter((q) => q.held);
     const inboxFiles = await src.inbox();
     files = typeof inboxFiles === "string" ? null : inboxFiles;
     filesWhy = typeof inboxFiles === "string" ? inboxFiles : "";
@@ -510,8 +516,8 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
     const labels = (raw.labels?.nodes ?? []).map((l) => l.name);
     const body = raw.body || "";
     const form = answerForm(body);
-    const term = q.termDays !== null ? q.termDays : desk.timers.term_days; // a Term of 0 days counts
-    const at = (b === "waiting" || b === "with its asker") && !q.problem ? termAt(q, desk.timers) : null;
+    const end = q.asked !== null ? termAt(q, desk.timers) : null;
+    const at = (b === "waiting" || b === "with its asker") && !q.problem ? end : null;
     const [by, asleep] = at !== null ? answerBy(at, hours) : [null, null];
     return {
       number: n,
@@ -535,7 +541,7 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
       due: due(q, now),
       deadline: isoDate(q.deadline),
       blocked: q.blocked,
-      term_ends: q.asked !== null ? iso(q.asked + term * DAY_MS) : null,
+      term_ends: iso(end),
       default_at: iso(at),
       answer_day: hours !== null && at !== null ? isoDate(wakingDay(hours, at)) : null,
       answer_by: by !== null ? iso(by) : null,
@@ -632,7 +638,7 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
   const trialWhy = trial ? "" : [...new Set(Object.values(whys))].join(" ");
 
   const blockingQuestions = new Set(questions.filter((q) => q["category"] === "blocking").map((q) => q["number"] as number));
-  const epics = epicList(openEpics, closedEpics, [...closed, ...qs], blockingQuestions, now);
+  const epics = epicList(openEpics, closedEpics, [...closed, ...qs, ...held], blockingQuestions, now);
   let blockingCount: number | null = null;
   const live = epics.filter((e) => e.state === "open"); // a closed epic blocks nothing
   if (live.every((e) => e.blocking !== null)) {

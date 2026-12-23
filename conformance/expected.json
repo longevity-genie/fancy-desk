@@ -15,8 +15,8 @@
       "quiet_unknown": "",
       "contract": 2,
       "template": "2.20",
-      "kit_template": "2.40",
-      "behind": "is template 2.20; the kit's is 2.40",
+      "kit_template": "2.44",
+      "behind": "is template 2.20; the kit's is 2.44",
       "formula": "sets",
       "order": {
         "chain": "alpha < beta",
@@ -243,7 +243,7 @@
         "number": 2,
         "url": "https://forge.invalid/o/desk/issues/2",
         "title": "Waiting, due soon, a development question",
-        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing. **Deadline:** 2026-11-21.",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing. **Deadline:** 2026-11-21.\n**Term:** 9 days.",
         "options": [],
         "answer_form": "one",
         "default": "If nobody answers, nothing.",
@@ -251,7 +251,7 @@
           "from": "the kit",
           "blocks": "nothing",
           "deadline": "2026-11-21",
-          "term": "",
+          "term": "9 days",
           "asked": "2026-11-12T08:00:00Z",
           "severity": "S2",
           "tag": "development"
@@ -280,11 +280,11 @@
         "due": "due in a day",
         "deadline": "2026-11-21",
         "blocked": false,
-        "term_ends": "2026-12-12T08:00:00+00:00",
-        "default_at": "2026-11-22T00:00:00+00:00",
+        "term_ends": "2026-11-21T08:00:00+00:00",
+        "default_at": "2026-11-21T08:00:00+00:00",
         "answer_day": "2026-11-21",
-        "answer_by": "2026-11-21T21:00:00+00:00",
-        "default_in_quiet_hours": true,
+        "answer_by": "2026-11-21T08:00:00+00:00",
+        "default_in_quiet_hours": false,
         "answers": [],
         "remarks": [],
         "notice": null,
@@ -347,10 +347,10 @@
         "deadline": "2026-11-25",
         "blocked": true,
         "term_ends": "2026-12-10T10:00:00+00:00",
-        "default_at": "2026-11-26T00:00:00+00:00",
-        "answer_day": "2026-11-25",
-        "answer_by": "2026-11-25T21:00:00+00:00",
-        "default_in_quiet_hours": true,
+        "default_at": "2026-12-10T10:00:00+00:00",
+        "answer_day": "2026-12-10",
+        "answer_by": "2026-12-10T10:00:00+00:00",
+        "default_in_quiet_hours": false,
         "answers": [],
         "remarks": [],
         "notice": null,
@@ -447,6 +447,62 @@
         "conflict": null
       },
       {
+        "number": 81,
+        "url": "https://forge.invalid/o/desk/issues/81",
+        "title": "Released from a hold",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing. **Deadline:** none.\n**Asked:** 2026-11-01.",
+        "options": [],
+        "answer_form": "one",
+        "default": "If nobody answers, nothing.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "nothing",
+          "deadline": "none",
+          "term": "",
+          "asked": "2026-11-01",
+          "severity": "S3",
+          "tag": ""
+        },
+        "repo": "beta",
+        "seat": "lead",
+        "labels": [
+          "repo:beta",
+          "seat:lead",
+          "S3"
+        ],
+        "bucket": "waiting",
+        "category": "free",
+        "problem": "",
+        "priority": {
+          "p": 3,
+          "urgency": 3,
+          "set": "beta",
+          "position": 8
+        },
+        "asked": {
+          "at": "2026-11-01T00:00:00+00:00",
+          "ago": "2 weeks"
+        },
+        "due": "no deadline",
+        "deadline": null,
+        "blocked": false,
+        "term_ends": "2026-12-15T09:00:00+00:00",
+        "default_at": "2026-12-15T09:00:00+00:00",
+        "answer_day": "2026-12-15",
+        "answer_by": "2026-12-15T09:00:00+00:00",
+        "default_in_quiet_hours": false,
+        "answers": [],
+        "remarks": [],
+        "notice": null,
+        "changed": null,
+        "move": null,
+        "move_done": null,
+        "comments": [],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
         "number": 17,
         "url": "https://forge.invalid/o/desk/issues/17",
         "title": "A list answered for one item",
@@ -486,7 +542,7 @@
           "p": 4,
           "urgency": 3,
           "set": "beta",
-          "position": 8
+          "position": 9
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -556,7 +612,7 @@
           "p": 4,
           "urgency": 3,
           "set": "beta",
-          "position": 9
+          "position": 10
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -648,7 +704,7 @@
           "p": 4,
           "urgency": 3,
           "set": "beta",
-          "position": 10
+          "position": 11
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -704,7 +760,7 @@
           "p": 4,
           "urgency": 3,
           "set": "beta",
-          "position": 11
+          "position": 12
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -793,7 +849,7 @@
           "p": 5,
           "urgency": 3,
           "set": "beta",
-          "position": 12
+          "position": 13
         },
         "asked": {
           "at": "2026-11-14T10:00:00+00:00",
@@ -850,7 +906,7 @@
           "p": 5,
           "urgency": 3,
           "set": "beta",
-          "position": 13
+          "position": 14
         },
         "asked": {
           "at": "2026-11-19T10:00:00+00:00",
@@ -919,7 +975,7 @@
           "p": 2,
           "urgency": 1,
           "set": "alpha",
-          "position": 14
+          "position": 15
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -975,7 +1031,7 @@
           "p": 2,
           "urgency": 1,
           "set": "alpha",
-          "position": 15
+          "position": 16
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1032,7 +1088,7 @@
           "p": 3,
           "urgency": 3,
           "set": "alpha",
-          "position": 16
+          "position": 17
         },
         "asked": {
           "at": "2026-11-01T10:00:00+00:00",
@@ -1098,7 +1154,7 @@
           "p": 3,
           "urgency": 3,
           "set": "alpha",
-          "position": 17
+          "position": 18
         },
         "asked": {
           "at": "2026-11-05T10:00:00+00:00",
@@ -1173,7 +1229,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 18
+          "position": 19
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1246,7 +1302,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 19
+          "position": 20
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1303,7 +1359,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 20
+          "position": 21
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1359,7 +1415,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 21
+          "position": 22
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1432,7 +1488,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 22
+          "position": 23
         },
         "asked": {
           "at": "2026-11-14T10:00:00+00:00",
@@ -1488,7 +1544,7 @@
           "p": 2,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 23
+          "position": 24
         },
         "asked": {
           "at": "2026-10-15T03:00:00+00:00",
@@ -1502,6 +1558,62 @@
         "answer_day": "2026-10-24",
         "answer_by": "2026-10-24T20:00:00+00:00",
         "default_in_quiet_hours": true,
+        "answers": [],
+        "remarks": [],
+        "notice": null,
+        "changed": null,
+        "move": null,
+        "move_done": null,
+        "comments": [],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
+        "number": 82,
+        "url": "https://forge.invalid/o/desk/issues/82",
+        "title": "Names what waits, then nothing else",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** the fix for the build (nothing else waits on it). **Deadline:** none.",
+        "options": [],
+        "answer_form": "one",
+        "default": "If nobody answers, nothing.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "the fix for the build (nothing else waits on it)",
+          "deadline": "none",
+          "term": "",
+          "asked": "2026-11-10T10:00:00Z",
+          "severity": "S3",
+          "tag": ""
+        },
+        "repo": "gamma",
+        "seat": "runner",
+        "labels": [
+          "repo:gamma",
+          "seat:runner",
+          "S3"
+        ],
+        "bucket": "waiting",
+        "category": "blocking",
+        "problem": "",
+        "priority": {
+          "p": 2,
+          "urgency": 1,
+          "set": "gamma, not in your project order",
+          "position": 25
+        },
+        "asked": {
+          "at": "2026-11-10T10:00:00+00:00",
+          "ago": "10 days"
+        },
+        "due": "no deadline",
+        "deadline": null,
+        "blocked": true,
+        "term_ends": "2026-12-10T10:00:00+00:00",
+        "default_at": "2026-12-10T10:00:00+00:00",
+        "answer_day": "2026-12-10",
+        "answer_by": "2026-12-10T10:00:00+00:00",
+        "default_in_quiet_hours": false,
         "answers": [],
         "remarks": [],
         "notice": null,
@@ -1545,7 +1657,7 @@
           "p": 3,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 24
+          "position": 26
         },
         "asked": {
           "at": "2026-11-01T00:00:00+00:00",
@@ -1554,11 +1666,11 @@
         "due": "no deadline",
         "deadline": null,
         "blocked": false,
-        "term_ends": "2026-11-11T00:00:00+00:00",
-        "default_at": "2026-11-11T00:00:00+00:00",
-        "answer_day": "2026-11-10",
-        "answer_by": "2026-11-10T21:00:00+00:00",
-        "default_in_quiet_hours": true,
+        "term_ends": "2026-11-20T10:00:00+00:00",
+        "default_at": "2026-11-20T10:00:00+00:00",
+        "answer_day": "2026-11-20",
+        "answer_by": "2026-11-20T10:00:00+00:00",
+        "default_in_quiet_hours": false,
         "answers": [],
         "remarks": [],
         "notice": null,
@@ -1610,7 +1722,7 @@
           "p": 4,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 25
+          "position": 27
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1666,7 +1778,7 @@
           "p": 4,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 26
+          "position": 28
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1747,7 +1859,7 @@
           "p": 5,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 27
+          "position": 29
         },
         "asked": {
           "at": "2026-11-16T10:00:00+00:00",
@@ -3852,6 +3964,7 @@
         "blocking": true,
         "open": 2,
         "closed": 1,
+        "held": 1,
         "total": 3,
         "children_why": ""
       },
@@ -3872,6 +3985,7 @@
         "blocking": null,
         "open": 0,
         "closed": 0,
+        "held": 0,
         "total": null,
         "children_why": "the forge did not say how many questions it has"
       },
@@ -3892,11 +4006,12 @@
         "blocking": true,
         "open": 0,
         "closed": 0,
+        "held": 0,
         "total": 0,
         "children_why": ""
       }
     ],
-    "blocking_count": 6,
+    "blocking_count": 7,
     "trial": {
       "id": "20261120-w-sets-hybrid-56-1",
       "category": "blocking",
@@ -3940,7 +4055,7 @@
         "category": "free",
         "pending": false,
         "shown_at": "2026-11-20T12:00Z",
-        "place": 4,
+        "place": 5,
         "first": "points",
         "a": {
           "formula": "points",
@@ -3951,7 +4066,7 @@
           "number": 17
         },
         "stays": null,
-        "showing": "id=20261120-w-points-relative-24-17 shown_at=2026-11-20T12:00Z a=points b=relative place=4 first=points a_question=#24 b_question=#17 prefers=sets:#17,points:#24,relative:#17,hybrid:#17 category=free"
+        "showing": "id=20261120-w-points-relative-24-17 shown_at=2026-11-20T12:00Z a=points b=relative place=5 first=points a_question=#24 b_question=#17 prefers=sets:#17,points:#24,relative:#17,hybrid:#17 category=free"
       }
     ],
     "trials_why": {
@@ -4187,7 +4302,7 @@
       }
     ],
     "counts": {
-      "waiting": 24,
+      "waiting": 26,
       "unfinished": 3,
       "with its asker": 5,
       "your move": 4,
