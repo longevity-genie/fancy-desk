@@ -1,12 +1,14 @@
-**fancy-desk: where it stands** (kept current in place by the lead)
+**fancy-desk: where it stands** (kept current in place by the lead, on ovh)
 
-- ✅ Every question page of the kit's desk front spec is built: Deadlines, Blocking, Open, Your moves, Conflicts, Epics, Closed (chips, search), Stats, the inbox writes, Undo and Pause.
-- ✅ The page reads the desk exactly as the kit does: kit v0.1.379, 294 tests, and on the live desk the same order and the same stats as the kit's own scripts (141 of 141 rows). One load now takes about 6.5 s.
-- ✅ Needs you (today's and tomorrow's deadlines and every outstanding move on one page) and a sources footer on each page (where its data came from, how old, whether whole).
-- 🔨 The desk rewrite on the ideas of the kit's rewrite spec (RM5, the other lead): New/Changed marks, typed search with Ctrl-K, Epics and Closed filters, a read-only Upstream board; each page shown to Anton as a picture first.
-- ⏳ No write has been tried on the live desk yet: they post under Anton's login.
+The desk page is live at https://desk.glucosedao.org, and Anton signs in to it with GitHub.
+
+- ✅ Every page that the kit's desk spec asks for is built. That covers deadlines, open questions, your moves, epics, closed questions and the stats.
+- ✅ The page reads the desk in the same way as the kit's own scripts. On the live desk, all 141 rows came out the same.
+- ✅ A second visit shows the last read at once, while a fresh read loads behind it.
+- ✅ New pages since the rewrite began: "Needs you", marks for new and changed questions, a search box that Ctrl-K opens, and a Research page.
+- ⏳ Nobody has tried a write on the live desk yet. A write posts under Anton's login, so he needs to be at the page.
+- ⏳ The Manuscripts page waits for the first manuscript card. No repository has committed one yet.
 
 **Next**
-1. Try the writes once live, with Anton at the page (lead; waits on desk #164: https://github.com/longevity-genie/desk/issues/164).
-2. How far to go toward the kit's spec (lead; option 1 is built, waits on desk #140: https://github.com/longevity-genie/desk/issues/140).
-3. "Sign in with GitHub" on the cluster copy (lead; waits on the App's client secret, Anton).
+1. Try the writes on the live desk with Anton at the page. This waits on him: https://github.com/longevity-genie/desk/issues/164
+2. Build the Manuscripts page once a repository commits its first card.
