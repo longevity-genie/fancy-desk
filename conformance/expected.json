@@ -184,6 +184,57 @@
         "conflict": null
       },
       {
+        "number": 83,
+        "url": "https://forge.invalid/o/desk/issues/83",
+        "title": "Unfinished, its term near its end",
+        "body": "Text.\n\nIf nobody answers, nothing.\n\n**From:** the kit. **Blocks:** nothing.",
+        "options": [],
+        "answer_form": "one",
+        "default": "If nobody answers, nothing.",
+        "fields": {
+          "from": "the kit",
+          "blocks": "nothing",
+          "deadline": "",
+          "term": "",
+          "asked": "2026-10-22T10:00:00Z",
+          "severity": "S4",
+          "tag": ""
+        },
+        "repo": "alpha",
+        "seat": "lead",
+        "labels": [
+          "repo:alpha",
+          "seat:lead",
+          "S4"
+        ],
+        "bucket": "unfinished",
+        "category": "free",
+        "problem": "deadline missing",
+        "priority": null,
+        "asked": {
+          "at": null,
+          "ago": null
+        },
+        "due": "no deadline",
+        "deadline": null,
+        "blocked": false,
+        "term_ends": null,
+        "default_at": null,
+        "answer_day": null,
+        "answer_by": null,
+        "default_in_quiet_hours": null,
+        "answers": [],
+        "remarks": [],
+        "notice": null,
+        "changed": null,
+        "move": null,
+        "move_done": null,
+        "comments": [],
+        "with_secretary": [],
+        "epic": null,
+        "conflict": null
+      },
+      {
         "number": 3,
         "url": "https://forge.invalid/o/desk/issues/3",
         "title": "S1 in a project outside the order",
@@ -214,7 +265,7 @@
           "p": 1,
           "urgency": 1,
           "set": "S1, any project",
-          "position": 4
+          "position": 5
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -271,7 +322,7 @@
           "p": 2,
           "urgency": 1,
           "set": "beta",
-          "position": 5
+          "position": 6
         },
         "asked": {
           "at": "2026-11-12T08:00:00+00:00",
@@ -337,7 +388,7 @@
           "p": 2,
           "urgency": 1,
           "set": "beta",
-          "position": 6
+          "position": 7
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -421,7 +472,7 @@
           "p": 2,
           "urgency": 3,
           "set": "beta",
-          "position": 7
+          "position": 8
         },
         "asked": {
           "at": "2026-09-01T10:00:00+00:00",
@@ -477,7 +528,7 @@
           "p": 3,
           "urgency": 3,
           "set": "beta",
-          "position": 8
+          "position": 9
         },
         "asked": {
           "at": "2026-11-01T00:00:00+00:00",
@@ -542,7 +593,7 @@
           "p": 4,
           "urgency": 3,
           "set": "beta",
-          "position": 9
+          "position": 10
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -612,7 +663,7 @@
           "p": 4,
           "urgency": 3,
           "set": "beta",
-          "position": 10
+          "position": 11
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -704,7 +755,7 @@
           "p": 4,
           "urgency": 3,
           "set": "beta",
-          "position": 11
+          "position": 12
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -760,7 +811,7 @@
           "p": 4,
           "urgency": 3,
           "set": "beta",
-          "position": 12
+          "position": 13
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -849,7 +900,7 @@
           "p": 5,
           "urgency": 3,
           "set": "beta",
-          "position": 13
+          "position": 14
         },
         "asked": {
           "at": "2026-11-14T10:00:00+00:00",
@@ -906,7 +957,7 @@
           "p": 5,
           "urgency": 3,
           "set": "beta",
-          "position": 14
+          "position": 15
         },
         "asked": {
           "at": "2026-11-19T10:00:00+00:00",
@@ -975,7 +1026,7 @@
           "p": 2,
           "urgency": 1,
           "set": "alpha",
-          "position": 15
+          "position": 16
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1031,7 +1082,7 @@
           "p": 2,
           "urgency": 1,
           "set": "alpha",
-          "position": 16
+          "position": 17
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1088,7 +1139,7 @@
           "p": 3,
           "urgency": 3,
           "set": "alpha",
-          "position": 17
+          "position": 18
         },
         "asked": {
           "at": "2026-11-01T10:00:00+00:00",
@@ -1154,7 +1205,7 @@
           "p": 3,
           "urgency": 3,
           "set": "alpha",
-          "position": 18
+          "position": 19
         },
         "asked": {
           "at": "2026-11-05T10:00:00+00:00",
@@ -1229,7 +1280,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 19
+          "position": 20
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1302,7 +1353,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 20
+          "position": 21
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1359,7 +1410,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 21
+          "position": 22
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1415,7 +1466,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 22
+          "position": 23
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1488,7 +1539,7 @@
           "p": 4,
           "urgency": 3,
           "set": "alpha",
-          "position": 23
+          "position": 24
         },
         "asked": {
           "at": "2026-11-14T10:00:00+00:00",
@@ -1544,7 +1595,7 @@
           "p": 2,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 24
+          "position": 25
         },
         "asked": {
           "at": "2026-10-15T03:00:00+00:00",
@@ -1600,7 +1651,7 @@
           "p": 2,
           "urgency": 1,
           "set": "gamma, not in your project order",
-          "position": 25
+          "position": 26
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1657,7 +1708,7 @@
           "p": 3,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 26
+          "position": 27
         },
         "asked": {
           "at": "2026-11-01T00:00:00+00:00",
@@ -1722,7 +1773,7 @@
           "p": 4,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 27
+          "position": 28
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1778,7 +1829,7 @@
           "p": 4,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 28
+          "position": 29
         },
         "asked": {
           "at": "2026-11-10T10:00:00+00:00",
@@ -1859,7 +1910,7 @@
           "p": 5,
           "urgency": 3,
           "set": "gamma, not in your project order",
-          "position": 29
+          "position": 30
         },
         "asked": {
           "at": "2026-11-16T10:00:00+00:00",
@@ -4303,7 +4354,7 @@
     ],
     "counts": {
       "waiting": 26,
-      "unfinished": 3,
+      "unfinished": 4,
       "with its asker": 5,
       "your move": 4,
       "settling": 13,

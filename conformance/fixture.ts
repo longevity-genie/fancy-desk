@@ -357,6 +357,9 @@ export const OPEN = [
   issue(82, "Names what waits, then nothing else", `${g},S3`, {
     body: body({ blocks: "the fix for the build (nothing else waits on it)" }),
   }),
+  // kit v0.1.413: an unfinished question with a near term is no default this week; a mirror is no question
+  issue(83, "Unfinished, its term near its end", `${a},S4`, { body: body({ deadline: "" }), created: "2026-10-22T10:00:00Z" }),
+  issue(84, "A plan's mirror", `${a},S3,mirror`, {}),
 ];
 
 // inbox submissions as comments on open questions: a context request, a note under a receipt from the wrong

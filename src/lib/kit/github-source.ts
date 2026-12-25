@@ -7,7 +7,7 @@
  */
 
 import type { DeskSource } from "./export";
-import { fetchIssues, fetchReactions, ForgeError, githubGraphQL } from "./forge";
+import { fetchAllReactions, fetchIssues, fetchReactions, ForgeError, githubGraphQL } from "./forge";
 import { iso } from "./py";
 
 const API = "https://api.github.com";
@@ -40,6 +40,7 @@ export function githubSource(token: string, desk: string): DeskSource {
     file: (path) => fileAt(path),
     issues: (repo, state) => fetchIssues(gql, repo, state),
     reactions: (repo, state) => fetchReactions(gql, repo, state),
+    allReactions: (repo, state) => fetchAllReactions(gql, repo, state),
     async orderHistory() {
       const commits: { sha: string; at: string }[] = [];
       for (let page = 1; ; page++) {

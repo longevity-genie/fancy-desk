@@ -3,6 +3,12 @@
 Newest first.
 
 ## Unreleased
+- The kit's pin moves to v0.1.413, and the port follows it. The stats keep each question's filing time when its
+  text is incomplete. They read the Asked line where one is written, else the issue's creation, and `filed_source`
+  says which. Next up marks an age read from the creation as "since creation". This week's defaults leave out
+  unfinished questions. Issues labelled `mirror` are not desk questions. Closed rows carry `reactions`, the owner's
+  reactions read from the forge, and `context_count`. Either is "unknown" when it cannot be read: a saved read
+  holds no reactions. The fixture gains an unfinished question whose term ends this week, and a mirror.
 - The kit's pin moves to v0.1.408, and the port follows it. A question held from the person (label `held`) is hidden
   from the questions and counted apart under its epic (`held`). A question's default now runs one term from when the
   desk could see it: its release from a hold, else its creation. A deadline no longer brings the default earlier.

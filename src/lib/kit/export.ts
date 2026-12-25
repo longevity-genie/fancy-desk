@@ -67,6 +67,8 @@ export interface DeskSource {
   issues(repo: string, state: "OPEN" | "CLOSED"): Promise<IssueNode[]>;
   /** Each issue's thumbs-up in STATE, by number. */
   reactions(repo: string, state: "OPEN" | "CLOSED"): Promise<Map<number, ReactionNode[]>>;
+  /** Every reaction of each issue in STATE, a connection with its totalCount, by number; absent where it cannot be read. */
+  allReactions?(repo: string, state: "OPEN" | "CLOSED"): Promise<Map<number, unknown>>;
   /**
    * Each commit of order.toml, oldest first: its sha, its time as the kit prints it (git's %cI) and the file's text
    * then (null in the commit that removed it); or a string saying why that history cannot be read.
@@ -385,7 +387,7 @@ function stamps(closed: Question[], owner: string, reacts: Map<number, ReactionN
   return sortedBy(out, (r) => [r.at, r.number]);
 }
 
-function relayed(questions: Question[]): unknown[] {
+export function relayed(questions: Question[]): unknown[] {
   const out: { number: number; at: string; kind: string }[] = [];
   for (const q of questions) {
     for (const [t, , , text, readsAs] of q.comments) {

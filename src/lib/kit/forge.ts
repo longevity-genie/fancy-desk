@@ -160,7 +160,8 @@ export function mayRetractAnswer(q: Question, sender: string, secretary: string 
 /** The questions among NODES: epics into EPICS, every issue with an inbox kind or comment into INBOX (forge.question_nodes). */
 export function questionNodes(nodes: IssueNode[], epics?: IssueNode[], inbox?: IssueNode[]): IssueNode[] {
   const out: IssueNode[] = [];
-  for (const i of nodes) {
+  // a mirror is no question of the desk (kit v0.1.413)
+  for (const i of nodes.filter((n) => !n.labels.nodes.some((l) => l.name === "mirror"))) {
     const kinds = inboxLabels(i);
     if (inbox !== undefined && (kinds.length || i.comments.nodes.some((c) => inboxComment(c.body ?? "")))) inbox.push(i);
     if (kinds.length && !routedIssue(i)) continue;
@@ -484,6 +485,37 @@ query($owner: String!, $name: String!, $states: [IssueState!], $after: String) {
     }
   }
 }`;
+
+const ALL_REACTIONS = `
+query($owner: String!, $name: String!, $states: [IssueState!], $after: String) {
+  repository(owner: $owner, name: $name) {
+    issues(first: ${PAGE}, after: $after, states: $states, orderBy: {field: CREATED_AT, direction: ASC}) {
+      pageInfo { hasNextPage endCursor }
+      nodes { number reactions(first: 100) { totalCount nodes { content user { login } } } }
+    }
+  }
+}`;
+
+/** Every reaction of each issue in STATE, as a connection with its totalCount, by number (stats.closed_reactions). */
+export async function fetchAllReactions(gql: GraphQL, repo: string, state: "OPEN" | "CLOSED"): Promise<Map<number, unknown>> {
+  const [owner, name] = split(repo);
+  const out = new Map<number, unknown>();
+  const seen = new Set<string>();
+  let after: string | null = null;
+  for (;;) {
+    const data = (await gql(ALL_REACTIONS, { owner, name, states: [state], after })) as {
+      repository: { issues: { pageInfo: PageInfo; nodes: { number: number; reactions?: unknown }[] } } | null;
+    };
+    const got = data?.repository?.issues;
+    if (!got) throw new ForgeError(`unexpected answer from the forge for ${repo}'s reactions`);
+    for (const i of got.nodes) out.set(Number(i.number), i.reactions);
+    if (!got.pageInfo.hasNextPage) return out;
+    const cursor = got.pageInfo.endCursor;
+    if (!cursor || seen.has(cursor)) throw new ForgeError("missing next reaction cursor");
+    seen.add(cursor);
+    after = cursor;
+  }
+}
 
 export type GraphQL = (query: string, variables: Record<string, unknown>) => Promise<unknown>;
 

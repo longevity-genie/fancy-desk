@@ -9,16 +9,18 @@
 import {
   ago,
   bucket,
+  lineEvents,
   loadDesk,
   loadOrder,
   NotADesk,
+  parseWhen,
   pyStr,
   termAt,
   wallClock,
   type Desk,
   type Question,
 } from "./deskfile";
-import type { DeskSource } from "./export";
+import { relayed, type DeskSource } from "./export";
 import { epicKind, EPIC_KINDS, ForgeError, questionNodes, secretaryOf, toQuestion, withParents, type IssueNode } from "./forge";
 import { FORMULAS, orderQuestions, score } from "./priority";
 import { DAY_MS, days, iso, isoDate, PyValueError, repr, strftime } from "./py";
@@ -161,6 +163,53 @@ function zone(desk: Desk, warn: (s: string) => void): string {
   }
 }
 
+/** Recover a carried Asked if finish stopped early; the forge fills a missing or bad Asked with createdAt (kit v0.1.413). */
+function filing(q: Question): [number | null, "asked" | "created" | null] {
+  if (q.asked !== null) return [q.asked, "asked"];
+  const raw = (q.raw ?? {}) as Record<string, unknown>;
+  const created = typeof raw["createdAt"] === "string" ? (raw["createdAt"] as string) : "";
+  let asked = q.fields["asked"] ?? "";
+  if (asked === created) {
+    // only the original body tells an explicit equal date from the forge's substitution
+    const fields: Record<string, string> = {};
+    for (const line of String(raw["body"] ?? "").split(/\r\n|\r|\n/)) for (const [k, v] of lineEvents(line)) fields[k] = v;
+    asked = fields["asked"] ?? "";
+  }
+  for (const [value, source] of [[asked, "asked"], [created, "created"]] as const) {
+    try {
+      return [parseWhen(value), source];
+    } catch (e) {
+      if (!(e instanceof PyValueError) && !(e instanceof RangeError)) throw e;
+    }
+  }
+  return [null, null];
+}
+
+const filedAt = (q: Question): number | null => filing(q)[0];
+
+function age(q: Question, now: number): string {
+  const [filed, source] = filing(q);
+  if (filed === null) return "age unknown";
+  const span = ago(now - filed);
+  return source === "created" ? `${span} since creation` : span;
+}
+
+/** The owner's reaction names; a malformed entry or a partial list is unknown (stats.owner_reactions). */
+function ownerReactions(connection: unknown, owner: string): string[] | "unknown" {
+  const c = connection as { nodes?: unknown; totalCount?: unknown } | null;
+  const nodes = c && typeof c === "object" ? c.nodes : undefined;
+  if (!Array.isArray(nodes) || c!.totalCount !== nodes.length) return "unknown";
+  const mine: string[] = [];
+  for (const node of nodes) {
+    if (node && typeof node === "object" && "user" in node && node.user === null) continue;
+    const login = node?.user?.login;
+    const content = node?.content;
+    if (typeof login !== "string" || typeof content !== "string" || !login || !content) return "unknown";
+    if (login.toLowerCase() === owner.toLowerCase()) mine.push(content);
+  }
+  return mine;
+}
+
 function figures(desk: Desk, openQs: Question[], closedQs: Question[], epics: IssueNode[], orderText: string | null,
   reposText: string | null, now: number, tz: string): Record<string, unknown> {
   const local = (t: number) => wallClock(t, tz);
@@ -175,7 +224,7 @@ function figures(desk: Desk, openQs: Question[], closedQs: Question[], epics: Is
   const kinds = counter(openQs.map((q) => kind(q, desk.owner)));
   f["kinds"] = kinds;
   const since = (q: Question): number | null => {
-    const ts = [q.changed, q.asked, ...q.remarks.map(([t]) => t)].filter((t): t is number => Boolean(t));
+    const ts = [q.changed, filedAt(q), ...q.remarks.map(([t]) => t)].filter((t): t is number => Boolean(t));
     return ts.length ? Math.max(...ts) : null;
   };
   const stuck: [number | string, string, number][] = [];
@@ -203,13 +252,13 @@ function figures(desk: Desk, openQs: Question[], closedQs: Question[], epics: Is
   f["unordered"] = why && waiting.length ? why : "";
   f["next"] = nxt.map(([s, q]) => [
     s ? `P${s[0]}` : "P?",
-    q.asked !== null ? ago(now - q.asked) : "age unknown",
+    age(q, now),
     `${q.repo}/${q.seat}`,
     `https://github.com/${desk.issues}/issues/${q.handle.replace(/^#+/, "")}`,
   ]);
 
   const today = local(now).day;
-  const filed = counter(every.filter((q) => q.asked !== null).map((q) => String(local(q.asked!).day)));
+  const filed = counter(every.map(filedAt).filter((t): t is number => t !== null).map((t) => String(local(t).day)));
   const shut = counter(closedQs.map(closedAt).filter((t): t is number => Boolean(t)).map((t) => String(local(t).day)));
   f["days"] = Array.from({ length: 7 }, (_, i) => today - (6 - i)).map((d) => [isoDate(d), filed[d] ?? 0, shut[d] ?? 0]);
 
@@ -222,7 +271,16 @@ function figures(desk: Desk, openQs: Question[], closedQs: Question[], epics: Is
   f["hours"] = Array.from({ length: 24 / width }, (_, b) => [`${p2(b * width)}-${p2((b + 1) * width)}`, hours[b] ?? 0]);
 
   // the mover's own reading, deskfile.term_at: a Term of 0 days counts (kit #1206, from v0.1.370)
-  const ends = (q: Question): number | null => (q.asked === null ? null : termAt(q, desk.timers));
+  // as in deskfile.final, only a complete question can default; its term starts at visibility (kit v0.1.413)
+  const ends = (q: Question): number | null => {
+    if (q.problem) return null;
+    try {
+      return termAt(q, desk.timers);
+    } catch (e) {
+      if (e instanceof PyValueError || e instanceof RangeError) return null; // no readable creation or release time
+      throw e;
+    }
+  };
   const live = openQs.filter((q) => ["waiting", "with its asker"].includes(kind(q, desk.owner)));
   const soon = live
     .map((q) => [ends(q), q.handle] as const)
@@ -251,12 +309,14 @@ function figures(desk: Desk, openQs: Question[], closedQs: Question[], epics: Is
   }
   f["fatigue"] = marks.length ? [thirds, counted.length, sittings.length - counted.length] : null;
 
-  const old = every.filter((q) => q.asked !== null && now - q.asked > DAY_MS && !q.withdrawn());
+  const old = every
+    .map((q) => [q, filedAt(q)] as const)
+    .filter((x): x is readonly [Question, number] => x[1] !== null && now - x[1] > DAY_MS && !x[0].withdrawn());
   f["within"] = null;
   if (old.length >= MIN_DAY_OLD) {
-    const fast = old.filter((q) => {
+    const fast = old.filter(([q, t]) => {
       const a = firstAnswer(q);
-      return a !== null && a - q.asked! <= DAY_MS;
+      return a !== null && a - t <= DAY_MS;
     }).length;
     f["within"] = [fast, old.length];
   }
@@ -268,6 +328,7 @@ function row(q: Question, desk: Desk, open: boolean): Record<string, unknown> {
   const raw = (q.raw ?? {}) as Record<string, unknown>;
   const reason = open ? null : howClosed(q, desk.owner);
   const label = closeLabel(q);
+  const [filed, source] = filing(q);
   return {
     number: n,
     url: (raw["url"] as string) || `https://github.com/${desk.issues}/issues/${n}`,
@@ -278,8 +339,9 @@ function row(q: Question, desk: Desk, open: boolean): Record<string, unknown> {
     tag: q.fields["tag"] ?? "",
     state: open ? "open" : "closed",
     bucket: open ? bucket(q, desk.owner) : null,
-    created: raw["createdAt"] ?? null,
-    filed: iso(q.asked),
+    created: raw["createdAt"] || null,
+    filed: iso(filed),
+    filed_source: source,
     closed_at: iso(closedAt(q)),
     close_reason: reason,
     close_kind: closeKind(reason),
@@ -347,6 +409,25 @@ export async function buildStats(src: DeskSource, now: number): Promise<StatsRes
   }
   const tz = zone(desk, warn);
   const f = figures(desk, openQs, closedQs, epics, orderText, reposText, now, tz);
-  const rows = [...openQs.map((q) => row(q, desk, true)), ...closedQs.map((q) => row(q, desk, false))];
+  // D202: reactions bypass the kept copy; the export's thumbs-up read omits the other kinds (kit v0.1.413)
+  let reactions = new Map<number, unknown>();
+  if (closedQs.length) {
+    try {
+      if (!src.allReactions) throw new ForgeError("this source does not read them");
+      reactions = await src.allReactions(desk.issues, "CLOSED");
+    } catch (e) {
+      if (!(e instanceof ForgeError)) throw e;
+      warn(`unread reactions unknown (${e.message})`);
+    }
+  }
+  const rows = [
+    ...openQs.map((q) => row(q, desk, true)),
+    ...closedQs.map((q) => {
+      const item = row(q, desk, false);
+      item["reactions"] = reactions.has(item["number"] as number) ? ownerReactions(reactions.get(item["number"] as number), desk.owner) : "unknown";
+      item["context_count"] = (q.raw as Record<string, unknown> | null)?.["comments"] ? relayed([q]).length : "unknown";
+      return item;
+    }),
+  ];
   return { doc: { schema: 1, generated: iso(now), figures: f, rows, desk: deskId }, status: 0, warnings };
 }
