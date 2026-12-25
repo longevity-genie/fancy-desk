@@ -3,6 +3,8 @@
 Newest first.
 
 ## Unreleased
+- The kit's pin moves to v0.8.7. The kit's desk reading did not change since v0.1.413, so the port stays as it is:
+  the expectations regenerated from v0.8.7 are the same.
 - The kit's pin moves to v0.1.413, and the port follows it. The stats keep each question's filing time when its
   text is incomplete. They read the Asked line where one is written, else the issue's creation, and `filed_source`
   says which. Next up marks an age read from the creation as "since creation". This week's defaults leave out
