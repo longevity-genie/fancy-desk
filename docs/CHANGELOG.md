@@ -3,6 +3,10 @@
 Newest first.
 
 ## Unreleased
+- The kit's pin moves to v0.8.17, and the port follows it. The desk now refuses a forge answer it cannot trust instead
+  of reading it. A page with no page status, a blank cursor or a cursor given twice stops the read with an error, where
+  the old code could loop forever. The same holds for an issue's own labels, comments and label events, and for an
+  answer that carries no data. The new tests in `src/lib/kit/forge.test.ts` hang on the old code.
 - The kit's pin moves to v0.8.7, then v0.8.8, v0.8.9, v0.8.11, v0.8.12, v0.8.14 (the kit's emergency rollback), v0.8.15 and v0.8.16. The kit's desk reading did not change since v0.1.413, so the port stays as it is:
   the expectations regenerated from v0.8.7 are the same.
 - The kit's pin moves to v0.1.413, and the port follows it. The stats keep each question's filing time when its

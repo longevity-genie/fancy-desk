@@ -508,13 +508,23 @@ export async function fetchAllReactions(gql: GraphQL, repo: string, state: "OPEN
     };
     const got = data?.repository?.issues;
     if (!got) throw new ForgeError(`unexpected answer from the forge for ${repo}'s reactions`);
+    if (!Array.isArray(got.nodes)) throw new ForgeError(`unexpected answer from the forge for ${repo}'s reactions`);
     for (const i of got.nodes) out.set(Number(i.number), i.reactions);
-    if (!got.pageInfo.hasNextPage) return out;
-    const cursor = got.pageInfo.endCursor;
-    if (!cursor || seen.has(cursor)) throw new ForgeError("missing next reaction cursor");
-    seen.add(cursor);
-    after = cursor;
+    after = nextCursor(got.pageInfo, seen, `${repo}'s reactions`);
+    if (after === null) return out;
   }
+}
+
+/** A connection page's cursor to read on from, null at its end (issues.next_cursor). ForgeError where its page status
+ * is no boolean, or its cursor is no text, blank or one this connection gave before: no page read twice, no loop. */
+export function nextCursor(info: unknown, seen: Set<string>, what: string): string | null {
+  const i = info as { hasNextPage?: unknown; endCursor?: unknown } | null;
+  if (!i || typeof i !== "object" || typeof i.hasNextPage !== "boolean") throw new ForgeError(`${what}: a page with no page status`);
+  if (!i.hasNextPage) return null;
+  const cursor = i.endCursor;
+  if (typeof cursor !== "string" || !cursor.trim() || seen.has(cursor)) throw new ForgeError(`${what}: a next page with no new cursor`);
+  seen.add(cursor);
+  return cursor;
 }
 
 export type GraphQL = (query: string, variables: Record<string, unknown>) => Promise<unknown>;
@@ -536,6 +546,9 @@ export function githubGraphQL(token: string): GraphQL {
     if (!res.ok || !out || out.errors?.length) {
       throw new ForgeError(`the forge said ${res.status}: ${out?.errors?.map((e) => e.message).join("; ") ?? res.statusText}`);
     }
+    if (!out.data || typeof out.data !== "object" || Array.isArray(out.data)) {
+      throw new ForgeError("unexpected answer from the forge: errors or no data");
+    }
     return out.data;
   };
 }
@@ -550,45 +563,51 @@ function split(repo: string): [string, string] {
 export async function fetchIssues(gql: GraphQL, repo: string, state: "OPEN" | "CLOSED"): Promise<IssueNode[]> {
   const [owner, name] = split(repo);
   const out: IssueNode[] = [];
+  const seen = new Set<string>();
   let after: string | null = null;
   for (;;) {
     const data = (await gql(QUERY, { owner, name, states: [state], after })) as {
       repository: { issues: { pageInfo: PageInfo; nodes: IssueNode[] } } | null;
     };
     const got = data?.repository?.issues;
-    if (!got) throw new ForgeError(`unexpected answer from the forge for ${repo}`);
+    if (!got || !Array.isArray(got.nodes)) throw new ForgeError(`unexpected answer from the forge for ${repo}`);
     for (const issue of got.nodes) {
       issue.state ??= state;
       for (const field of ["labels", "comments", "timelineItems"] as const) await rest(gql, issue, field);
     }
     out.push(...got.nodes);
-    if (!got.pageInfo.hasNextPage) return cut(out);
-    after = got.pageInfo.endCursor;
+    after = nextCursor(got.pageInfo, seen, `${repo}'s issues`);
+    if (after === null) return cut(out);
   }
 }
 
 async function rest(gql: GraphQL, issue: IssueNode, field: "labels" | "comments" | "timelineItems"): Promise<void> {
-  const conn = issue[field] as { pageInfo?: PageInfo; nodes: unknown[] };
-  let info = conn.pageInfo;
-  while (info?.hasNextPage) {
-    if (!issue.id || !info.endCursor) {
-      throw new ForgeError(`issue #${issue.number}: more ${field} than one page, and no cursor to read on`);
-    }
-    const data = (await gql(MORE_QUERY[field], { id: issue.id, after: info.endCursor })) as {
+  const what = `issue #${issue.number}: its ${field}`;
+  const conn = (issue[field] ?? {}) as { pageInfo?: PageInfo; nodes: unknown[] };
+  if (typeof conn !== "object" || Array.isArray(conn) || (("nodes" in conn || "pageInfo" in conn) && !Array.isArray(conn.nodes))) {
+    throw new ForgeError(`${what}: no list of nodes`);
+  }
+  let info: unknown = conn.pageInfo;
+  const seen = new Set<string>();
+  let cursor: string | null;
+  while (info !== undefined && info !== null && (cursor = nextCursor(info, seen, what)) !== null) {
+    if (!issue.id) throw new ForgeError(`${what}: more than one page, and no issue id to read on`);
+    const data = (await gql(MORE_QUERY[field], { id: issue.id, after: cursor })) as {
       node: Record<string, { pageInfo: PageInfo; nodes: unknown[] }>;
     };
     const more = data?.node?.[field];
-    if (!more) throw new ForgeError(`issue #${issue.number}: unexpected answer reading its ${field}`);
+    if (!more || !Array.isArray(more.nodes)) throw new ForgeError(`${what}: unexpected answer: missing nodes`);
     conn.nodes.push(...more.nodes);
     info = more.pageInfo;
   }
-  conn.pageInfo = { hasNextPage: false, endCursor: null };
+  if (Object.keys(conn).length) conn.pageInfo = { hasNextPage: false, endCursor: null };
 }
 
 /** Each issue's thumbs-up in STATE, by number (issues.reactions). */
 export async function fetchReactions(gql: GraphQL, repo: string, state: "OPEN" | "CLOSED"): Promise<Map<number, ReactionNode[]>> {
   const [owner, name] = split(repo);
   const out = new Map<number, ReactionNode[]>();
+  const seen = new Set<string>();
   let after: string | null = null;
   for (;;) {
     const data = (await gql(REACTIONS, { owner, name, states: [state], after })) as {
@@ -597,7 +616,7 @@ export async function fetchReactions(gql: GraphQL, repo: string, state: "OPEN" |
     const got = data?.repository?.issues;
     if (!got) throw new ForgeError(`unexpected answer from the forge for ${repo}'s reactions`);
     for (const i of got.nodes) out.set(Number(i.number), [...(i.reactions?.nodes ?? [])]);
-    if (!got.pageInfo.hasNextPage) return out;
-    after = got.pageInfo.endCursor;
+    after = nextCursor(got.pageInfo, seen, `${repo}'s reactions`);
+    if (after === null) return out;
   }
 }
