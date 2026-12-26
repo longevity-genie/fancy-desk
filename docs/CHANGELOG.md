@@ -3,7 +3,7 @@
 Newest first.
 
 ## Unreleased
-- The kit's pin moves to v0.8.18, then v0.8.19. The kit's desk reading did not change, so the port stays as it is.
+- The kit's pin moves to v0.8.18, then v0.8.19 and v0.8.20. The kit's desk reading did not change, so the port stays as it is.
 - The kit's pin moves to v0.8.17, and the port follows it. The desk now refuses a forge answer it cannot trust instead
   of reading it. A page with no page status, a blank cursor or a cursor given twice stops the read with an error, where
   the old code could loop forever. The same holds for an issue's own labels, comments and label events, and for an
