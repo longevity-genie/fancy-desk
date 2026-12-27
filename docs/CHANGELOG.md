@@ -3,6 +3,9 @@
 Newest first.
 
 ## Unreleased
+- The kit's pin moves to v0.8.24, and the port follows it. A GitHub error no longer copies the answer's text into the
+  message, since that text may hold what was read. A follow-on page of an issue's comments, labels or label events
+  that has no paging information now stops the read, where it was taken as the last page.
 - The kit's pin moves to v0.8.18, then v0.8.19, v0.8.20, v0.8.21, v0.8.22 and v0.8.23. The kit's desk reading did not change, so the port stays as it is.
 - The kit's pin moves to v0.8.17, and the port follows it. The desk now refuses a forge answer it cannot trust instead
   of reading it. A page with no page status, a blank cursor or a cursor given twice stops the read with an error, where

@@ -43,6 +43,11 @@ describe("an issue's own connections", () => {
     const gql: GraphQL = async (_q, v) => (v.id ? { node: { comments: { nodes: [], pageInfo: { hasNextPage: true, endCursor: "k" } } } } : page([i], { hasNextPage: false, endCursor: null }));
     await expect(fetchIssues(gql, "o/r", "OPEN")).rejects.toThrow(ForgeError);
   });
+  test("a continuation page with no page status is refused, not read as the end", async () => {
+    const i = { ...issue(1), comments: { nodes: [], pageInfo: { hasNextPage: true, endCursor: "k" } } };
+    const gql: GraphQL = async (_q, v) => (v.id ? { node: { comments: { nodes: [], pageInfo: null } } } : page([i], { hasNextPage: false, endCursor: null }));
+    await expect(fetchIssues(gql, "o/r", "OPEN")).rejects.toThrow(ForgeError);
+  });
   test("comments that are no list are refused", async () => {
     const i = { ...issue(1), comments: { nodes: "x", pageInfo: { hasNextPage: false, endCursor: null } } };
     await expect(fetchIssues(pages({ "": page([i], { hasNextPage: false, endCursor: null }) }), "o/r", "OPEN")).rejects.toThrow(ForgeError);

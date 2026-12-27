@@ -544,7 +544,8 @@ export function githubGraphQL(token: string): GraphQL {
     }
     const out = (await res.json().catch(() => null)) as { data?: unknown; errors?: { message: string }[] } | null;
     if (!res.ok || !out || out.errors?.length) {
-      throw new ForgeError(`the forge said ${res.status}: ${out?.errors?.map((e) => e.message).join("; ") ?? res.statusText}`);
+      // never the answer's text, which may carry what was read (issues.gh and issues.data, L648)
+      throw new ForgeError(`the forge said ${res.status}: ${out?.errors?.length ? "it carries errors" : res.statusText || "no diagnostic"}`);
     }
     if (!out.data || typeof out.data !== "object" || Array.isArray(out.data)) {
       throw new ForgeError("unexpected answer from the forge: errors or no data");
@@ -597,6 +598,8 @@ async function rest(gql: GraphQL, issue: IssueNode, field: "labels" | "comments"
     };
     const more = data?.node?.[field];
     if (!more || !Array.isArray(more.nodes)) throw new ForgeError(`${what}: unexpected answer: missing nodes`);
+    // a continuation with no page status is unknown, never the end (issues.rest, L648)
+    if (!more.pageInfo || typeof more.pageInfo !== "object") throw new ForgeError(`${what}: unexpected answer: a continuation with no page status`);
     conn.nodes.push(...more.nodes);
     info = more.pageInfo;
   }
