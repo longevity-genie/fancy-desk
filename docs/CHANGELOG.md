@@ -3,6 +3,7 @@
 Newest first.
 
 ## Unreleased
+- The kit's pin moves to v0.8.25. The kit's desk reading did not change, so the port stays as it is.
 - The kit's pin moves to v0.8.24, and the port follows it. A GitHub error no longer copies the answer's text into the
   message, since that text may hold what was read. A follow-on page of an issue's comments, labels or label events
   that has no paging information now stops the read, where it was taken as the last page.
