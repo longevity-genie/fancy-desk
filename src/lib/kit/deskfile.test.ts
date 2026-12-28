@@ -1,0 +1,32 @@
+import { describe, expect, test } from "bun:test";
+import { Question, finish } from "./deskfile";
+
+// deskfile.finish (kit v0.8.26, #2105): the term is read whatever stopped a field before it.
+function q(fields: Record<string, string>): Question {
+  const x = new Question("q.md");
+  x.fields = fields;
+  finish(x);
+  return x;
+}
+const whole = { severity: "S3", blocks: "nothing", deadline: "none", asked: "2026-11-18" };
+
+describe("finish reads the term", () => {
+  test("of a whole question", () => {
+    const x = q({ ...whole, term: "3 days" });
+    expect([x.problem, x.termDays]).toEqual(["", 3]);
+  });
+  test("of an unfinished question, keeping the first problem", () => {
+    const { deadline: _, ...noDeadline } = whole;
+    const x = q({ ...noDeadline, term: "3 days" });
+    expect([x.problem, x.termDays]).toEqual(["deadline missing", 3]);
+  });
+  test("a malformed term is the problem only when nothing came before it", () => {
+    expect(q({ ...whole, term: "soon" }).problem).toBe("term 'soon'");
+    const { asked: _, ...noAsked } = whole;
+    const x = q({ ...noAsked, term: "soon" });
+    expect([x.problem, x.termDays]).toEqual(["asked missing", null]);
+  });
+  test("no term leaves the desk's default", () => {
+    expect(q(whole).termDays).toBeNull();
+  });
+});

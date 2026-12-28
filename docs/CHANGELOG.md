@@ -3,6 +3,9 @@
 Newest first.
 
 ## Unreleased
+- The kit's pin moves to v0.8.26, and the port follows it. An unfinished question still has its term read, so
+  whatever reads the term meets the days written. A malformed term is the question's problem only when no other
+  field stopped it first. The new tests in `src/lib/kit/deskfile.test.ts` fail on the old code.
 - The kit's pin moves to v0.8.25. The kit's desk reading did not change, so the port stays as it is.
 - The kit's pin moves to v0.8.24, and the port follows it. A GitHub error no longer copies the answer's text into the
   message, since that text may hold what was read. A follow-on page of an issue's comments, labels or label events

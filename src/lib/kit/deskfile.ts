@@ -773,14 +773,15 @@ export function finish(q: Question): void {
     q.deadline = readDeadline(dl);
     if (!("asked" in q.fields)) throw new PyValueError("asked missing");
     q.asked = parseWhen(q.fields["asked"]!);
-    if ("term" in q.fields) {
-      const tm = /^(\d+)\s*days?$/.exec(q.fields["term"]!);
-      if (!tm) throw new PyValueError(`term ${repr(q.fields["term"]!)}`);
-      q.termDays = Number(tm[1]);
-    }
   } catch (e) {
     if (!(e instanceof PyValueError)) throw e;
     q.problem = e.message;
+  }
+  // read whatever stopped a field before it: a reader of termDays meets the days (deskfile.finish, kit #2105)
+  if ("term" in q.fields) {
+    const tm = /^(\d+)\s*days?$/.exec(q.fields["term"]!);
+    if (tm) q.termDays = Number(tm[1]);
+    else if (!q.problem) q.problem = `term ${repr(q.fields["term"]!)}`;
   }
 }
 
