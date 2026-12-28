@@ -3,6 +3,9 @@
 Newest first.
 
 ## Unreleased
+- The kit's pin moves to v0.8.27, and the port follows it. A read of one state's issues now stops when GitHub returns
+  an issue in another state, so a closed question can never be shown as open. The thumbs-up read asks each issue's
+  state for the same check. The new tests in `src/lib/kit/forge.test.ts` fail on the old code.
 - The kit's pin moves to v0.8.26, and the port follows it. An unfinished question still has its term read, so
   whatever reads the term meets the days written. A malformed term is the question's problem only when no other
   field stopped it first. The new tests in `src/lib/kit/deskfile.test.ts` fail on the old code.

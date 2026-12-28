@@ -25,6 +25,19 @@ describe("paging to the end", () => {
 });
 
 
+describe("a listing holds only the state asked for", () => {
+  for (const [kind, fetcher] of [["issues", fetchIssues], ["reactions", fetchReactions]] as const) {
+    test(`${kind}: a closed issue in a read of the open ones is refused`, async () => {
+      const got = pages({ "": page([{ ...issue(1), state: "OPEN" }, { ...issue(2), state: "CLOSED" }], { hasNextPage: false, endCursor: null }) });
+      await expect((fetcher as typeof fetchIssues)(got, "o/r", "OPEN")).rejects.toThrow(/came back CLOSED/);
+    });
+    test(`${kind}: issues in the state asked, or naming none, are read`, async () => {
+      const got = pages({ "": page([{ ...issue(1), state: "open" }, issue(2)], { hasNextPage: false, endCursor: null }) });
+      await (fetcher as typeof fetchIssues)(got, "o/r", "OPEN");
+    });
+  }
+});
+
 describe("nextCursor", () => {
   test("the end, a new cursor, and each malformed status", () => {
     const seen = new Set<string>();

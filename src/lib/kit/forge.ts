@@ -481,7 +481,7 @@ query($owner: String!, $name: String!, $states: [IssueState!], $after: String) {
   repository(owner: $owner, name: $name) {
     issues(first: ${PAGE}, after: $after, states: $states, orderBy: {field: CREATED_AT, direction: ASC}) {
       pageInfo { hasNextPage endCursor }
-      nodes { number reactions(first: 50, content: THUMBS_UP) { nodes { content createdAt user { login } } } }
+      nodes { number state reactions(first: 50, content: THUMBS_UP) { nodes { content createdAt user { login } } } }
     }
   }
 }`;
@@ -525,6 +525,19 @@ export function nextCursor(info: unknown, seen: Set<string>, what: string): stri
   if (typeof cursor !== "string" || !cursor.trim() || seen.has(cursor)) throw new ForgeError(`${what}: a next page with no new cursor`);
   seen.add(cursor);
   return cursor;
+}
+
+/** Refuse a listing holding an issue in a state not asked for (issues.asked_only, kit #2114): a forge that filters
+ * nothing would serve closed questions as open. The issue's own state is the check; one naming none is the caller's. */
+export function askedOnly(nodes: unknown[], states: string[], what: string): void {
+  const want = new Set(states.map((s) => String(s).toUpperCase()));
+  for (const i of nodes) {
+    const n = i && typeof i === "object" ? (i as { state?: unknown; number?: unknown }) : null;
+    const state = String(n?.state ?? "").toUpperCase();
+    if (state && !want.has(state)) {
+      throw new ForgeError(`${what}: asked for ${[...want].sort().join(", ")}, and #${n?.number} came back ${state}: nothing of this read is used`);
+    }
+  }
 }
 
 export type GraphQL = (query: string, variables: Record<string, unknown>) => Promise<unknown>;
@@ -572,6 +585,7 @@ export async function fetchIssues(gql: GraphQL, repo: string, state: "OPEN" | "C
     };
     const got = data?.repository?.issues;
     if (!got || !Array.isArray(got.nodes)) throw new ForgeError(`unexpected answer from the forge for ${repo}`);
+    askedOnly(got.nodes, [state], `${repo}'s issues`);
     for (const issue of got.nodes) {
       issue.state ??= state;
       for (const field of ["labels", "comments", "timelineItems"] as const) await rest(gql, issue, field);
@@ -614,10 +628,11 @@ export async function fetchReactions(gql: GraphQL, repo: string, state: "OPEN" |
   let after: string | null = null;
   for (;;) {
     const data = (await gql(REACTIONS, { owner, name, states: [state], after })) as {
-      repository: { issues: { pageInfo: PageInfo; nodes: { number: number; reactions?: { nodes: ReactionNode[] } }[] } } | null;
+      repository: { issues: { pageInfo: PageInfo; nodes: { number: number; state?: string; reactions?: { nodes: ReactionNode[] } }[] } } | null;
     };
     const got = data?.repository?.issues;
-    if (!got) throw new ForgeError(`unexpected answer from the forge for ${repo}'s reactions`);
+    if (!got || !Array.isArray(got.nodes)) throw new ForgeError(`unexpected answer from the forge for ${repo}'s reactions`);
+    askedOnly(got.nodes, [state], `${repo}'s reactions`);
     for (const i of got.nodes) out.set(Number(i.number), [...(i.reactions?.nodes ?? [])]);
     after = nextCursor(got.pageInfo, seen, `${repo}'s reactions`);
     if (after === null) return out;
