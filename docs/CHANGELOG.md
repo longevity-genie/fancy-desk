@@ -3,6 +3,7 @@
 Newest first.
 
 ## Unreleased
+- The kit's pin moves to v0.8.28. The kit's desk reading did not change, so the port stays as it is.
 - The kit's pin moves to v0.8.27, and the port follows it. A read of one state's issues now stops when GitHub returns
   an issue in another state, so a closed question can never be shown as open. The thumbs-up read asks each issue's
   state for the same check. The new tests in `src/lib/kit/forge.test.ts` fail on the old code.
