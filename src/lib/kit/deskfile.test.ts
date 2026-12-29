@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { Question, finish } from "./deskfile";
+import { Question, finish, parseWhen } from "./deskfile";
+import { PyValueError } from "./py";
 
 // deskfile.finish (kit v0.8.26, #2105): the term is read whatever stopped a field before it.
 function q(fields: Record<string, string>): Question {
@@ -28,5 +29,14 @@ describe("finish reads the term", () => {
   });
   test("no term leaves the desk's default", () => {
     expect(q(whole).termDays).toBeNull();
+  });
+});
+
+describe("parseWhen's refusal", () => {
+  test("keeps the quoted input in the message and out of its display (deskfile._invalid)", () => {
+    let e: unknown;
+    try { parseWhen("2026-11-18T10:00:00"); } catch (x) { e = x; }
+    expect(e).toBeInstanceOf(PyValueError);
+    expect([(e as PyValueError).message, (e as PyValueError).display]).toEqual(["time '2026-11-18T10:00:00' has no zone", "time has no zone"]);
   });
 });

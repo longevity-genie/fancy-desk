@@ -373,7 +373,7 @@ export function parseWhen(s: string): number {
   s = s.trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return datetimeFromIso(s).t;
   const { t, zoned } = datetimeFromIso(s.replaceAll("Z", "+00:00"));
-  if (!zoned) throw new PyValueError(`time ${repr(s)} has no zone`);
+  if (!zoned) throw new PyValueError(`time ${repr(s)} has no zone`, "time has no zone");
   return t;
 }
 

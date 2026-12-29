@@ -129,7 +129,14 @@ export function days(spanMs: number): number {
   return Math.floor(spanMs / DAY_MS);
 }
 
-export class PyValueError extends Error {}
+export class PyValueError extends Error {
+  /** the reason without the quoted input, for a reader outside the kit (deskfile._invalid) */
+  display?: string;
+  constructor(message: string, display?: string) {
+    super(message);
+    if (display !== undefined) this.display = display;
+  }
+}
 
 /** date.fromisoformat: YYYY-MM-DD or YYYYMMDD. */
 export function dateFromIso(s: string): number {
