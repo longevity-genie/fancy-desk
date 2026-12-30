@@ -3,7 +3,7 @@
 Newest first.
 
 ## Unreleased
-- The kit's pin moves to v0.8.39. The kit's desk reading did not change, so the port stays as it is.
+- The kit's pin moves to v0.8.39, then v0.8.40. The kit's desk reading did not change, so the port stays as it is.
 - The kit's pin moves to v0.8.38, and the port follows v0.8.37. The desk's open and closed issues are read as one
   view: an issue that moved between the two reads counts once, in its later state, and one whose readings cannot be
   ordered is left out as unknown. The inbox now lists the open questions' entries first, as the kit does.
