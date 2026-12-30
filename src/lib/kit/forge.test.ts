@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { fetchIssues, fetchReactions, fetchAllReactions, nextCursor, ForgeError, type GraphQL } from "./forge";
+import { fetchIssues, fetchReactions, fetchAllReactions, nextCursor, ForgeError, withParents, type GraphQL, type IssueNode } from "./forge";
 
 // A fake forge answering each page by the cursor asked (issues.next_cursor, kit v0.8.17).
 function pages(answers: Record<string, unknown>): GraphQL {
@@ -72,5 +72,25 @@ describe("ForgeError display (v0.8.32)", () => {
     expect(new ForgeError("gh api /repos/x: secret body", 404).display).toBe("forge request failed (HTTP 404)");
     expect(new ForgeError("gh: not logged in to github.com").display).toBe("gh is not logged in");
     expect(new ForgeError("/home/x/bin/gh exited 1").display).toBe("forge request failed");
+  });
+});
+
+describe("withParents keeps one reading per issue (v0.8.37)", () => {
+  const node = (number: number, state: string, updatedAt?: string, parent?: number) =>
+    ({ number, title: "", createdAt: "2026-12-01T00:00:00Z", state, labels: { nodes: [{ name: state }] },
+       comments: { nodes: [] }, ...(updatedAt ? { updatedAt } : {}), ...(parent ? { parent: { number: parent } } : {}) }) as unknown as IssueNode;
+  test("a move between the two reads stands under its later state, and its child sees that state", () => {
+    const got = withParents(
+      [node(1, "OPEN", "2026-12-02T00:00:00Z"), node(2, "OPEN", "2026-12-02T00:00:00Z", 1)],
+      [node(1, "CLOSED", "2026-12-03T00:00:00Z")],
+    );
+    expect(got.open.map((n) => n.number)).toEqual([2]);
+    expect(got.closed.map((n) => n.number)).toEqual([1]);
+    expect(got.open[0]!.parent?.state).toBe("CLOSED");
+  });
+  test("a pair with no time is unknown: dropped, its child keeps only the number", () => {
+    const got = withParents([node(1, "OPEN"), node(2, "OPEN", "2026-12-02T00:00:00Z", 1)], [node(1, "CLOSED")]);
+    expect([...got.open, ...got.closed].map((n) => n.number)).toEqual([2]);
+    expect(got.open[0]!.parent).toEqual({ number: 1 });
   });
 });

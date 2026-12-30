@@ -213,18 +213,46 @@ export function cut(nodes: IssueNode[]): IssueNode[] {
  * The issues of both states with each parent's labels and state filled in from the other issues read, as the kit's
  * kept copy serves them (forge.serve); the epics apart.
  */
+/** The newest reading of each issue across both states, a move between the two reads kept once (forge.copy_nodes,
+ *  kit v0.8.37); a pair whose times cannot be ordered is dropped as unknown, its children keeping only the parent's
+ *  number. Then each parent's labels and state filled from the reading kept. */
 export function withParents(open: IssueNode[], closed: IssueNode[]): { open: IssueNode[]; closed: IssueNode[] } {
+  const seen = new Map<number, IssueNode[]>();
+  for (const n of [...open, ...closed]) seen.set(n.number, [...(seen.get(n.number) ?? []), n]);
   const every = new Map<number, IssueNode>();
-  for (const n of [...open, ...closed]) every.set(n.number, n);
+  const unknown = new Set<number>();
+  for (const [k, ns] of seen) {
+    if (ns.length < 2) {
+      every.set(k, ns[0]!);
+      continue;
+    }
+    const times = ns.map((n) => {
+      try {
+        return n.updatedAt ? parseWhen(n.updatedAt) : NaN;
+      } catch {
+        return NaN;
+      }
+    });
+    if (times.some((t) => !Number.isFinite(t))) {
+      unknown.add(k);
+      continue;
+    }
+    let best = 0;
+    for (let i = 1; i < ns.length; i++) if (times[i]! > times[best]!) best = i;
+    every.set(k, ns[best]!);
+  }
   const fill = (n: IssueNode): IssueNode => {
     const p = n.parent;
-    if (p && !("labels" in p) && every.has(Number(p.number))) {
+    if (!p) return n;
+    if (unknown.has(Number(p.number))) return { ...n, parent: { number: p.number } };
+    if (!("labels" in p) && every.has(Number(p.number))) {
       const up = every.get(Number(p.number))!;
       return { ...n, parent: { ...p, state: up.state || p.state, labels: up.labels } };
     }
     return n;
   };
-  return { open: open.map(fill), closed: closed.map(fill) };
+  const kept = (n: IssueNode) => every.get(n.number) === n;
+  return { open: open.filter(kept).map(fill), closed: closed.filter(kept).map(fill) };
 }
 
 function short(text: string, width = 60): string {

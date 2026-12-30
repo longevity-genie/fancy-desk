@@ -314,25 +314,19 @@ interface Epic {
 }
 
 function epicList(
-  openEpics: IssueNode[],
-  closedEpics: IssueNode[],
+  epics: IssueNode[],
   questions: Question[],
   blockingQuestions: Set<number>,
   now: number,
 ): Epic[] {
-  // an issue can reopen between the closed and open reads: the later (open) read of its parent stands
-  const byHandle = new Map<string, Question>();
-  for (const q of questions) byHandle.set(q.handle, q);
   const under = new Map<number, Question[]>();
-  for (const q of byHandle.values()) {
+  for (const q of questions) {
     const n = epicOf((q.raw ?? {}) as unknown as IssueNode);
     if (n !== null) under.set(n, [...(under.get(n) ?? []), q]);
   }
   const since = now - EPICS_CLOSED_DAYS * DAY_MS;
-  const recent = closedEpics.filter((e) => e.closedAt && parseWhen(e.closedAt) >= since);
-  const byNumber = new Map<number, IssueNode>();
-  for (const e of [...recent, ...openEpics]) byNumber.set(e.number, e);
-  const out = [...byNumber.values()].map((e): Epic => {
+  const kept = epics.filter((e) => !(e.state === "CLOSED" && (!e.closedAt || parseWhen(e.closedAt) < since)));
+  const out = kept.map((e): Epic => {
     const n = Number(e.number);
     const all = sortedBy(under.get(n) ?? [], (q) => [num(q)]);
     const total = e.subIssuesSummary?.total ?? null;
@@ -435,8 +429,7 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
   let files: { name: string; text: string | null }[] | null;
   let filesWhy: string;
   let inbox: InboxEntry[];
-  const openEpics: IssueNode[] = [];
-  const closedEpics: IssueNode[] = [];
+  const allEpics: IssueNode[] = [];
   try {
     formula = pyStr(desk.person["priority"]?.["formula"] ?? "sets");
     if (!(FORMULAS as readonly string[]).includes(formula)) {
@@ -456,10 +449,11 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
         "the desk's [repo] id could not be read: cannot verify the sender of a secretary's Done or inbox receipt",
       );
     }
-    // the closed first, then the open, as the kit reads them: an inbox submission's latest read stands
+    // one view across both states, the open first, as the kit reads them (v0.8.37): each issue once, its latest reading
     const inboxNodes: IssueNode[] = [];
-    const closedIssues = questionNodes(filled.closed, closedEpics, inboxNodes);
-    const openIssues = questionNodes(filled.open, openEpics, inboxNodes);
+    const issues = questionNodes([...filled.open, ...filled.closed], allEpics, inboxNodes);
+    const openIssues = issues.filter((i) => i.state === "OPEN");
+    const closedIssues = issues.filter((i) => i.state === "CLOSED");
     const since = now - 14 * DAY_MS;
     const openQs = openIssues.map((i) => toQuestion(i, desk.owner, secretary));
     recent = closedIssues
@@ -640,7 +634,7 @@ export async function buildExport(src: DeskSource, now: number): Promise<ExportR
   const trialWhy = trial ? "" : [...new Set(Object.values(whys))].join(" ");
 
   const blockingQuestions = new Set(questions.filter((q) => q["category"] === "blocking").map((q) => q["number"] as number));
-  const epics = epicList(openEpics, closedEpics, [...closed, ...qs, ...held], blockingQuestions, now);
+  const epics = epicList(allEpics, [...closed, ...qs, ...held], blockingQuestions, now);
   let blockingCount: number | null = null;
   const live = epics.filter((e) => e.state === "open"); // a closed epic blocks nothing
   if (live.every((e) => e.blocking !== null)) {

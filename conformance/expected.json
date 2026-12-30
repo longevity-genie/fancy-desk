@@ -4182,20 +4182,6 @@
         "problem": "star is the owner's own; from unknown"
       },
       {
-        "file": "https://forge.invalid/o/desk/issues/58#issuecomment-904",
-        "source": "forge",
-        "url": "https://forge.invalid/o/desk/issues/58#issuecomment-904",
-        "kind": "context",
-        "issue": 58,
-        "from": "owner",
-        "to": null,
-        "showing": "",
-        "star": "",
-        "written": "",
-        "stuck": "",
-        "problem": "the question closed before the context request was relayed"
-      },
-      {
         "file": "https://forge.invalid/o/desk/issues/6#issuecomment-903",
         "source": "forge",
         "url": "https://forge.invalid/o/desk/issues/6#issuecomment-903",
@@ -4264,6 +4250,20 @@
         "written": "",
         "stuck": "",
         "problem": "star is the owner's own; from carol"
+      },
+      {
+        "file": "https://forge.invalid/o/desk/issues/58#issuecomment-904",
+        "source": "forge",
+        "url": "https://forge.invalid/o/desk/issues/58#issuecomment-904",
+        "kind": "context",
+        "issue": 58,
+        "from": "owner",
+        "to": null,
+        "showing": "",
+        "star": "",
+        "written": "",
+        "stuck": "",
+        "problem": "the question closed before the context request was relayed"
       }
     ],
     "inbox_unread": [
@@ -4310,20 +4310,6 @@
         "problem": "star is the owner's own; from unknown"
       },
       {
-        "file": "https://forge.invalid/o/desk/issues/58#issuecomment-904",
-        "source": "forge",
-        "url": "https://forge.invalid/o/desk/issues/58#issuecomment-904",
-        "kind": "context",
-        "issue": 58,
-        "from": "owner",
-        "to": null,
-        "showing": "",
-        "star": "",
-        "written": "",
-        "stuck": "",
-        "problem": "the question closed before the context request was relayed"
-      },
-      {
         "file": "https://forge.invalid/o/desk/issues/6#issuecomment-903",
         "source": "forge",
         "url": "https://forge.invalid/o/desk/issues/6#issuecomment-903",
@@ -4350,6 +4336,20 @@
         "written": "",
         "stuck": "",
         "problem": "star is the owner's own; from carol"
+      },
+      {
+        "file": "https://forge.invalid/o/desk/issues/58#issuecomment-904",
+        "source": "forge",
+        "url": "https://forge.invalid/o/desk/issues/58#issuecomment-904",
+        "kind": "context",
+        "issue": 58,
+        "from": "owner",
+        "to": null,
+        "showing": "",
+        "star": "",
+        "written": "",
+        "stuck": "",
+        "problem": "the question closed before the context request was relayed"
       }
     ],
     "counts": {
