@@ -3,7 +3,7 @@
 Newest first.
 
 ## Unreleased
-- The kit's pin moves to v0.8.33, then v0.8.34 and v0.8.35. The kit's desk reading did not change, so the port stays as it is.
+- The kit's pin moves to v0.8.33, then v0.8.34, v0.8.35 and v0.8.36. The kit's desk reading did not change, so the port stays as it is.
 - The kit's pin moves to v0.8.32, and the port follows it. A forge error and a missing desk now also carry a short
   reason that leaves out paths and the forge's raw reply, for a page that shows it.
 - The kit's pin moves to v0.8.31, and the port follows it. A time with no zone is still refused with the same
