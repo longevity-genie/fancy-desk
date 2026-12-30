@@ -131,7 +131,12 @@ const READS = [1, 2];
 /** The desk template the kit at the pinned version ships with (deskfile.TEMPLATE). */
 export const TEMPLATE = "2.44";
 
-export class NotADesk extends Error {}
+export class NotADesk extends Error {
+  /** Keeps local paths and parser output out of status lines. */
+  get display(): string {
+    return this.message.startsWith("no desk is configured") ? "no desk is configured" : "check the desk configuration in person.toml";
+  }
+}
 
 export interface Desk {
   owner: string;

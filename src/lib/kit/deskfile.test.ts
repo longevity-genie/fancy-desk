@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Question, finish, parseWhen } from "./deskfile";
+import { NotADesk, Question, finish, parseWhen } from "./deskfile";
 import { PyValueError } from "./py";
 
 // deskfile.finish (kit v0.8.26, #2105): the term is read whatever stopped a field before it.
@@ -38,5 +38,12 @@ describe("parseWhen's refusal", () => {
     try { parseWhen("2026-11-18T10:00:00"); } catch (x) { e = x; }
     expect(e).toBeInstanceOf(PyValueError);
     expect([(e as PyValueError).message, (e as PyValueError).display]).toEqual(["time '2026-11-18T10:00:00' has no zone", "time has no zone"]);
+  });
+});
+
+describe("NotADesk display (v0.8.32)", () => {
+  test("names only the kind of fault", () => {
+    expect(new NotADesk("no desk is configured in /home/x/person.toml").display).toBe("no desk is configured");
+    expect(new NotADesk("/home/x/person.toml: bad toml at line 3").display).toBe("check the desk configuration in person.toml");
   });
 });

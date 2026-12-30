@@ -66,7 +66,17 @@ export interface ReactionNode {
   user?: { login: string } | null;
 }
 
-export class ForgeError extends Error {}
+export class ForgeError extends Error {
+  status: number | null;
+  display: string; // keeps command arguments, paths and the forge's raw reply out of status lines
+  constructor(text: string, status: number | null = null) {
+    super(text);
+    this.status = status;
+    if (status !== null) this.display = `forge request failed (HTTP ${status})`;
+    else if (text.includes("gh: not logged in")) this.display = "gh is not logged in";
+    else this.display = "forge request failed";
+  }
+}
 
 const READS = [
   "reconciled",

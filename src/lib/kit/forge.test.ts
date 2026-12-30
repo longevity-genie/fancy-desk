@@ -66,3 +66,11 @@ describe("an issue's own connections", () => {
     await expect(fetchIssues(pages({ "": page([i], { hasNextPage: false, endCursor: null }) }), "o/r", "OPEN")).rejects.toThrow(ForgeError);
   });
 });
+
+describe("ForgeError display (v0.8.32)", () => {
+  test("keeps the raw reply out", () => {
+    expect(new ForgeError("gh api /repos/x: secret body", 404).display).toBe("forge request failed (HTTP 404)");
+    expect(new ForgeError("gh: not logged in to github.com").display).toBe("gh is not logged in");
+    expect(new ForgeError("/home/x/bin/gh exited 1").display).toBe("forge request failed");
+  });
+});
