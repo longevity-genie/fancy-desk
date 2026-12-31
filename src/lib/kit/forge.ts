@@ -481,12 +481,14 @@ const COMMENTS = 100;
 const COMMENT = "id url author { login } viewerDidAuthor body createdAt updatedAt";
 const EVENT = `__typename
             ... on LabeledEvent { createdAt label { name } }
-            ... on UnlabeledEvent { createdAt label { name } }`;
+            ... on UnlabeledEvent { createdAt label { name } }
+            ... on ClosedEvent { createdAt }
+            ... on ReopenedEvent { createdAt }`;
 const NODE = `id number title body url state createdAt updatedAt closedAt stateReason author { login }
-        parent { number state } subIssuesSummary { total }
+        parent { number state repository { nameWithOwner } } subIssuesSummary { total }
         labels(first: 40) { pageInfo { hasNextPage endCursor } nodes { name } }
         comments(first: ${COMMENTS}) { pageInfo { hasNextPage endCursor } nodes { ${COMMENT} } }
-        timelineItems(first: ${COMMENTS}, itemTypes: [LABELED_EVENT, UNLABELED_EVENT]) {
+        timelineItems(first: ${COMMENTS}, itemTypes: [LABELED_EVENT, UNLABELED_EVENT, CLOSED_EVENT, REOPENED_EVENT]) {
           pageInfo { hasNextPage endCursor } nodes { ${EVENT} }
         }`;
 const QUERY = `
@@ -512,7 +514,7 @@ query($id: ID!, $after: String) {
 const MORE_QUERY = {
   labels: MORE("labels", "", "name"),
   comments: MORE("comments", "", COMMENT),
-  timelineItems: MORE("timelineItems", ", itemTypes: [LABELED_EVENT, UNLABELED_EVENT]", EVENT),
+  timelineItems: MORE("timelineItems", ", itemTypes: [LABELED_EVENT, UNLABELED_EVENT, CLOSED_EVENT, REOPENED_EVENT]", EVENT),
 };
 const REACTIONS = `
 query($owner: String!, $name: String!, $states: [IssueState!], $after: String) {
