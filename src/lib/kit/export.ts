@@ -115,7 +115,7 @@ export interface Option {
   default?: string;
 }
 
-function numberedRuns(body: string): [boolean, Option[]][] {
+export function numberedRuns(body: string): [boolean, Option[]][] {
   body = stripDefault(body);
   const runs: [boolean, Option[]][] = [];
   let run: Option[] = [];
@@ -133,7 +133,10 @@ function numberedRuns(body: string): [boolean, Option[]][] {
       continue;
     }
     if (run.length && !line.trim()) continue;
-    if (run.length >= 2) runs.push([headed, run]);
+    if (run.length >= 2) {
+      runs.push([headed, run]);
+      lastText = ""; // a restart at 1 does not inherit the preceding list's heading (kit v0.8.43)
+    }
     run = m && Number(m[1]) === 1 ? [{ n: 1, text: m[2]!.trim() }] : [];
     if (run.length) headed = OPTIONS_HEAD.test(lastText);
     if (line.trim()) lastText = line;
