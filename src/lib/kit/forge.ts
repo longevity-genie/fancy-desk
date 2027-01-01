@@ -476,7 +476,7 @@ export function toQuestion(issue: IssueNode, owner: string, secretary: string | 
 
 // --- reading the forge from the browser: the kit's own queries -----------------------------------------------------
 
-const PAGE = 50;
+const PAGE = 25; // issues per page of a whole read: at 50 the forge cut nested lists on a large desk without a word (kit v0.8.45)
 const COMMENTS = 100;
 const COMMENT = "id url author { login } viewerDidAuthor body createdAt updatedAt";
 const EVENT = `__typename

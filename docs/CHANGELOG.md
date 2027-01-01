@@ -3,6 +3,8 @@
 Newest first.
 
 ## Unreleased
+- The kit's pin moves to v0.8.48, and the port follows v0.8.45: a whole read of the desk asks 25 issues a page, not
+  50, since the forge cut nested lists without a word at 50 on a large desk.
 - The kit's pin moves to v0.8.43, and the port follows it. A numbered list that restarts at 1 right after an Options
   list no longer counts as headed by that list's heading.
 - The kit's pin moves to v0.8.39, then v0.8.40 and v0.8.41, with no change to the desk reading, then v0.8.42. Its issue query now also asks for a parent's

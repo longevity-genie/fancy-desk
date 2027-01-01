@@ -94,3 +94,18 @@ describe("withParents keeps one reading per issue (v0.8.37)", () => {
     expect(got.open[0]!.parent).toEqual({ number: 1 });
   });
 });
+
+describe("page size (kit v0.8.45)", () => {
+  for (const [kind, fetcher] of [["issues", fetchIssues], ["reactions", fetchReactions], ["all reactions", fetchAllReactions]] as const) {
+    test(`${kind}: a whole read asks 25 issues a page`, async () => {
+      const asked: string[] = [];
+      const gql: GraphQL = async (q) => {
+        asked.push(q);
+        return page([], { hasNextPage: false, endCursor: null });
+      };
+      await fetcher(gql, "o/r", "OPEN");
+      expect(asked.length).toBe(1);
+      expect(asked[0]).toMatch(/issues\(first: 25,/);
+    });
+  }
+});
