@@ -3,7 +3,7 @@
 Newest first.
 
 ## Unreleased
-- The kit's pin moves to v0.8.49, then v0.8.50 and v0.8.51. The kit's desk reading did not change, so the port stays as it is.
+- The kit's pin moves to v0.8.49, then v0.8.50, v0.8.51 and v0.8.52. The kit's desk reading did not change, so the port stays as it is.
 - The kit's pin moves to v0.8.48, and the port follows v0.8.45: a whole read of the desk asks 25 issues a page, not
   50, since the forge cut nested lists without a word at 50 on a large desk.
 - The kit's pin moves to v0.8.43, and the port follows it. A numbered list that restarts at 1 right after an Options
