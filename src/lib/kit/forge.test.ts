@@ -67,10 +67,13 @@ describe("an issue's own connections", () => {
   });
 });
 
-describe("ForgeError display (v0.8.32)", () => {
+describe("ForgeError display (v0.8.32, v0.8.59)", () => {
   test("keeps the raw reply out", () => {
     expect(new ForgeError("gh api /repos/x: secret body", 404).display).toBe("forge request failed (HTTP 404)");
-    expect(new ForgeError("gh: not logged in to github.com").display).toBe("gh is not logged in");
+    // v0.8.59: the text is never read for the display; the caller names it
+    expect(new ForgeError("gh: not logged in to github.com").display).toBe("forge request failed");
+    expect(new ForgeError("x", null, "gh timed out").display).toBe("gh timed out");
+    expect(new ForgeError("x", 401, "gh timed out").display).toBe("forge request failed (HTTP 401)");
     expect(new ForgeError("/home/x/bin/gh exited 1").display).toBe("forge request failed");
   });
 });

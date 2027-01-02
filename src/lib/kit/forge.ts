@@ -69,12 +69,11 @@ export interface ReactionNode {
 export class ForgeError extends Error {
   status: number | null;
   display: string; // keeps command arguments, paths and the forge's raw reply out of status lines
-  constructor(text: string, status: number | null = null) {
+  // The caller names the display; the text is never read for it (v0.8.59).
+  constructor(text: string, status: number | null = null, display = "forge request failed") {
     super(text);
     this.status = status;
-    if (status !== null) this.display = `forge request failed (HTTP ${status})`;
-    else if (text.includes("gh: not logged in")) this.display = "gh is not logged in";
-    else this.display = "forge request failed";
+    this.display = status !== null ? `forge request failed (HTTP ${status})` : display;
   }
 }
 
