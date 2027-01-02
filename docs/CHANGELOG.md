@@ -3,7 +3,7 @@
 Newest first.
 
 ## Unreleased
-- The kit's pin moves to v0.8.59. A forge error's short message is now named by the code that raises it, never guessed from the error's text, as the kit now does.
+- The kit's pin moves to v0.8.59, then v0.8.60. A forge error's short message is now named by the code that raises it, never guessed from the error's text, as the kit now does.
 - The kit's pin moves to v0.8.49, then v0.8.50, v0.8.51, v0.8.52, v0.8.53, v0.8.54, v0.8.55, v0.8.56, v0.8.57 and v0.8.58. The kit's desk reading did not change, so the port stays as it is.
 - The kit's pin moves to v0.8.48, and the port follows v0.8.45: a whole read of the desk asks 25 issues a page, not
   50, since the forge cut nested lists without a word at 50 on a large desk.
